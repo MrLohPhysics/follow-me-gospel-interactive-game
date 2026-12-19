@@ -241,7 +241,7 @@
             <div class="text-[11px] text-[#5c4d3b]">The Calling • Mark 1:16–20</div>
           </div>
           <span id="scene1Status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#1d3a4f]/10 text-[#1d3a4f]">Play</span>
-        </button>a
+        </button>
         <button type="button" data-scene="2" class="scene-pick-btn w-full flex items-center justify-between p-3 rounded-xl border border-[#c9973e]/60 bg-[#fdf9f0] hover:border-[#1d3a4f] transition">
           <div>
             <div class="font-serif-title text-sm font-bold text-[#1d3a4f]">2. Wedding at Cana</div>
@@ -372,6 +372,104 @@
     </div>
   </div>
 
+  <!-- ============================================================
+       MODAL: QUIZ (MULTIPLE CHOICE & FILL-IN-THE-BLANK)
+       ============================================================ -->
+  <div id="quizOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#10202b]/75 backdrop-blur-sm">
+    <div class="parchment-card modal-scroll w-full max-w-lg rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="quizHeader" class="text-[11px] uppercase tracking-[0.18em] font-bold text-[#a65437]">John's Notes</span>
+        <span id="quizProgress" class="text-[11px] font-bold bg-[#ede0c4] text-[#2c241b] px-2.5 py-0.5 rounded-full">1 / 3</span>
+      </div>
+      <h3 id="quizRef" class="font-serif-title text-sm sm:text-base font-bold text-[#1d3a4f] mb-2">Scripture Reference</h3>
+      <p id="quizPrompt" class="font-serif-story text-sm sm:text-base text-[#2c241b] leading-relaxed mb-4"></p>
+
+      <div id="quizOptions" class="space-y-2 mb-4"></div>
+
+      <div id="quizInputWrap" class="hidden mb-4">
+        <input id="quizInput" type="text" placeholder="Type the missing word..."
+          class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#c9973e] bg-[#fffdf8] text-sm text-[#2c241b] focus:outline-none focus:border-[#1d3a4f]" />
+        <button id="quizSubmitInputBtn" type="button"
+          class="mt-2.5 w-full py-2.5 rounded-xl bg-[#1d3a4f] text-[#faf3e3] font-semibold text-sm hover:brightness-110 active:scale-95 transition">
+          Check Answer
+        </button>
+      </div>
+
+      <div id="quizFeedback" class="hidden rounded-xl p-3 text-xs sm:text-sm mb-4"></div>
+
+      <div class="flex justify-end">
+        <button id="quizNextBtn" type="button"
+          class="hidden px-4 py-2 rounded-xl bg-[#566642] text-[#faf3e3] font-semibold text-xs sm:text-sm shadow hover:brightness-110 active:scale-95 transition">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: SCENE COMPLETE
+       ============================================================ -->
+  <div id="completeOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#10202b]/75 backdrop-blur-sm">
+    <div class="parchment-card w-full max-w-md rounded-2xl p-6 text-center">
+      <p class="text-[11px] uppercase tracking-[0.2em] font-bold text-[#566642] mb-1">Scene Complete</p>
+      <h2 id="completeTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-[#1d3a4f] mb-2">Well Done!</h2>
+      <p id="completeSummary" class="font-serif-story text-sm text-[#3b3024] leading-relaxed mb-5"></p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="completeNextSceneBtn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1d3a4f] to-[#26596e] text-[#faf3e3] font-semibold text-sm shadow hover:brightness-110 active:scale-95 transition">
+          Next Scene →
+        </button>
+        <button id="completeMenuBtn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl border-2 border-[#c9973e] bg-[#fdf9f0] text-[#2c241b] font-semibold text-sm hover:bg-[#f3e6cb] active:scale-95 transition">
+          Scene Select
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: JOHN'S JOURNAL + SAVE CODE
+       ============================================================ -->
+  <div id="journalOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#10202b]/75 backdrop-blur-sm">
+    <div class="parchment-card modal-scroll w-full max-w-lg rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#a65437]">Apostle John's Scroll</p>
+          <h2 class="font-serif-title text-xl font-bold text-[#1d3a4f]">Journal &amp; Notes</h2>
+        </div>
+        <button id="closeJournalBtn" type="button"
+          class="w-8 h-8 rounded-full bg-[#ede0c4] text-[#2c241b] font-bold hover:bg-[#e0cda8] transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex gap-2 mb-4 border-b border-[#c9973e]/40 pb-2">
+        <button id="tabNotesBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1d3a4f] text-[#faf3e3]">Notes</button>
+        <button id="tabSaveBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ede0c4] text-[#2c241b]">Save Code</button>
+      </div>
+
+      <div id="journalNotesPanel" class="space-y-2.5"></div>
+
+      <div id="journalSavePanel" class="hidden space-y-3">
+        <p class="text-xs text-[#5c4d3b] leading-relaxed">
+          Your progress auto-saves in this browser. Copy the code below to back it up or continue on another device.
+        </p>
+        <textarea id="saveCodeBox" rows="4"
+          class="w-full p-2.5 rounded-xl border border-[#c9973e] bg-[#fffdf8] text-[11px] font-mono text-[#2c241b] focus:outline-none"></textarea>
+        <div class="flex gap-2">
+          <button id="copySaveCodeBtn" type="button"
+            class="flex-1 py-2 rounded-xl bg-[#1d3a4f] text-[#faf3e3] text-xs font-semibold hover:brightness-110 transition">
+            Copy Code
+          </button>
+          <button id="importSaveCodeBtn" type="button"
+            class="flex-1 py-2 rounded-xl bg-[#566642] text-[#faf3e3] text-xs font-semibold hover:brightness-110 transition">
+            Import Code
+          </button>
+        </div>
+        <p id="saveCodeStatus" class="text-xs font-semibold text-center"></p>
+      </div>
+    </div>
+  </div>
   <script>
     /**
      * Follow Me: Gospel Journey
@@ -549,8 +647,901 @@
           goal: 'Speak with the listeners on the hillside, then listen to Jesus.',
           bgTop: '#6492a6', bgBot: '#e8d7a9', groundTop: '#7e9c63', groundBot: '#5c7844',
           entities: [
-            { id: 'listener1', name: 'Listener', x: 300, y: 380, interactRadius: 68, indicator: '?', tunic: '#7a5c44', label: 'Listener', lines: [{ speaker: 'Listener', subtitle: 'Galilean Hillside', avatarBg: '#7a5c44', text: 'I came from Judea to hear Jesus teach. He speaks with such gentle wisdom about the kingdom of heaven!' }] },
-            { id: 'peter4', name: 'Peter', x: 700, y: 390, interactRadius: 68, indicator: '?', tunic: '#6e4c36', label: 'Peter', lines: [{ speaker: 'Peter', subtitle: 'Matthew 5:1–2', avatarBg: '#6e4c36', text: 'Look at the crowds gathered along the slope. Jesus is ready to teach us—come sit near him!' }] },
+            { id: 'listener1', name: 'Listener', x: 300, y: 380, interactRadius: 68, indicator: '?', tunic: '#7a5c44', label: 'Listener', lines: [{ speaker: 'Listener', subtitle: 'Galilean Hillside', avatarBg: '#7a5c44', text: 'I traveled from Judea to hear Jesus teach. He speaks with gentle wisdom about God’s kingdom!' }] },
+            { id: 'peter4', name: 'Peter', x: 700, y: 390, interactRadius: 68, indicator: '?', tunic: '#6e4c36', label: 'Peter', lines: [{ speaker: 'Peter', subtitle: 'Matthew 5:1–2', avatarBg: '#6e4c36', text: 'Look at the crowds gathered along the slope. Jesus is ready to teach—come sit near him!' }] },
             { id: 'jesus4', name: 'Jesus', x: 520, y: 270, interactRadius: 82, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus', triggerQuiz: true, lines: [
-              { speaker: 'Jesus', subtitle: 'Matthew 5:3, 9', avatarBg: '#c9973e', text: 'Blessed are the poor in spirit, for theirs is the kingdom of heaven. Blessed are the peacemakers, for they will be called children of God.' },
-              { speaker: 'Jesus', subtitle: 'Matthew 5:14–16', avatarBg: '#c9973e',
+              { speaker: 'Jesus', subtitle: 'Matthew 5:3–9', avatarBg: '#c9973e', text: 'Jesus teaches that those who are humble, merciful, pure in heart, and peacemakers are truly blessed in God’s kingdom.' },
+              { speaker: 'Jesus', subtitle: 'Matthew 5:14–16', avatarBg: '#c9973e', text: 'He encourages his followers to live as the light of the world, letting good deeds point others to the Father.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's4_q1', type: 'mcq', ref: 'Matthew 5:9', prompt: 'In the Beatitudes, what are peacemakers called?', options: ['Children of God', 'Rulers of Israel', 'Builders of temples'], correctIndex: 0, explanation: 'Jesus blesses peacemakers and calls them children of God.', journal: { title: 'Peacemakers', ref: 'Matthew 5:9', text: 'Jesus honors those who make peace and calls them children of God.' } },
+            { id: 's4_q2', type: 'fill', ref: 'Matthew 5:14', prompt: 'Jesus tells his followers they are the _____ of the world.', answer: 'light', explanation: 'Followers of Jesus reflect his love and truth like a bright light.', journal: { title: 'Light of the World', ref: 'Matthew 5:14–16', text: 'Our lives should shine with kindness and truth so others praise God.' } }
+          ]
+        },
+        5: {
+          title: 'Scene 5: Feeding the 5,000',
+          completeTitle: 'More Than Enough',
+          goal: 'Speak with Andrew and the young boy, then bring the food to Jesus.',
+          bgTop: '#5b8ba3', bgBot: '#cfe0cf', groundTop: '#8aa05e', groundBot: '#657a40',
+          entities: [
+            { id: 'andrew5', name: 'Andrew', x: 340, y: 390, interactRadius: 68, indicator: '?', tunic: '#5d6c7a', label: 'Andrew', lines: [{ speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#5d6c7a', text: 'A boy here has five small barley loaves and two fish—though it seems so little for this huge crowd!' }] },
+            { id: 'boy5', name: 'Young Boy', x: 690, y: 400, interactRadius: 68, indicator: '?', tunic: '#b56e45', label: 'Boy', lines: [{ speaker: 'Young Boy', subtitle: 'John 6:9', avatarBg: '#b56e45', text: 'You may share my lunch with Jesus. I want to help!' }] },
+            { id: 'jesus5', name: 'Jesus', x: 520, y: 270, interactRadius: 82, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus', triggerQuiz: true, lines: [
+              { speaker: 'Jesus', subtitle: 'John 6:10–13', avatarBg: '#c9973e', text: 'Jesus gives thanks for the loaves and fish, and everyone eats until full—with twelve baskets left over!' },
+              { speaker: 'Jesus', subtitle: 'John 6:35', avatarBg: '#c9973e', text: 'He reveals that he himself is the bread of life who satisfies the deepest hunger of the heart.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's5_q1', type: 'mcq', ref: 'John 6:9', prompt: 'What did the young boy offer to Jesus?', options: ['Five loaves and two fish', 'Two loaves and five fish', 'Seven baskets of fruit'], correctIndex: 0, explanation: 'He brought five barley loaves and two small fish.', journal: { title: 'Five Loaves & Two Fish', ref: 'John 6:9–13', text: 'Jesus multiplied a boy’s small gift to feed thousands with 12 baskets left over.' } },
+            { id: 's5_q2', type: 'fill', ref: 'John 6:35', prompt: 'Jesus calls himself the _____ of life.', answer: 'bread', explanation: 'Jesus is the bread of life who nourishes our souls forever.', journal: { title: 'Bread of Life', ref: 'John 6:35', text: 'True spiritual satisfaction is found in trusting Jesus.' } }
+          ]
+        },
+        6: {
+          title: 'Scene 6: The Transfiguration',
+          completeTitle: 'Glory on the Mountain',
+          goal: 'Talk with Peter and James, then approach Jesus in radiant light.',
+          bgTop: '#2f4b6e', bgBot: '#e8d7a9', groundTop: '#8c8a7a', groundBot: '#5c5b4f',
+          entities: [
+            { id: 'peter6', name: 'Peter', x: 340, y: 400, interactRadius: 68, indicator: '?', tunic: '#6e4c36', label: 'Peter', lines: [{ speaker: 'Peter', subtitle: 'Matthew 17:4', avatarBg: '#6e4c36', text: 'John, it is amazing to be up here with Moses and Elijah! Look how bright Jesus shines!' }] },
+            { id: 'james6', name: 'James', x: 690, y: 400, interactRadius: 68, indicator: '?', tunic: '#4e6347', label: 'James', lines: [{ speaker: 'James', subtitle: 'Matthew 17:5', avatarBg: '#4e6347', text: 'A bright cloud covered us, and we heard the Father tell us to listen to his beloved Son.' }] },
+            { id: 'jesus6', name: 'Jesus', x: 520, y: 260, interactRadius: 84, indicator: '!', tunic: '#ffffff', sash: '#f3cf7a', beard: true, label: 'Jesus', glow: true, triggerQuiz: true, lines: [
+              { speaker: 'Jesus', subtitle: 'Matthew 17:2–7', avatarBg: '#c9973e', text: 'Jesus’ face shone like the sun. He touched the disciples gently and told them to stand up and not be afraid.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's6_q1', type: 'mcq', ref: 'Matthew 17:3', prompt: 'Which two prophets appeared talking with Jesus?', options: ['Moses and Elijah', 'David and Daniel', 'Noah and Abraham'], correctIndex: 0, explanation: 'Moses (the Law) and Elijah (the Prophets) appeared beside Jesus.', journal: { title: 'The Transfiguration', ref: 'Matthew 17:1–8', text: 'On the mountain, Jesus revealed his heavenly glory alongside Moses and Elijah.' } },
+            { id: 's6_q2', type: 'fill', ref: 'Matthew 17:5', prompt: 'The Father’s voice said to _____ to Jesus.', answer: 'listen', explanation: 'God affirms Jesus as his beloved Son and urges us to listen to him.', journal: { title: 'Listen to Him', ref: 'Matthew 17:5', text: 'The Father calls us to hear and follow Jesus with trust.' } }
+          ]
+        },
+        7: {
+          title: 'Scene 7: Raising of Lazarus',
+          completeTitle: 'The Resurrection and the Life',
+          goal: 'Comfort Martha and Mary, then stand with Jesus by the tomb.',
+          bgTop: '#758fa1', bgBot: '#d9ccb2', groundTop: '#a38d6d', groundBot: '#7d694e',
+          entities: [
+            { id: 'martha7', name: 'Martha', x: 330, y: 390, interactRadius: 68, indicator: '?', tunic: '#8c5347', label: 'Martha', lines: [{ speaker: 'Martha', subtitle: 'John 11:21–27', avatarBg: '#8c5347', text: 'Even in my grief, I believe Jesus is the Messiah, the Son of God who has come into the world.' }] },
+            { id: 'mary7', name: 'Mary', x: 700, y: 390, interactRadius: 68, indicator: '?', tunic: '#4d6078', label: 'Mary', lines: [{ speaker: 'Mary', subtitle: 'John 11:32–35', avatarBg: '#4d6078', text: 'Jesus saw our tears and wept with us. He truly loves Lazarus.' }] },
+            { id: 'jesus7', name: 'Jesus', x: 520, y: 265, interactRadius: 84, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus', triggerQuiz: true, lines: [
+              { speaker: 'Jesus', subtitle: 'John 11:25–26', avatarBg: '#c9973e', text: 'Jesus declares that he is the resurrection and the life—whoever believes in him will live.' },
+              { speaker: 'Jesus', subtitle: 'John 11:43–44', avatarBg: '#c9973e', text: 'He calls out to Lazarus, and Lazarus walks straight out of the tomb alive!' }
+            ] }
+          ],
+          quiz: [
+            { id: 's7_q1', type: 'mcq', ref: 'John 11:35', prompt: 'How did Jesus respond to the sorrow at Bethany?', options: ['He wept with them', 'He walked away quietly', 'He scolded them for crying'], correctIndex: 0, explanation: 'Jesus showed deep compassion and wept alongside Mary and Martha.', journal: { title: 'Jesus Wept', ref: 'John 11:35', text: 'Jesus feels our grief and shares our sorrow with tender compassion.' } },
+            { id: 's7_q2', type: 'fill', ref: 'John 11:25', prompt: 'Jesus said he is the resurrection and the _____.', answer: 'life', explanation: 'Jesus holds power over death and gives eternal life.', journal: { title: 'Resurrection & Life', ref: 'John 11:25–26', text: 'Believing in Jesus brings hope and life beyond death.' } }
+          ]
+        },
+        8: {
+          title: 'Scene 8: The Last Supper',
+          completeTitle: 'A New Command',
+          goal: 'Greet Peter by the table, then listen to Jesus’ farewell teaching.',
+          bgTop: '#3e2c24', bgBot: '#7a523c', groundTop: '#6e4933', groundBot: '#4a3021',
+          entities: [
+            { id: 'peter8', name: 'Peter', x: 330, y: 390, interactRadius: 68, indicator: '?', tunic: '#6e4c36', label: 'Peter', lines: [{ speaker: 'Peter', subtitle: 'John 13:5–15', avatarBg: '#6e4c36', text: 'I could hardly believe Jesus knelt to wash our feet! He showed us what humble service looks like.' }] },
+            { id: 'bread8', name: 'Bread & Cup', x: 690, y: 380, interactRadius: 68, indicator: '?', tunic: '#c9973e', label: 'Table', lines: [{ speaker: 'Upper Room', subtitle: 'Luke 22:19–20', avatarBg: '#a65437', text: 'Jesus gave thanks for the bread and cup, reminding the disciples to remember his sacrifice.' }] },
+            { id: 'jesus8', name: 'Jesus', x: 520, y: 270, interactRadius: 84, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus', triggerQuiz: true, lines: [
+              { speaker: 'Jesus', subtitle: 'John 13:34–35', avatarBg: '#c9973e', text: 'Jesus gives a new command: love one another deeply, just as he has loved us—that is how everyone will know we belong to him.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's8_q1', type: 'mcq', ref: 'John 13:5', prompt: 'What humble act did Jesus perform for his disciples?', options: ['Washed their feet', 'Served them gold coins', 'Wrote a scroll for them'], correctIndex: 0, explanation: 'Jesus washed the disciples’ feet to model servant leadership.', journal: { title: 'Humble Service', ref: 'John 13:1–17', text: 'True greatness in God’s kingdom means serving others with humility.' } },
+            { id: 's8_q2', type: 'fill', ref: 'John 13:34', prompt: 'Jesus commanded his disciples to _____ one another.', answer: 'love', explanation: 'Selfless love is the defining mark of Jesus’ followers.', journal: { title: 'The New Command', ref: 'John 13:34–35', text: 'By loving one another as Jesus loved us, the world sees we are his disciples.' } }
+          ]
+        },
+        9: {
+          title: 'Scene 9: Garden of Gethsemane',
+          completeTitle: 'Watch and Pray',
+          goal: 'Check on Peter and James beneath the olive trees, then find Jesus praying.',
+          bgTop: '#162436', bgBot: '#293e54', groundTop: '#354738', groundBot: '#223025',
+          entities: [
+            { id: 'peter9', name: 'Peter', x: 330, y: 400, interactRadius: 68, indicator: '?', tunic: '#6e4c36', label: 'Peter', lines: [{ speaker: 'Peter', subtitle: 'Matthew 26:40–41', avatarBg: '#6e4c36', text: 'My eyes feel so heavy tonight... Jesus asked us to keep watch and pray with him.' }] },
+            { id: 'james9', name: 'James', x: 700, y: 400, interactRadius: 68, indicator: '?', tunic: '#4e6347', label: 'James', lines: [{ speaker: 'James', subtitle: 'Matthew 26:38', avatarBg: '#4e6347', text: 'Jesus’ heart is deeply sorrowful. Let us stay awake and pray for strength.' }] },
+            { id: 'jesus9', name: 'Jesus', x: 520, y: 265, interactRadius: 84, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus', triggerQuiz: true, lines: [
+              { speaker: 'Jesus', subtitle: 'Matthew 26:39', avatarBg: '#c9973e', text: 'Jesus surrenders his prayer to the Father, asking that the Father’s will—not his own—be done.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's9_q1', type: 'mcq', ref: 'Matthew 26:39', prompt: 'What did Jesus surrender to in his prayer?', options: ['The Father’s will', 'The crowd’s demands', 'His own comfort'], correctIndex: 0, explanation: 'Jesus chose obedience to the Father even in deep anguish.', journal: { title: 'Thy Will Be Done', ref: 'Matthew 26:39', text: 'Jesus prayed honestly in sorrow and trusted the Father’s plan.' } },
+            { id: 's9_q2', type: 'fill', ref: 'Matthew 26:41', prompt: 'Jesus told the disciples to watch and _____.', answer: 'pray', explanation: 'Prayer strengthens us when our spirit is willing but our body is weak.', journal: { title: 'Watch and Pray', ref: 'Matthew 26:41', text: 'Staying alert in prayer helps us stand firm in hard moments.' } }
+          ]
+        },
+        10: {
+          title: 'Scene 10: The Crucifixion',
+          completeTitle: 'It Is Finished',
+          goal: 'Stand with Mary near the cross and witness Jesus’ final words.',
+          bgTop: '#2e2729', bgBot: '#6b4742', groundTop: '#59483f', groundBot: '#382c26',
+          entities: [
+            { id: 'mary10', name: 'Mary', x: 350, y: 390, interactRadius: 72, indicator: '?', tunic: '#4d6078', label: 'Mary', lines: [{ speaker: 'Mary', subtitle: 'John 19:25–27', avatarBg: '#4d6078', text: 'Even in his suffering, Jesus looked down with love and entrusted me to your care, John.' }] },
+            { id: 'jesus10', name: 'The Cross', x: 520, y: 255, interactRadius: 90, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, isCross: true, label: 'Golgotha', triggerQuiz: true, lines: [
+              { speaker: 'Narrator', subtitle: 'John 19:28–30', avatarBg: '#5c4d3b', text: 'Darkness lingered over the hill. Jesus declared that his saving work was finished, bowed his head, and gave up his spirit.' },
+              { speaker: 'Narrator', subtitle: 'Hope Ahead', avatarBg: '#c9973e', text: 'He laid down his life out of love for the world—yet the story will not end in the tomb.' }
+            ] }
+          ],
+          quiz: [
+            { id: 's10_q1', type: 'mcq', ref: 'John 19:26–27', prompt: 'Whom did Jesus entrust to John’s care from the cross?', options: ['His mother, Mary', 'Pontius Pilate', 'Simon of Cyrene'], correctIndex: 0, explanation: 'Jesus asked John to care for Mary like his own mother.', journal: { title: 'Love from the Cross', ref: 'John 19:25–27', text: 'Even on the cross, Jesus cared tenderly for his mother and entrusted her to John.' } },
+            { id: 's10_q2', type: 'fill', ref: 'John 19:30', prompt: 'Jesus’ final words on the cross announced: It is _____.', answer: 'finished', explanation: 'Jesus completed the work of rescuing and redeeming humanity.', journal: { title: 'It Is Finished', ref: 'John 19:30', text: 'Jesus’ sacrifice paid the price for our salvation completely.' } }
+          ]
+        }
+      };
+
+      const QUIZZES = {
+        1: [
+          { id: 's1_q1', type: 'mcq', ref: 'Mark 1:17', prompt: 'When Jesus called the fishermen, what did he promise to make them?', options: ['Fishers of people', 'Kings of Galilee', 'Builders of boats'], correctIndex: 0, explanation: 'Jesus invited them to bring people into God’s kingdom.', journal: { title: 'The Calling', ref: 'Mark 1:16–20', text: 'Jesus called James and John to leave their nets and follow him.' } },
+          { id: 's1_q2', type: 'fill', ref: 'Mark 1:20', prompt: 'James and John left their father Zebedee in the _____ and followed Jesus.', answer: 'boat', explanation: 'They responded right away and left their family fishing boat.', journal: { title: 'Immediate Response', ref: 'Mark 1:20', text: 'John and James answered Jesus’ call without hesitation.' } }
+        ],
+        2: [
+          { id: 's2_q1', type: 'mcq', ref: 'John 2:5', prompt: 'What did Mary tell the servants at the wedding in Cana?', options: ['Do whatever Jesus tells you', 'Go buy more wine', 'Close the celebration early'], correctIndex: 0, explanation: 'Mary trusted Jesus completely and urged the servants to obey him.', journal: { title: 'Trust & Obedience', ref: 'John 2:5', text: 'Mary encouraged the servants to follow every instruction Jesus gave.' } },
+          { id: 's2_q2', type: 'fill', ref: 'John 2:6', prompt: 'There were _____ stone water jars at the wedding.', answer: 'six', explanation: 'Jesus turned six large jars of water into the finest wine.', journal: { title: 'Water into Wine', ref: 'John 2:1–11', text: 'Jesus’ first miraculous sign revealed his glory, and the disciples believed.' } }
+        ],
+        3: [
+          { id: 's3_q1', type: 'mcq', ref: 'Mark 5:28', prompt: 'Why did the woman reach out in the crowd?', options: ['She believed touching Jesus’ cloak would heal her', 'She wanted to ask for money', 'She was looking for Peter'], correctIndex: 0, explanation: 'Her quiet faith brought her straight to Jesus.', journal: { title: 'Reaching in Faith', ref: 'Mark 5:25–29', text: 'She trusted that even a touch of Jesus’ cloak could bring healing.' } },
+          { id: 's3_q2', type: 'fill', ref: 'Mark 5:34', prompt: 'Jesus told the woman: Daughter, your _____ has healed you.', answer: 'faith', explanation: 'Jesus praised her faith and sent her away in peace.', journal: { title: 'Go in Peace', ref: 'Mark 5:34', text: 'Jesus met the woman with dignity, healing, and peace.' } }
+        ]
+      };
+
+      // ============================================================
+      // 4. INPUT HANDLING (KEYBOARD + TOUCH D-PAD)
+      // ============================================================
+      const keys = { up: false, down: false, left: false, right: false };
+
+      window.addEventListener('keydown', (e) => {
+        if (state.modalOpen && (e.key === 'Enter' || e.key === ' ')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'arrowup' || k === 'w') keys.up = true;
+        if (k === 'arrowdown' || k === 's') keys.down = true;
+        if (k === 'arrowleft' || k === 'a') keys.left = true;
+        if (k === 'arrowright' || k === 'd') keys.right = true;
+        if (k === ' ' || k === 'enter') {
+          if (!state.modalOpen && state.inGame) {
+            e.preventDefault();
+            triggerInteraction();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowup' || k === 'w') keys.up = false;
+        if (k === 'arrowdown' || k === 's') keys.down = false;
+        if (k === 'arrowleft' || k === 'a') keys.left = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+      });
+
+      document.querySelectorAll('#dpadContainer button[data-dir]').forEach((btn) => {
+        const dir = btn.getAttribute('data-dir');
+        const press = (e) => {
+          e.preventDefault();
+          keys[dir] = true;
+          btn.classList.add('active');
+        };
+        const release = (e) => {
+          e.preventDefault();
+          keys[dir] = false;
+          btn.classList.remove('active');
+        };
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      });
+
+      document.getElementById('interactBtn').addEventListener('click', () => {
+        if (!state.modalOpen && state.inGame) triggerInteraction();
+      });
+
+      // ============================================================
+      // 5. UI ELEMENTS & HELPERS
+      // ============================================================
+      const hudBar = document.getElementById('hudBar');
+      const hudSceneTitle = document.getElementById('hudSceneTitle');
+      const hudObjective = document.getElementById('hudObjective');
+      const mobileControls = document.getElementById('mobileControls');
+      const contextPrompt = document.getElementById('contextPrompt');
+      const interactBtn = document.getElementById('interactBtn');
+      const titleOverlay = document.getElementById('titleOverlay');
+      const continueBtn = document.getElementById('continueBtn');
+      const sceneSelectPanel = document.getElementById('sceneSelectPanel');
+      const epilogueOverlay = document.getElementById('epilogueOverlay');
+      const dialogueOverlay = document.getElementById('dialogueOverlay');
+      const quizOverlay = document.getElementById('quizOverlay');
+      const completeOverlay = document.getElementById('completeOverlay');
+      const journalOverlay = document.getElementById('journalOverlay');
+
+      function updateHudBadges() {
+        const badge = document.getElementById('journalBadge');
+        if (badge) badge.textContent = String(saveData.journalNotes.length);
+        for (let i = 1; i <= 10; i++) {
+          const el = document.getElementById(`scene${i}Status`);
+          if (!el) continue;
+          if (saveData.completedScenes.includes(i)) {
+            el.textContent = '✓ Done';
+            el.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#566642]/20 text-[#3e4d2d]';
+          } else {
+            el.textContent = 'Play';
+          }
+        }
+        if (hasExistingSave()) continueBtn.classList.remove('hidden');
+      }
+
+      function setSceneTitle() {
+        const titles = {
+          1: 'Scene 1: Sea of Galilee',
+          2: 'Scene 2: Wedding at Cana',
+          3: 'Scene 3: The Healing Touch',
+        };
+        hudSceneTitle.textContent = titles[state.scene] || (EXTRA_SCENES[state.scene]?.title || 'Gospel Journey');
+      }
+
+      function updateObjectiveText() {
+        if (state.scene === 1) {
+          if (!state.s1.talkedToZebedee || !state.s1.talkedToJames) {
+            hudObjective.textContent = 'Speak with Zebedee and James by the boat.';
+          } else if (!state.s1.quizDone) {
+            hudObjective.textContent = 'Approach Jesus on the shore and listen to his call.';
+          } else {
+            hudObjective.textContent = 'Scene 1 complete!';
+          }
+        } else if (state.scene === 2) {
+          if (state.s2.step === 'talk_mary') hudObjective.textContent = 'Speak with Mary about the wedding wine.';
+          else if (state.s2.step === 'fill_jars') hudObjective.textContent = `Draw water from the well & fill jars (${state.s2.jarsFilled}/6).`;
+          else if (state.s2.step === 'talk_master') hudObjective.textContent = 'Speak with Jesus & the Master of the Banquet.';
+          else hudObjective.textContent = 'Scene 2 complete!';
+        } else if (state.scene === 3) {
+          if (state.s3.step === 'talk_jairus_peter') hudObjective.textContent = 'Speak with Jairus or Peter, then find the woman.';
+          else if (state.s3.step === 'reach_jesus') hudObjective.textContent = 'Approach Jesus in the crowd.';
+          else hudObjective.textContent = 'Scene 3 complete!';
+        } else {
+          hudObjective.textContent = EXTRA_SCENES[state.scene]?.goal || 'Speak with Jesus to record your notes.';
+        }
+      }
+
+      function startScene(sceneNum) {
+        state.scene = Math.max(1, Math.min(10, sceneNum));
+        saveData.currentScene = state.scene;
+        persistSave(false);
+
+        state.inGame = true;
+        state.modalOpen = false;
+        titleOverlay.classList.add('hidden');
+        epilogueOverlay.classList.add('hidden');
+        completeOverlay.classList.add('hidden');
+        dialogueOverlay.classList.add('hidden');
+        quizOverlay.classList.add('hidden');
+        hudBar.classList.remove('hidden');
+        hudBar.classList.add('flex');
+        mobileControls.classList.remove('hidden');
+        mobileControls.classList.add('flex');
+
+        initSceneEntities(state.scene);
+        setSceneTitle();
+        updateObjectiveText();
+        updateHudBadges();
+      }
+
+      function initSceneEntities(sceneNum) {
+        player.x = 520;
+        player.y = 430;
+        state.nearestTarget = null;
+
+        if (sceneNum === 1) {
+          state.s1 = { talkedToZebedee: false, talkedToJames: false, examinedBoat: false, jesusApproaching: false, quizDone: false };
+          s1Entities = [
+            { id: 'zebedee', name: 'Zebedee', x: 320, y: 400, interactRadius: 72, indicator: '?', tunic: '#6b5344', label: 'Zebedee' },
+            { id: 'james', name: 'James', x: 700, y: 400, interactRadius: 72, indicator: '?', tunic: '#4e6347', label: 'James' },
+            { id: 'jesus1', name: 'Jesus', x: 520, y: 265, interactRadius: 82, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus' },
+          ];
+        } else if (sceneNum === 2) {
+          state.s2 = { step: 'talk_mary', jarsFilled: 0, carryingWater: false, wineTurned: false, quizDone: false };
+          s2Entities = [
+            { id: 'mary', name: 'Mary', x: 320, y: 390, interactRadius: 72, indicator: '!', tunic: '#4d6078', label: 'Mary' },
+            { id: 'well', name: 'Well', x: 250, y: 270, interactRadius: 76, indicator: '💧', isProp: true, label: 'Well' },
+            { id: 'jars', name: 'Water Jars', x: 720, y: 300, interactRadius: 82, indicator: '6', isProp: true, label: '6 Jars' },
+            { id: 'jesus2', name: 'Jesus', x: 520, y: 265, interactRadius: 82, indicator: '?', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus' },
+          ];
+        } else if (sceneNum === 3) {
+          state.s3 = { step: 'talk_jairus_peter', cloakTouched: false, quizDone: false };
+          s3Entities = [
+            { id: 'jairus', name: 'Jairus', x: 310, y: 395, interactRadius: 72, indicator: '?', tunic: '#7d3f3f', label: 'Jairus' },
+            { id: 'woman', name: 'Woman', x: 720, y: 400, interactRadius: 72, indicator: '!', tunic: '#827366', label: 'Woman' },
+            { id: 'jesus3', name: 'Jesus', x: 520, y: 265, interactRadius: 84, indicator: '!', tunic: '#f5efe2', sash: '#c9a66b', beard: true, label: 'Jesus' },
+          ];
+          s3CrowdWalkers = Array.from({ length: 8 }, (_, idx) => ({
+            baseX: 200 + idx * 90,
+            baseY: 220 + (idx % 2) * 140,
+            phase: idx * 0.9,
+            color: idx % 2 === 0 ? '#78624f' : '#586970',
+          }));
+        } else {
+          state.extra = { step: 0, quizDone: false };
+          extraEntities = (EXTRA_SCENES[sceneNum]?.entities || []).map((e) => ({ ...e }));
+        }
+      }
+
+      // ============================================================
+      // 6. DIALOGUE SYSTEM
+      // ============================================================
+      let activeDialogue = [];
+      let dialogueIdx = 0;
+      let dialogueCallback = null;
+
+      function openDialogue(lines, onFinish = null) {
+        if (!lines || !lines.length) return;
+        activeDialogue = lines;
+        dialogueIdx = 0;
+        dialogueCallback = onFinish;
+        state.modalOpen = true;
+        dialogueOverlay.classList.remove('hidden');
+        renderDialogueLine();
+      }
+
+      function renderDialogueLine() {
+        const line = activeDialogue[dialogueIdx];
+        document.getElementById('dialogueSpeaker').textContent = line.speaker || 'Narrator';
+        document.getElementById('dialogueSubtitle').textContent = line.subtitle || '';
+        document.getElementById('dialogueText').textContent = line.text || '';
+        document.getElementById('dialogueStepIndicator').textContent = `${dialogueIdx + 1} / ${activeDialogue.length}`;
+        const av = document.getElementById('dialogueAvatar');
+        av.textContent = (line.speaker || 'J').charAt(0).toUpperCase();
+        av.style.backgroundColor = line.avatarBg || '#395770';
+      }
+
+      document.getElementById('dialogueNextBtn').addEventListener('click', () => {
+        dialogueIdx += 1;
+        if (dialogueIdx >= activeDialogue.length) {
+          dialogueOverlay.classList.add('hidden');
+          state.modalOpen = false;
+          const cb = dialogueCallback;
+          dialogueCallback = null;
+          if (cb) cb();
+        } else {
+          renderDialogueLine();
+        }
+      });
+
+      // ============================================================
+      // 7. INTERACTIONS PER SCENE
+      // ============================================================
+      function getCurrentEntities() {
+        if (state.scene === 1) return s1Entities;
+        if (state.scene === 2) return s2Entities;
+        if (state.scene === 3) return s3Entities;
+        return extraEntities;
+      }
+
+      function triggerInteraction() {
+        const target = state.nearestTarget;
+        if (!target) return;
+
+        if (state.scene === 1) handleScene1Interaction(target);
+        else if (state.scene === 2) handleScene2Interaction(target);
+        else if (state.scene === 3) handleScene3Interaction(target);
+        else {
+          openDialogue(target.lines, () => {
+            if (target.triggerQuiz) startQuiz(state.scene);
+          });
+        }
+      }
+
+      function handleScene1Interaction(t) {
+        if (t.id === 'zebedee') {
+          state.s1.talkedToZebedee = true;
+          openDialogue([{ speaker: 'Zebedee', subtitle: 'Father of James & John', avatarBg: '#6b5344', text: 'Good morning, John! Help mend the nets—though a crowd is gathering near the shoreline around a teacher named Jesus.' }], updateObjectiveText);
+        } else if (t.id === 'james') {
+          state.s1.talkedToJames = true;
+          openDialogue([{ speaker: 'James', subtitle: 'Your Brother', avatarBg: '#4e6347', text: 'Look over by the water! Jesus is walking right toward our boat.' }], updateObjectiveText);
+        } else if (t.id === 'jesus1') {
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'Mark 1:17', avatarBg: '#c9973e', text: 'Come, follow me! Leave your nets behind, and I will send you out to fish for people.' },
+            { speaker: 'John', subtitle: 'Your Response', avatarBg: '#395770', text: 'Yes, Lord! James and I will follow you.' },
+          ], () => startQuiz(1));
+        }
+      }
+
+      function handleScene2Interaction(t) {
+        if (t.id === 'mary') {
+          state.s2.step = 'fill_jars';
+          openDialogue([{ speaker: 'Mary', subtitle: 'John 2:3–5', avatarBg: '#4d6078', text: 'They have no more wine! Please draw water from the well and fill the six stone jars, and do whatever Jesus tells you.' }], updateObjectiveText);
+        } else if (t.id === 'well') {
+          state.s2.carryingWater = true;
+          openDialogue([{ speaker: 'Courtyard Well', subtitle: 'Cana', avatarBg: '#26596e', text: 'You drew fresh water from the well! Carry it over to the six stone jars.' }]);
+        } else if (t.id === 'jars') {
+          if (state.s2.carryingWater) {
+            state.s2.jarsFilled = 6;
+            state.s2.carryingWater = false;
+            state.s2.step = 'talk_master';
+            openDialogue([{ speaker: 'Servants', subtitle: 'John 2:7', avatarBg: '#a65437', text: 'All six stone jars are filled to the brim! Now go speak with Jesus.' }], updateObjectiveText);
+          } else {
+            openDialogue([{ speaker: 'Stone Jars', subtitle: 'John 2:6', avatarBg: '#7d694e', text: 'These six stone jars are empty. Visit the well first to draw water.' }]);
+          }
+        } else if (t.id === 'jesus2') {
+          if (state.s2.jarsFilled < 6) {
+            openDialogue([{ speaker: 'Jesus', subtitle: 'John 2:7', avatarBg: '#c9973e', text: 'Fill the stone jars with water from the well, John, and you will see what God can do.' }]);
+          } else {
+            state.s2.wineTurned = true;
+            state.shimmerTimer = 2.0;
+            openDialogue([
+              { speaker: 'Master of the Banquet', subtitle: 'John 2:9–10', avatarBg: '#7a523c', text: 'This wine is extraordinary! You have saved the very best for last!' },
+              { speaker: 'Narrator', subtitle: 'John 2:11', avatarBg: '#c9973e', text: 'This was the first sign Jesus performed, revealing his glory so the disciples put their faith in him.' },
+            ], () => startQuiz(2));
+          }
+        }
+      }
+
+      function handleScene3Interaction(t) {
+        if (t.id === 'jairus') {
+          state.s3.step = 'reach_jesus';
+          openDialogue([{ speaker: 'Jairus', subtitle: 'Mark 5:22–24', avatarBg: '#7d3f3f', text: 'Please hurry! Jesus is walking with me to heal my daughter, and the crowd is pressing all around.' }], updateObjectiveText);
+        } else if (t.id === 'woman') {
+          state.s3.cloakTouched = true;
+          state.shimmerTimer = 2.0;
+          state.s3.step = 'reach_jesus';
+          openDialogue([{ speaker: 'Woman', subtitle: 'Mark 5:28–29', avatarBg: '#827366', text: 'If I can just touch the edge of Jesus’ cloak, I know I will be healed!' }], updateObjectiveText);
+        } else if (t.id === 'jesus3') {
+          state.shimmerTimer = 1.8;
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'Mark 5:34', avatarBg: '#c9973e', text: 'Daughter, your faith has healed you. Go in peace and be freed from your suffering.' },
+          ], () => startQuiz(3));
+        }
+      }
+
+      // ============================================================
+      // 8. QUIZ SYSTEM
+      // ============================================================
+      let activeQuizList = [];
+      let quizIdx = 0;
+      let quizCorrectCount = 0;
+      let currentQuizScene = 1;
+
+      function startQuiz(sceneNum) {
+        currentQuizScene = sceneNum;
+        activeQuizList = sceneNum <= 3 ? QUIZZES[sceneNum] : (EXTRA_SCENES[sceneNum]?.quiz || []);
+        if (!activeQuizList.length) {
+          finishScene(sceneNum);
+          return;
+        }
+        quizIdx = 0;
+        quizCorrectCount = 0;
+        state.modalOpen = true;
+        quizOverlay.classList.remove('hidden');
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const q = activeQuizList[quizIdx];
+        document.getElementById('quizHeader').textContent = `Scene ${currentQuizScene} • John's Notes`;
+        document.getElementById('quizProgress').textContent = `${quizIdx + 1} / ${activeQuizList.length}`;
+        document.getElementById('quizRef').textContent = q.ref;
+        document.getElementById('quizPrompt').textContent = q.prompt;
+
+        const optionsDiv = document.getElementById('quizOptions');
+        const inputWrap = document.getElementById('quizInputWrap');
+        const inputEl = document.getElementById('quizInput');
+        const feedback = document.getElementById('quizFeedback');
+        const nextBtn = document.getElementById('quizNextBtn');
+
+        optionsDiv.innerHTML = '';
+        feedback.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        if (q.type === 'mcq') {
+          inputWrap.classList.add('hidden');
+          q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-4 py-2.5 rounded-xl border border-[#c9973e]/70 bg-[#fffdf8] text-sm text-[#2c241b] hover:bg-[#f3e6cb] transition';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => handleQuizAnswer(q, idx === q.correctIndex));
+            optionsDiv.appendChild(btn);
+          });
+        } else {
+          inputWrap.classList.remove('hidden');
+          inputEl.value = '';
+          inputEl.focus();
+          document.getElementById('quizSubmitInputBtn').onclick = () => {
+            const val = inputEl.value.trim().toLowerCase();
+            handleQuizAnswer(q, val === q.answer.toLowerCase());
+          };
+        }
+      }
+
+      function handleQuizAnswer(q, isCorrect) {
+        const feedback = document.getElementById('quizFeedback');
+        const nextBtn = document.getElementById('quizNextBtn');
+        feedback.classList.remove('hidden');
+
+        if (isCorrect) {
+          quizCorrectCount += 1;
+          feedback.className = 'rounded-xl p-3 text-xs sm:text-sm mb-4 bg-[#566642]/20 text-[#2c3b1e] border border-[#566642]/40';
+          feedback.textContent = `✓ Correct! ${q.explanation}`;
+        } else {
+          const correctText = q.type === 'mcq' ? q.options[q.correctIndex] : q.answer;
+          feedback.className = 'rounded-xl p-3 text-xs sm:text-sm mb-4 bg-[#a65437]/15 text-[#6b2d18] border border-[#a65437]/40';
+          feedback.textContent = `Good try! Answer: "${correctText}". ${q.explanation}`;
+        }
+
+        if (q.journal) {
+          addJournalNote({ id: q.id, scene: currentQuizScene, ...q.journal });
+        }
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = quizIdx + 1 < activeQuizList.length ? 'Next Question →' : 'Complete Scene →';
+      }
+
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        quizIdx += 1;
+        if (quizIdx < activeQuizList.length) {
+          renderQuizQuestion();
+        } else {
+          quizOverlay.classList.add('hidden');
+          saveData.quizScores[currentQuizScene] = quizCorrectCount;
+          finishScene(currentQuizScene);
+        }
+      });
+
+      function finishScene(sceneNum) {
+        if (!saveData.completedScenes.includes(sceneNum)) {
+          saveData.completedScenes.push(sceneNum);
+        }
+        persistSave(true);
+
+        if (sceneNum >= 10) {
+          state.modalOpen = true;
+          epilogueOverlay.classList.remove('hidden');
+          return;
+        }
+
+        const titles = { 1: 'Called by the Sea', 2: 'Water into Wine', 3: 'Faith That Heals' };
+        document.getElementById('completeTitle').textContent = titles[sceneNum] || (EXTRA_SCENES[sceneNum]?.completeTitle || 'Scene Complete');
+        document.getElementById('completeSummary').textContent = `You recorded ${saveData.journalNotes.length} notes in John's Journal so far. Ready for Scene ${sceneNum + 1}?`;
+        completeOverlay.classList.remove('hidden');
+        state.modalOpen = true;
+      }
+
+      document.getElementById('completeNextSceneBtn').addEventListener('click', () => startScene(state.scene + 1));
+      document.getElementById('completeMenuBtn').addEventListener('click', showTitleScreen);
+
+      function showTitleScreen() {
+        state.inGame = false;
+        state.modalOpen = true;
+        hudBar.classList.add('hidden');
+        mobileControls.classList.add('hidden');
+        completeOverlay.classList.add('hidden');
+        epilogueOverlay.classList.add('hidden');
+        dialogueOverlay.classList.add('hidden');
+        quizOverlay.classList.add('hidden');
+        titleOverlay.classList.remove('hidden');
+        updateHudBadges();
+      }
+
+      // ============================================================
+      // 9. JOURNAL & SAVE CODE MODAL
+      // ============================================================
+      function openJournalModal() {
+        state.modalOpen = true;
+        journalOverlay.classList.remove('hidden');
+        renderJournalNotes();
+        document.getElementById('saveCodeBox').value = encodeSaveCode();
+      }
+
+      function renderJournalNotes() {
+        const panel = document.getElementById('journalNotesPanel');
+        if (!saveData.journalNotes.length) {
+          panel.innerHTML = '<p class="text-sm text-[#6d5c48] italic text-center py-6">Your journal is empty. Talk with Jesus and complete a scene quiz to record notes!</p>';
+          return;
+        }
+        panel.innerHTML = saveData.journalNotes
+          .slice()
+          .sort((a, b) => (a.scene || 0) - (b.scene || 0))
+          .map((n) => `
+            <div class="p-3 rounded-xl border border-[#c9973e]/50 bg-[#fffdf8]">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="font-serif-title text-sm font-bold text-[#1d3a4f]">${n.title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ede0c4] text-[#5c4d3b]">${n.ref}</span>
+              </div>
+              <p class="font-serif-story text-xs text-[#3b3024] leading-relaxed">${n.text}</p>
+            </div>
+          `)
+          .join('');
+      }
+
+      document.getElementById('openJournalBtn').addEventListener('click', openJournalModal);
+      document.getElementById('epilogueOpenJournalBtn').addEventListener('click', () => {
+        epilogueOverlay.classList.add('hidden');
+        openJournalModal();
+      });
+      document.getElementById('epilogueMenuBtn').addEventListener('click', showTitleScreen);
+      document.getElementById('closeJournalBtn').addEventListener('click', () => {
+        journalOverlay.classList.add('hidden');
+        state.modalOpen = !state.inGame;
+      });
+      document.getElementById('openMenuBtn').addEventListener('click', showTitleScreen);
+
+      document.getElementById('tabNotesBtn').addEventListener('click', () => {
+        document.getElementById('journalNotesPanel').classList.remove('hidden');
+        document.getElementById('journalSavePanel').classList.add('hidden');
+        document.getElementById('tabNotesBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1d3a4f] text-[#faf3e3]';
+        document.getElementById('tabSaveBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ede0c4] text-[#2c241b]';
+      });
+      document.getElementById('tabSaveBtn').addEventListener('click', () => {
+        document.getElementById('journalNotesPanel').classList.add('hidden');
+        document.getElementById('journalSavePanel').classList.remove('hidden');
+        document.getElementById('tabSaveBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1d3a4f] text-[#faf3e3]';
+        document.getElementById('tabNotesBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ede0c4] text-[#2c241b]';
+        document.getElementById('saveCodeBox').value = encodeSaveCode();
+      });
+
+      document.getElementById('copySaveCodeBtn').addEventListener('click', () => {
+        const box = document.getElementById('saveCodeBox');
+        box.select();
+        try {
+          document.execCommand('copy');
+          document.getElementById('saveCodeStatus').textContent = '✓ Save code copied!';
+          document.getElementById('saveCodeStatus').className = 'text-xs font-semibold text-center text-[#566642]';
+        } catch {
+          document.getElementById('saveCodeStatus').textContent = 'Select and copy the text above.';
+        }
+      });
+
+      document.getElementById('importSaveCodeBtn').addEventListener('click', () => {
+        const status = document.getElementById('saveCodeStatus');
+        try {
+          const decoded = decodeSaveCode(document.getElementById('saveCodeBox').value);
+          saveData = decoded;
+          persistSave(true);
+          renderJournalNotes();
+          status.textContent = '✓ Progress restored!';
+          status.className = 'text-xs font-semibold text-center text-[#566642]';
+        } catch {
+          status.textContent = 'Invalid save code. Please check and try again.';
+          status.className = 'text-xs font-semibold text-center text-[#a65437]';
+        }
+      });
+
+      // Title screen buttons
+      continueBtn.addEventListener('click', () => startScene(saveData.currentScene || 1));
+      document.getElementById('newGameBtn').addEventListener('click', () => {
+        saveData = defaultSave();
+        persistSave(false);
+        startScene(1);
+      });
+      document.getElementById('toggleSceneSelectBtn').addEventListener('click', () => {
+        sceneSelectPanel.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.scene-pick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => startScene(Number(btn.getAttribute('data-scene'))));
+      });
+
+      // ============================================================
+      // 10. UPDATE & RENDER LOOP
+      // ============================================================
+      function update(dt) {
+        state.time += dt;
+        if (state.shimmerTimer > 0) state.shimmerTimer = Math.max(0, state.shimmerTimer - dt);
+
+        if (state.inGame && !state.modalOpen) {
+          let vx = 0;
+          let vy = 0;
+          if (keys.left) vx -= 1;
+          if (keys.right) vx += 1;
+          if (keys.up) vy -= 1;
+          if (keys.down) vy += 1;
+
+          if (vx !== 0 || vy !== 0) {
+            const len = Math.hypot(vx, vy);
+            vx /= len;
+            vy /= len;
+            player.x = Math.max(110, Math.min(WORLD_W - 110, player.x + vx * player.speed * dt));
+            player.y = Math.max(230, Math.min(WORLD_H - 95, player.y + vy * player.speed * dt));
+            player.walkCycle += dt * 10;
+          }
+
+          let best = null;
+          let bestDist = Infinity;
+          for (const e of getCurrentEntities()) {
+            const d = Math.hypot(player.x - e.x, player.y - e.y);
+            if (d <= (e.interactRadius || 72) && d < bestDist) {
+              best = e;
+              bestDist = d;
+            }
+          }
+          state.nearestTarget = best;
+
+          if (best) {
+            contextPrompt.classList.remove('opacity-0');
+            contextPrompt.classList.add('opacity-100');
+            interactBtn.classList.add('ready');
+            document.getElementById('contextPromptText').innerHTML = `Talk to <span class="font-bold text-[#f3cf7a]">${best.name}</span>`;
+          } else {
+            contextPrompt.classList.add('opacity-0');
+            contextPrompt.classList.remove('opacity-100');
+            interactBtn.classList.remove('ready');
+          }
+        }
+
+        // Smooth camera follow
+        const targetCamX = player.x - viewW / (2 * camera.zoom);
+        const targetCamY = player.y - viewH / (2 * camera.zoom);
+        camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+        camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+      }
+
+      function drawAvatar(x, y, opts) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (opts.glow || (state.shimmerTimer > 0 && opts.name === 'Jesus')) {
+          const g = ctx.createRadialGradient(0, -10, 6, 0, -10, 56);
+          g.addColorStop(0, 'rgba(255, 232, 150, 0.85)');
+          g.addColorStop(1, 'rgba(255, 232, 150, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, -10, 56, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (opts.isCross) {
+          ctx.fillStyle = '#4a3021';
+          ctx.fillRect(-7, -75, 14, 95);
+          ctx.fillRect(-34, -56, 68, 13);
+        } else {
+          // Ground shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(0, 16, 15, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tunic body
+          ctx.fillStyle = opts.tunic || '#395770';
+          ctx.beginPath();
+          ctx.roundRect(-12, -10, 24, 28, 8);
+          ctx.fill();
+
+          if (opts.sash) {
+            ctx.fillStyle = opts.sash;
+            ctx.fillRect(-10, -2, 20, 6);
+          }
+
+          // Head
+          ctx.fillStyle = '#e0b896';
+          ctx.beginPath();
+          ctx.arc(0, -20, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hair/beard
+          ctx.fillStyle = '#3b281c';
+          ctx.beginPath();
+          ctx.arc(0, -23, 11, Math.PI, Math.PI * 2);
+          ctx.fill();
+          if (opts.beard) {
+            ctx.beginPath();
+            ctx.arc(0, -15, 8, 0, Math.PI);
+            ctx.fill();
+          }
+        }
+
+        if (opts.label) {
+          ctx.fillStyle = 'rgba(28, 22, 16, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(-30, 22, 60, 16, 8);
+          ctx.fill();
+          ctx.fillStyle = '#faf3e3';
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(opts.label, 0, 30);
+        }
+
+        if (opts.indicator) {
+          const bob = Math.sin(state.time * 4) * 3;
+          ctx.fillStyle = '#f3cf7a';
+          ctx.beginPath();
+          ctx.arc(0, -44 + bob, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#2c241b';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(opts.indicator, 0, -43 + bob);
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // Background sky & ground colors by scene
+        let skyTop = '#3b7ea1', skyBot = '#cfe3ec', gTop = '#d9c298', gBot = '#b59a6e';
+        if (state.scene === 2) { skyTop = '#6c8ea4'; skyBot = '#efe0be'; gTop = '#cbb289'; gBot = '#9e8560'; }
+        else if (state.scene === 3) { skyTop = '#7b99a8'; skyBot = '#ebd7b5'; gTop = '#c4ab82'; gBot = '#947c58'; }
+        else if (EXTRA_SCENES[state.scene]) {
+          skyTop = EXTRA_SCENES[state.scene].bgTop;
+          skyBot = EXTRA_SCENES[state.scene].bgBot;
+          gTop = EXTRA_SCENES[state.scene].groundTop;
+          gBot = EXTRA_SCENES[state.scene].groundBot;
+        }
+
+        ctx.save();
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        // Sky
+        const sg = ctx.createLinearGradient(0, 0, 0, 230);
+        sg.addColorStop(0, skyTop);
+        sg.addColorStop(1, skyBot);
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, WORLD_W, 230);
+
+        // Ground
+        const gg = ctx.createLinearGradient(0, 230, 0, WORLD_H);
+        gg.addColorStop(0, gTop);
+        gg.addColorStop(1, gBot);
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 230, WORLD_W, WORLD_H - 230);
+
+        // Scene 1 Galilee shoreline waves
+        if (state.scene === 1) {
+          ctx.fillStyle = '#2d6d8c';
+          ctx.fillRect(0, 140, WORLD_W, 95);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 6; i++) {
+            const wy = 165 + i * 12;
+            ctx.beginPath();
+            ctx.moveTo(0, wy);
+            for (let x = 0; x <= WORLD_W; x += 60) {
+              ctx.lineTo(x, wy + Math.sin(x * 0.02 + state.time * 2 + i) * 3);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Scene 3 gentle crowd sway
+        if (state.scene === 3) {
+          for (const w of s3CrowdWalkers) {
+            drawAvatar(w.baseX + Math.sin(state.time + w.phase) * 10, w.baseY, { tunic: w.color });
+          }
+        }
+
+        // Scene entities
+        for (const e of getCurrentEntities()) {
+          if (e.isProp) {
+            ctx.save();
+            ctx.translate(e.x, e.y);
+            ctx.fillStyle = e.id === 'well' ? '#6d7780' : '#9c6e4b';
+            ctx.beginPath();
+            ctx.roundRect(-24, -18, 48, 36, 10);
+            ctx.fill();
+            ctx.fillStyle = '#faf3e3';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(e.label, 0, 32);
+            ctx.restore();
+          } else {
+            drawAvatar(e.x, e.y, e);
+          }
+        }
+
+        // Player (Apostle John)
+        const bob = (keys.left || keys.right || keys.up || keys.down) ? Math.sin(player.walkCycle) * 2.5 : 0;
+        drawAvatar(player.x, player.y + bob, { tunic: '#2c5d7a', sash: '#c9973e', label: 'John' });
+
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        updateHudBadges();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

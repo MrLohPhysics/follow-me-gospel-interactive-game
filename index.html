@@ -627,29 +627,30 @@
         } else if (!state.s3.healed) {
           el.textContent = 'Now speak to Jesus to witness the healing touch.';
         } else {
-          el.textContent = 'Scene complete! Review your notes.';
+          el.textContent = 'Scene 3 complete!';
         }
       } else if (state.scene === 4) {
-        el.textContent = 'Walk up the sunlit hillside and speak to Jesus to hear his teachings.';
+        el.textContent = 'Speak to Andrew or a Listener, then approach Jesus on the hillside.';
       }
-    }
-
-    function updateHudBadges() {
-      document.getElementById('journalCountBadge').textContent = state.progress.journal.length;
     }
 
     function updateTitleBadges() {
       [1, 2, 3, 4].forEach((n) => {
-        const b = document.getElementById(`badgeS${n}`);
-        if (!b) return;
+        const badge = document.getElementById(`badgeS${n}`);
+        if (!badge) return;
         if (state.progress.completed[n]) {
-          b.textContent = '✓ Done';
-          b.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-700 text-emerald-50';
+          badge.textContent = '✓ Done';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-700 text-emerald-50';
         } else {
-          b.textContent = 'Play';
-          b.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50';
+          badge.textContent = 'Play';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50';
         }
       });
+    }
+
+    function updateHudBadges() {
+      const badge = document.getElementById('journalCountBadge');
+      if (badge) badge.textContent = String(state.progress.journal.length);
     }
 
     function startScene(num) {
@@ -660,12 +661,37 @@
       document.getElementById('completeOverlay').classList.add('hidden');
       document.getElementById('hudTop').classList.remove('hidden');
       document.getElementById('hudControls').classList.remove('hidden');
-      initSceneEntities(num);
       setSceneTitle();
+      initSceneEntities(num);
       updateObjectiveText();
-      updateHudBadges();
 
-      if (num === 3) {
+      if (num === 1) {
+        openDialogue(
+          [
+            {
+              speaker: 'Prologue: The Calling',
+              subtitle: 'Mark 1:16–20',
+              avatarBg: '#0369a1',
+              text: 'Along the peaceful shores of the Sea of Galilee, fishermen were mending their nets after a long night’s work. Little did John, his brother James, and their father Zebedee know that a teacher from Nazareth was walking their way—ready to invite them into a life-changing journey.',
+            },
+          ],
+          () => updateObjectiveText(),
+          true
+        );
+      } else if (num === 2) {
+        openDialogue(
+          [
+            {
+              speaker: 'Prologue: Wedding at Cana',
+              subtitle: 'John 2:1–5',
+              avatarBg: '#7e22ce',
+              text: 'A joyful wedding feast was underway in Cana of Galilee, with Jesus, his mother Mary, and his disciples invited as guests. Midway through the celebration, the wine ran out—a deep embarrassment for the host family—and Mary quietly turned to Jesus for help.',
+            },
+          ],
+          () => updateObjectiveText(),
+          true
+        );
+      } else if (num === 3) {
         openDialogue(
           [
             {
@@ -679,6 +705,19 @@
             state.s3.introDone = true;
             updateObjectiveText();
           },
+          true
+        );
+      } else if (num === 4) {
+        openDialogue(
+          [
+            {
+              speaker: 'Prologue: Sermon on the Mount',
+              subtitle: 'Matthew 5:1–2',
+              avatarBg: '#65a30d',
+              text: 'News of Jesus’ compassion and wisdom had spread throughout Galilee. Large crowds followed him up a sunlit hillside overlooking the sea, eager to hear him speak about God’s kingdom, true blessing, and how to live with love and purpose.',
+            },
+          ],
+          () => updateObjectiveText(),
           true
         );
       }

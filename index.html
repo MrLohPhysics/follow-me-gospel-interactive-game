@@ -51,13 +51,13 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- Title / Scene Select Overlay -->
-  <div id="titleScreen" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-stone-950/75 backdrop-blur-sm overflow-y-auto">
+  <div id="titleScreen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-stone-950/75 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/70 shadow-2xl p-5 sm:p-7 text-center">
       <div class="inline-block px-3 py-1 mb-2 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold tracking-wider uppercase">
         Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-5">A 2D Gospel Journey — Scenes 1–5</p>
+      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–5</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -102,6 +102,9 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="titleHowToBtn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-amber-50 text-xs sm:text-sm font-semibold shadow transition">
+          ❓ How to Play
+        </button>
         <button id="titleJournalBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-50 text-xs sm:text-sm font-semibold shadow transition">
           📖 Journal &amp; Save Code
         </button>
@@ -113,25 +116,78 @@
     </div>
   </div>
 
-  <!-- In-Game HUD -->
-  <div id="hud" class="hidden absolute inset-x-0 top-0 z-10 pointer-events-none p-2.5 sm:p-4 flex flex-col gap-2">
-    <div class="flex items-start justify-between gap-2">
-      <div class="pointer-events-auto rounded-xl bg-stone-900/75 backdrop-blur-sm border border-amber-200/30 px-3 py-1.5 text-amber-50 shadow-lg">
-        <div class="flex items-center gap-2">
-          <span id="hudSceneBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950">Scene 1</span>
-          <span id="hudSceneTitle" class="text-xs sm:text-sm font-bold">Sea of Galilee</span>
-        </div>
-        <div id="hudObjective" class="text-[11px] sm:text-xs text-amber-100/90 mt-0.5 max-w-xs sm:max-w-md">Walk to the boat and speak to Jesus.</div>
+  <!-- Welcome / Introduction Pop-Up (Appears on launch before Scene Select) -->
+  <div id="welcomeModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-5 sm:p-7 text-center">
+      <div class="inline-block px-3 py-1 mb-2 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold tracking-wider uppercase">
+        Welcome
       </div>
+      <h2 class="font-title text-2xl sm:text-3xl font-bold text-stone-900 leading-tight">Follow Me — Gospel Journey</h2>
+      <div class="text-left space-y-3 mt-4 mb-6 text-sm sm:text-base text-stone-800 leading-relaxed">
+        <p>
+          <strong>Purpose of this Game:</strong> This gentle, interactive story is designed to help you explore key moments and teachings from the Gospels at your own pace.
+        </p>
+        <p>
+          <strong>Who You Are:</strong> You will walk through a series of Gospel narratives as <strong>John</strong>, one of the disciples of Jesus—witnessing his miracles, listening to his teachings, and answering simple reflection questions along the way.
+        </p>
+        <p>
+          <strong>John’s Journal:</strong> Every time you complete a scene’s reflection quiz, new <em>Scripture notes</em> are saved inside your <strong>Journal</strong>. You can open it anytime to review what you have discovered, or copy a <em>Save Code</em> to continue your journey on another device.
+        </p>
+      </div>
+      <button id="welcomeCloseBtn" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-sm sm:text-base font-bold shadow-lg transition">
+        Start Journey →
+      </button>
+    </div>
+  </div>
 
-      <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-        <button id="hudJournalBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100/90 hover:bg-amber-200 text-stone-900 text-xs font-bold border border-amber-800/40 shadow-md">
-          📖 <span class="hidden sm:inline">Journal</span> (<span id="hudJournalCount">0</span>)
-        </button>
-        <button id="hudMenuBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-900/80 hover:bg-stone-800 text-amber-50 text-xs font-bold border border-amber-200/30 shadow-md">
-          Menu
+  <!-- How to Play Pop-Up (Opened from Scene Select Menu) -->
+  <div id="howToPlayModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-5 sm:p-6 text-left">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-title text-xl sm:text-2xl font-bold text-stone-900">How to Play</h2>
+        <button id="closeHowToBtn" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-50 text-xs font-bold">Close</button>
+      </div>
+      <ul class="space-y-3 text-sm sm:text-base text-stone-800 leading-relaxed mb-5">
+        <li class="flex items-start gap-2.5">
+          <span class="text-lg shrink-0">🕹️</span>
+          <span><strong>Move John:</strong> Use the on-screen <strong>arrow buttons</strong> on a phone/tablet, or the <strong>Arrow keys / WASD</strong> on a computer.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-lg shrink-0">❗</span>
+          <span><strong>Follow the golden “!”:</strong> Walk close to a person or object with a glowing <strong>!</strong> above them, then tap <strong>Interact</strong> (or press <strong>Space / E</strong>).</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-lg shrink-0">📖</span>
+          <span><strong>Read &amp; answer:</strong> Tap <strong>Continue →</strong> to read the story, then answer 3 friendly questions to save a note in <strong>John’s Journal</strong>.</span>
+        </li>
+      </ul>
+      <div class="flex justify-end">
+        <button id="howToOkBtn" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-sm font-bold shadow transition">
+          Got It!
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Top In-Game HUD -->
+  <div id="hud" class="hidden absolute inset-x-0 top-0 z-20 pointer-events-none p-2.5 sm:p-4 flex items-start justify-between gap-2">
+    <div class="pointer-events-auto rounded-xl bg-amber-50/90 border-2 border-amber-800/40 shadow-md px-3 py-2 max-w-[68%] sm:max-w-md backdrop-blur-sm">
+      <div class="flex items-center gap-2">
+        <span id="hudSceneBadge" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-700 text-amber-50">Scene 1</span>
+        <span id="hudSceneTitle" class="font-title font-bold text-stone-900 text-xs sm:text-sm truncate">Sea of Galilee</span>
+      </div>
+      <p id="hudObjective" class="text-[11px] sm:text-xs text-stone-700 leading-snug mt-1"></p>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="hudJournalBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100 border-2 border-amber-800/40 text-stone-900 text-xs font-bold shadow-md flex items-center gap-1.5 backdrop-blur-sm transition">
+        <span>📖</span>
+        <span class="hidden sm:inline">Journal</span>
+        <span id="hudJournalCount" class="px-1.5 py-0.5 rounded-full bg-amber-700 text-amber-50 text-[10px] leading-none">0</span>
+      </button>
+      <button id="hudMenuBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-amber-50 text-xs font-bold shadow-md backdrop-blur-sm transition">
+        Menu
+      </button>
     </div>
   </div>
 
@@ -1339,6 +1395,19 @@
     });
     document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
     document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
+    document.getElementById('welcomeCloseBtn').addEventListener('click', () => {
+      document.getElementById('welcomeModal').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+    });
+    document.getElementById('titleHowToBtn').addEventListener('click', () => {
+      document.getElementById('howToPlayModal').classList.remove('hidden');
+    });
+    document.getElementById('closeHowToBtn').addEventListener('click', () => {
+      document.getElementById('howToPlayModal').classList.add('hidden');
+    });
+    document.getElementById('howToOkBtn').addEventListener('click', () => {
+      document.getElementById('howToPlayModal').classList.add('hidden');
+    });
     document.getElementById('titleResetBtn').addEventListener('click', () => {
       state.progress = defaultProgress();
       saveProgress();

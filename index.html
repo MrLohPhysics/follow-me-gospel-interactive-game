@@ -57,7 +57,7 @@
         Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–5</p>
+      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–6</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -98,6 +98,14 @@
             <div class="text-xs text-stone-600">Loaves &amp; Fish — John 6:1–14</div>
           </div>
           <span id="badgeS5" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
+
+        <button data-scene="6" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 6: Jesus Walks on Water</div>
+            <div class="text-xs text-stone-600">Faith in the Storm — Matthew 14:22–33</div>
+          </div>
+          <span id="badgeS6" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
       </div>
 
@@ -319,7 +327,7 @@
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false },
       journal: [],
       score: 0,
     });
@@ -341,6 +349,8 @@
       s3: { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 },
       // Scene 5 flags (Feeding the 5,000)
       s5: { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 },
+      // Scene 6 flags (Jesus Walks on Water)
+      s6: { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 },
     };
 
     function showToast(msg) {
@@ -363,7 +373,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.progress = {
-            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, parsed.completed || {}),
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false }, parsed.completed || {}),
             journal: Array.isArray(parsed.journal) ? parsed.journal : [],
             score: Number(parsed.score) || 0,
           };
@@ -384,7 +394,7 @@
     }
 
     // ============================================================
-    // 2. QUIZ DATA (SCENES 1–5)
+    // 2. QUIZ DATA (SCENES 1–6)
     // ============================================================
     const QUIZZES = {
       1: [
@@ -617,6 +627,54 @@
           },
         },
       ],
+      6: [
+        {
+          question: 'When the disciples first saw Jesus walking on the lake at night, what did they think he was?',
+          options: [
+            'A fisherman in another boat',
+            'A ghost',
+            'A Roman soldier',
+            'A lighthouse keeper',
+          ],
+          correctIndex: 1,
+          explanation: 'Terrified by the storm and the dark, they cried out, “It’s a ghost!” (Matthew 14:26).',
+          journal: {
+            id: 's6_q1',
+            scene: 'Scene 6: Jesus Walks on Water',
+            ref: 'Matthew 14:26–27',
+            note: 'In the middle of the storm, Jesus spoke gently: “Take courage! It is I. Don’t be afraid.”',
+          },
+        },
+        {
+          question: 'Which disciple asked to walk out on the water toward Jesus?',
+          options: ['Andrew', 'Philip', 'Peter', 'James'],
+          correctIndex: 2,
+          explanation: 'Peter called out, “Lord, if it’s you, tell me to come to you on the water” (Matthew 14:28).',
+          journal: {
+            id: 's6_q2',
+            scene: 'Scene 6: Jesus Walks on Water',
+            ref: 'Matthew 14:28–29',
+            note: 'Peter stepped out in faith toward Jesus even while the wind and waves raged around him.',
+          },
+        },
+        {
+          question: 'What happened when Peter began to sink and cried, “Lord, save me!”?',
+          options: [
+            'Jesus waited until morning',
+            'Jesus immediately reached out his hand and caught him',
+            'The boat sailed away',
+            'The waves carried him to shore alone',
+          ],
+          correctIndex: 1,
+          explanation: 'Jesus immediately reached out his hand and caught Peter, and when they climbed into the boat, the wind died down (Matthew 14:31–32).',
+          journal: {
+            id: 's6_q3',
+            scene: 'Scene 6: Jesus Walks on Water',
+            ref: 'Matthew 14:31–32',
+            note: 'Whenever fear threatens to sink us, Jesus immediately reaches out his hand to lift us up.',
+          },
+        },
+      ],
     };
 
     // ============================================================
@@ -631,6 +689,8 @@
     let s5Entities = [];
     let s5Crowd = [];
     let s5Groups = [];
+    let s6Entities = [];
+    let s6Disciples = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -740,7 +800,6 @@
         const palette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412'];
         s5Crowd = [];
         let ci = 0;
-        // Use the same large curved hillside crowd layout as Scene 4
         const rows = [
           { yOff: 28, count: 10, spread: 195 },
           { yOff: 62, count: 12, spread: 230 },
@@ -765,7 +824,6 @@
             ci++;
           }
         });
-        // Place the 6 thought/speech bubble anchors across the big curved crowd
         s5Groups = [
           { x: cx - 185 * sx, y: cy + 48 * sy, fed: false },
           { x: cx - 165 * sx, y: cy + 112 * sy, fed: false },
@@ -773,6 +831,47 @@
           { x: cx + 65 * sx, y: cy + 128 * sy, fed: false },
           { x: cx + 165 * sx, y: cy + 112 * sy, fed: false },
           { x: cx + 185 * sx, y: cy + 48 * sy, fed: false },
+        ];
+      } else if (sceneNum === 6) {
+        const boatCenterX = cx - 95 * sx;
+        const boatCenterY = cy + 62 * sy;
+        const halfW = 128 * sx;
+        const boatLeft = boatCenterX - halfW + 18;
+        const boatRight = boatCenterX + halfW - 18;
+        const boatTop = boatCenterY - 22 * sy;
+        const boatBottom = boatCenterY + 18 * sy;
+        const jesusX = cx + 170 * sx;
+        const jesusY = boatCenterY - 4 * sy;
+
+        state.s6 = {
+          canWalkWater: false,
+          reachedJesus: false,
+          boatLeft,
+          boatRight,
+          boatTop,
+          boatBottom,
+          jesusX,
+          jesusY,
+        };
+
+        // Player plays as Peter on the boat
+        state.player.x = boatCenterX + 20 * sx;
+        state.player.y = boatCenterY;
+
+        // 11 other disciples inside the boat (Peter is the 12th!)
+        const names = ['Andrew', 'James', 'John', 'Philip', 'Bartholomew', 'Matthew', 'Thomas', 'James (Alphaeus)', 'Thaddaeus', 'Simon', 'Judas'];
+        const robes = ['#0f766e', '#7c2d12', '#0369a1', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412', '#52525b'];
+        s6Disciples = names.map((name, i) => {
+          const row = i < 6 ? 0 : 1;
+          const col = i < 6 ? i : i - 6;
+          const count = row === 0 ? 6 : 5;
+          const tx = boatLeft + 10 + (col / (count - 1)) * (boatRight - boatLeft - 42);
+          const ty = row === 0 ? boatTop + 4 : boatBottom - 4;
+          return { x: tx, y: ty, robe: robes[i], name };
+        });
+
+        s6Entities = [
+          { id: 'jesus', name: 'Jesus', x: jesusX, y: jesusY, r: 22, robe: '#f5f5f4', halo: true },
         ];
       }
     }
@@ -783,6 +882,7 @@
       if (state.scene === 3) return s3Entities;
       if (state.scene === 4) return s4Entities;
       if (state.scene === 5) return s5Entities;
+      if (state.scene === 6) return s6Entities;
       return [];
     }
 
@@ -796,6 +896,7 @@
         3: 'The Healing Touch',
         4: 'Sermon on the Mount',
         5: 'Feeding the 5,000',
+        6: 'Jesus Walks on Water',
       };
       document.getElementById('hudSceneBadge').textContent = `Scene ${state.scene}`;
       document.getElementById('hudSceneTitle').textContent = titles[state.scene] || '';
@@ -822,11 +923,15 @@
         else if (state.s5.distributing) el.textContent = 'Watch as the bread and fish are distributed to the hungry crowd!';
         else if (!state.s5.distributed) el.textContent = 'Bring the boy’s lunch to Jesus so he can feed the crowd.';
         else el.textContent = 'Everyone is fed and joyful!';
+      } else if (state.scene === 6) {
+        if (!state.s6.canWalkWater) el.textContent = 'Walk to the right-most edge of the boat and press Interact (E/Space) to call out to Jesus.';
+        else if (!state.s6.reachedJesus) el.textContent = 'Step carefully and slowly across the water toward Jesus!';
+        else el.textContent = 'Jesus caught Peter and calmed the storm!';
       }
     }
 
     function updateTitleBadges() {
-      [1, 2, 3, 4, 5].forEach((n) => {
+      [1, 2, 3, 4, 5, 6].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
         if (!badge) return;
         if (state.progress.completed[n]) {
@@ -850,6 +955,7 @@
       state.s2 = { hasWater: false, jarsFilled: false, wineReady: false, talkedMaster: false };
       state.s3 = { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 };
       state.s5 = { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 };
+      state.s6 = { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 };
 
       document.getElementById('titleScreen').classList.add('hidden');
       document.getElementById('sceneCompleteModal').classList.add('hidden');
@@ -929,6 +1035,19 @@
           () => updateObjectiveText(),
           true
         );
+      } else if (num === 6) {
+        openDialogue(
+          [
+            {
+              speaker: 'Prologue: Jesus Walks on Water',
+              subtitle: 'Matthew 14:22–26',
+              avatarBg: '#1e3a8a',
+              text: 'That night, the 12 disciples were far from shore as strong winds tossed their wooden boat across the dark Sea of Galilee. Just before dawn, they saw Jesus walking toward them on the water!',
+            },
+          ],
+          () => updateObjectiveText(),
+          true
+        );
       }
     }
 
@@ -993,6 +1112,7 @@
       else if (state.scene === 3) handleScene3Interaction(t);
       else if (state.scene === 4) handleScene4Interaction(t);
       else if (state.scene === 5) handleScene5Interaction(t);
+      else if (state.scene === 6) handleScene6Interaction(t);
     }
 
     function handleScene1Interaction(t) {
@@ -1188,7 +1308,7 @@
         openDialogue([
           { speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#0f766e', text: '“Look, there is a boy here with five small barley loaves and two fish—though how far can they go among so many?”' },
         ]);
-     } else if (t.id === 'basket') {
+      } else if (t.id === 'basket') {
         let basketText = 'An empty basket ready for the bread and fish.';
         if (state.s5.distributed) {
           basketText = 'Twelve baskets full of leftovers were gathered after everyone had eaten!';
@@ -1217,6 +1337,21 @@
             () => launchFoodDistribution()
           );
         }
+      }
+    }
+
+    function handleScene6Interaction(t) {
+      if (t.id === 'jesus' && !state.s6.canWalkWater) {
+        openDialogue(
+          [
+            { speaker: 'Peter', subtitle: 'Matthew 14:28', avatarBg: '#0e7490', text: '“Lord, if it’s you, tell me to come to you on the water!”' },
+            { speaker: 'Jesus', subtitle: 'Matthew 14:29', avatarBg: '#d97706', text: '“Come.”' },
+          ],
+          () => {
+            state.s6.canWalkWater = true;
+            updateObjectiveText();
+          }
+        );
       }
     }
 
@@ -1302,7 +1437,7 @@
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
       document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 5) {
+      if (state.scene < 6) {
         nextBtn.classList.remove('hidden');
         nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
       } else {
@@ -1365,7 +1500,7 @@
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
         state.progress = {
-          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, parsed.completed || {}),
+          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false }, parsed.completed || {}),
           journal: Array.isArray(parsed.journal) ? parsed.journal : [],
           score: Number(parsed.score) || 0,
         };
@@ -1405,7 +1540,7 @@
       updateTitleBadges();
     });
     document.getElementById('btnNextScene').addEventListener('click', () => {
-      if (state.scene < 5) startScene(state.scene + 1);
+      if (state.scene < 6) startScene(state.scene + 1);
     });
     document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
     document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
@@ -1540,39 +1675,67 @@
 
         if (mx !== 0 || my !== 0) {
           const len = Math.hypot(mx, my);
-          state.player.x += (mx / len) * state.player.speed * dt;
-          state.player.y += (my / len) * state.player.speed * dt;
+          // Very slow walking speed when Peter walks on the water in Scene 6
+          const onWater = state.scene === 6 && state.s6.canWalkWater && state.player.x > state.s6.boatRight;
+          const moveSpeed = onWater ? 52 : state.player.speed;
+          state.player.x += (mx / len) * moveSpeed * dt;
+          state.player.y += (my / len) * moveSpeed * dt;
           state.player.dir = mx < 0 ? -1 : mx > 0 ? 1 : state.player.dir;
         }
 
-        // Scene-specific walkable boundaries so John stays on solid ground
+        // Scene-specific walkable boundaries
         const cy = state.height / 2;
-        let topBound = state.height < 430 ? 58 : 76;
-        if (state.scene === 1) {
-          // Stay on the sandy shore below the Sea of Galilee shoreline
-          topBound = cy + 6;
-        } else if (state.scene === 2) {
-          // Stay in the courtyard in front of the back stone wall & canopy
-          topBound = 78;
-        } else if (state.scene === 3) {
-          // Stay on the street in front of the mudbrick houses & market shops
-          topBound = Math.max(70, cy * 0.42) + 16;
-        } else if (state.scene === 4 || state.scene === 5) {
-          // Stay on the hillside below the tree line & distant sea
-          topBound = cy - 12;
+        if (state.scene === 6) {
+          const rightLimit = state.s6.canWalkWater ? state.s6.jesusX - 18 : state.s6.boatRight;
+          state.player.x = Math.max(state.s6.boatLeft, Math.min(rightLimit, state.player.x));
+          if (state.s6.canWalkWater && state.player.x > state.s6.boatRight) {
+            state.player.y = Math.max(state.s6.jesusY - 12, Math.min(state.s6.jesusY + 12, state.player.y));
+          } else {
+            state.player.y = Math.max(state.s6.boatTop, Math.min(state.s6.boatBottom, state.player.y));
+          }
+
+          if (state.s6.canWalkWater && !state.s6.reachedJesus && Math.hypot(state.player.x - state.s6.jesusX, state.player.y - state.s6.jesusY) < 42) {
+            state.s6.reachedJesus = true;
+            updateObjectiveText();
+            openDialogue(
+              [
+                { speaker: 'Narrator', subtitle: 'Matthew 14:30', avatarBg: '#475569', text: 'Peter stepped out of the boat and walked on the water toward Jesus. But when he saw the fierce wind and towering waves, he grew afraid and began to sink!' },
+                { speaker: 'Peter', subtitle: 'Matthew 14:30', avatarBg: '#0e7490', text: '“Lord, save me!”' },
+                { speaker: 'Jesus', subtitle: 'Matthew 14:31–32', avatarBg: '#d97706', text: 'Immediately Jesus reached out his hand and caught him. “You of little faith, why did you doubt?” When they climbed into the boat, the wind died down.' },
+              ],
+              () => startQuiz(6)
+            );
+          }
+        } else {
+          let topBound = state.height < 430 ? 58 : 76;
+          if (state.scene === 1) {
+            topBound = cy + 6;
+          } else if (state.scene === 2) {
+            topBound = 78;
+          } else if (state.scene === 3) {
+            topBound = Math.max(70, cy * 0.42) + 16;
+          } else if (state.scene === 4 || state.scene === 5) {
+            topBound = cy - 12;
+          }
+          const bottomBound = state.height < 430 ? 34 : 52;
+          state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
+          state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
         }
-        const bottomBound = state.height < 430 ? 34 : 52;
-        state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
-        state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
 
         // Find nearest interactable
         let best = null;
         let bestD = 72;
-        for (const ent of getCurrentEntities()) {
-          const d = Math.hypot(ent.x - state.player.x, ent.y - state.player.y);
-          if (d < bestD) {
-            bestD = d;
-            best = ent;
+        if (state.scene === 6) {
+          if (!state.s6.canWalkWater && state.player.x >= state.s6.boatRight - 14) {
+            best = s6Entities[0];
+          }
+        } else {
+          for (const ent of getCurrentEntities()) {
+            const d = Math.hypot(ent.x - state.player.x, ent.y - state.player.y);
+            if (d < bestD) {
+              bestD = d;
+              best = ent;
+            }
           }
         }
         state.nearestTarget = best;
@@ -2131,6 +2294,100 @@
             }
           }
         }
+      } else if (state.scene === 6) {
+        const sx = Math.min(1, w / 560);
+        const sy = Math.min(1, h / 440);
+        // Stormy night sky
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.8);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, cy * 0.8);
+
+        // Glowing moon
+        const mx = w * 0.78;
+        const my = cy * 0.28;
+        const mGlow = ctx.createRadialGradient(mx, my, 8, mx, my, 80);
+        mGlow.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+        mGlow.addColorStop(0.4, 'rgba(254, 249, 195, 0.2)');
+        mGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = mGlow;
+        ctx.beginPath();
+        ctx.arc(mx, my, 80, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark rolling sea
+        const sea = ctx.createLinearGradient(0, cy * 0.72, 0, h);
+        sea.addColorStop(0, '#1e3a8a');
+        sea.addColorStop(0.5, '#0c4a6e');
+        sea.addColorStop(1, '#082f49');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, cy * 0.72, w, h - cy * 0.72);
+
+        // Animated waves
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.34)';
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i < 8; i++) {
+          const wy = cy * 0.82 + i * 24;
+          const wx = ((state.time * (28 + (i % 3) * 8) + i * 110) % (w + 160)) - 80;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.quadraticCurveTo(wx + 24, wy - 7, wx + 48, wy);
+          ctx.stroke();
+        }
+
+        // Subtle glowing path on water once unlocked
+        if (state.s6.canWalkWater && !state.s6.reachedJesus) {
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
+          ctx.fillRect(state.s6.boatRight, state.s6.jesusY - 14, state.s6.jesusX - state.s6.boatRight, 28);
+        }
+
+        // Detailed wooden boat holding all 12 disciples
+        const boatCenterX = cx - 95 * sx;
+        const boatCenterY = cy + 62 * sy;
+        const bob = Math.sin(state.time * 2.6) * 2.5;
+        ctx.save();
+        ctx.translate(boatCenterX, boatCenterY + bob);
+
+        // Mast, rigging & rolled sail
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-3, -86, 6, 78);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(-46, -74, 92, 12);
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -82); ctx.lineTo(-105 * sx, -14);
+        ctx.moveTo(0, -82); ctx.lineTo(105 * sx, -14);
+        ctx.stroke();
+
+        // Hull shape
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-134 * sx, -14);
+        ctx.lineTo(134 * sx, -14);
+        ctx.quadraticCurveTo(122 * sx, 38 * sy, 92 * sx, 40 * sy);
+        ctx.lineTo(-92 * sx, 40 * sy);
+        ctx.quadraticCurveTo(-122 * sx, 38 * sy, -134 * sx, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Deck planks
+        ctx.strokeStyle = 'rgba(69, 26, 3, 0.48)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-124 * sx, 6 * sy); ctx.lineTo(124 * sx, 6 * sy);
+        ctx.moveTo(-112 * sx, 22 * sy); ctx.lineTo(112 * sx, 22 * sy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw the 11 other disciples seated inside the boat
+        for (const d of s6Disciples) {
+          drawAvatar(d.x, d.y + bob, d.robe, null, { headcloth: '#e7e0d0' });
+        }
       }
 
       // Draw scene entities
@@ -2180,7 +2437,8 @@
             (state.scene === 3 && state.s3.womanAtJesus && !state.s3.healed && ent.id === 'jesus') ||
             (state.scene === 4 && ent.id === 'jesus') ||
             (state.scene === 5 && !state.s5.talkedBoy && ent.id === 'boy') ||
-            (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus');
+            (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus') ||
+            (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus');
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, {
             halo: ent.halo,
             headcloth: ent.headcloth,
@@ -2189,10 +2447,12 @@
         }
       }
 
-      // Draw Player (John)
+      // Draw Player (John in Scenes 1–5, Peter in Scene 6)
       if (state.inGame) {
         const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right;
-        drawAvatar(state.player.x, state.player.y, '#0369a1', 'John (You)', { bob: moving });
+        const playerLabel = state.scene === 6 ? 'Peter (You)' : 'John (You)';
+        const playerRobe = state.scene === 6 ? '#0e7490' : '#0369a1';
+        drawAvatar(state.player.x, state.player.y, playerRobe, playerLabel, { bob: moving });
       }
     }
 

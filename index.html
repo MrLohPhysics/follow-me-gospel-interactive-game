@@ -1539,7 +1539,22 @@
           state.player.dir = mx < 0 ? -1 : mx > 0 ? 1 : state.player.dir;
         }
 
-        const topBound = state.height < 430 ? 58 : 76;
+        // Scene-specific walkable boundaries so John stays on solid ground
+        const cy = state.height / 2;
+        let topBound = state.height < 430 ? 58 : 76;
+        if (state.scene === 1) {
+          // Stay on the sandy shore below the Sea of Galilee shoreline
+          topBound = cy + 6;
+        } else if (state.scene === 2) {
+          // Stay in the courtyard in front of the back stone wall & canopy
+          topBound = 78;
+        } else if (state.scene === 3) {
+          // Stay on the street in front of the mudbrick houses & market shops
+          topBound = Math.max(70, cy * 0.42) + 16;
+        } else if (state.scene === 4 || state.scene === 5) {
+          // Stay on the hillside below the tree line & distant sea
+          topBound = cy - 12;
+        }
         const bottomBound = state.height < 430 ? 34 : 52;
         state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
         state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));

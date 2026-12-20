@@ -1568,22 +1568,22 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
       ctx.beginPath();
-      ctx.ellipse(0, 26, 28, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 26, 30, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#5c4033';
       ctx.fillRect(-6, -4, 12, 30);
-      ctx.fillStyle = '#4d7c0f';
+      ctx.fillStyle = '#3f6212';
       ctx.beginPath();
-      ctx.arc(-14, -12, 18, 0, Math.PI * 2);
-      ctx.arc(14, -10, 17, 0, Math.PI * 2);
-      ctx.arc(0, -24, 21, 0, Math.PI * 2);
+      ctx.arc(-16, -12, 18, 0, Math.PI * 2);
+      ctx.arc(16, -10, 17, 0, Math.PI * 2);
+      ctx.arc(0, -24, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#65a30d';
       ctx.beginPath();
-      ctx.arc(-6, -24, 12, 0, Math.PI * 2);
-      ctx.arc(8, -16, 10, 0, Math.PI * 2);
+      ctx.arc(-6, -25, 13, 0, Math.PI * 2);
+      ctx.arc(9, -16, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -1595,6 +1595,16 @@
       ctx.beginPath();
       ctx.ellipse(0, 12, 11, 4, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Handles
+      ctx.strokeStyle = '#57534e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-9, -3, 4.5, Math.PI * 0.6, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(9, -3, 4.5, -Math.PI * 0.4, Math.PI * 0.4);
+      ctx.stroke();
 
       ctx.fillStyle = '#a8a29e';
       ctx.strokeStyle = '#57534e';
@@ -1726,37 +1736,50 @@
       ctx.clearRect(0, 0, w, h);
 
       if (state.scene === 1) {
-        // Sea of Galilee
-        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.7);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(1, '#bae6fd');
+        // Sea of Galilee with warm morning sun glow
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.72);
+        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(0.55, '#38bdf8');
+        sky.addColorStop(1, '#fef3c7');
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.7);
+        ctx.fillRect(0, 0, w, cy * 0.72);
 
-        // Distant hills
-        ctx.fillStyle = '#65a30d';
+        // Morning sun
+        const sunGrad = ctx.createRadialGradient(w * 0.22, cy * 0.34, 8, w * 0.22, cy * 0.34, 72);
+        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        sunGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = sunGrad;
         ctx.beginPath();
-        ctx.moveTo(0, cy * 0.58);
-        ctx.quadraticCurveTo(w * 0.3, cy * 0.3, w * 0.6, cy * 0.56);
-        ctx.quadraticCurveTo(w * 0.85, cy * 0.38, w, cy * 0.55);
+        ctx.arc(w * 0.22, cy * 0.34, 72, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant layered hills
+        ctx.fillStyle = '#4d7c0f';
+        ctx.beginPath();
+        ctx.moveTo(0, cy * 0.6);
+        ctx.quadraticCurveTo(w * 0.25, cy * 0.28, w * 0.55, cy * 0.55);
+        ctx.quadraticCurveTo(w * 0.82, cy * 0.34, w, cy * 0.54);
         ctx.lineTo(w, cy * 0.72);
         ctx.lineTo(0, cy * 0.72);
         ctx.closePath();
         ctx.fill();
 
-        // Water
-        ctx.fillStyle = '#0284c7';
+        // Water with gentle gradient
+        const water = ctx.createLinearGradient(0, cy * 0.56, 0, cy + 12);
+        water.addColorStop(0, '#0369a1');
+        water.addColorStop(1, '#0284c7');
+        ctx.fillStyle = water;
         ctx.fillRect(0, cy * 0.56, w, cy * 0.55);
 
         // Shimmering ripples
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.4)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 6; i++) {
-          const rx = ((state.time * 22 + i * 160) % (w + 120)) - 60;
-          const ry = cy * 0.64 + i * 16;
+        for (let i = 0; i < 7; i++) {
+          const rx = ((state.time * 22 + i * 150) % (w + 120)) - 60;
+          const ry = cy * 0.62 + i * 15;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.lineTo(rx + 42, ry);
+          ctx.lineTo(rx + 46, ry);
           ctx.stroke();
         }
 
@@ -1770,7 +1793,15 @@
         ctx.closePath();
         ctx.fill();
 
-        // Wooden fishing boat
+        // Soft foam edge along shoreline
+        ctx.strokeStyle = 'rgba(240, 249, 255, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, cy + 5);
+        ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12);
+        ctx.stroke();
+
+        // Wooden fishing boat with planks & mast
         const bx = cx + 135 * Math.min(1, w / 560);
         const by = cy - 16;
         ctx.save();
@@ -1786,6 +1817,13 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        // Hull plank lines
+        ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-42, -2);
+        ctx.quadraticCurveTo(0, 14, 42, -2);
+        ctx.stroke();
         // Mast & furled sail
         ctx.fillStyle = '#451a03';
         ctx.fillRect(-3, -52, 6, 44);
@@ -1795,7 +1833,7 @@
 
         drawOliveTree(62, cy + 15, 0.9);
       } else if (state.scene === 2) {
-        // Wedding at Cana courtyard
+        // Wedding at Cana courtyard with stone archway
         ctx.fillStyle = '#e7e0d0';
         ctx.fillRect(0, 0, w, h);
 
@@ -1809,24 +1847,37 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
 
+        // Back stone wall & archway
+        ctx.fillStyle = '#d6c5ae';
+        ctx.fillRect(0, 0, w, 62);
+        ctx.fillStyle = '#78716c';
+        ctx.beginPath();
+        ctx.arc(cx, 62, 46, Math.PI, 0);
+        ctx.fill();
+
         // Festive striped canopy
         const cw = Math.min(w - 40, 420);
         for (let i = 0; i < 8; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#9333ea' : '#fef3c7';
-          ctx.fillRect(cx - cw / 2 + i * (cw / 8), 0, cw / 8, 56);
+          ctx.fillRect(cx - cw / 2 + i * (cw / 8), 0, cw / 8, 52);
         }
         drawOliveTree(58, cy + 50, 0.85);
         drawOliveTree(w - 58, cy + 60, 0.85);
       } else if (state.scene === 3) {
-        // Capernaum street
+        // Capernaum street with mudbrick houses & timber beams
         ctx.fillStyle = '#d6c5ae';
         ctx.fillRect(0, 0, w, h);
-        // Mudbrick houses along the top
+        const wallH = Math.max(70, cy * 0.42);
         ctx.fillStyle = '#c2a888';
-        ctx.fillRect(0, 0, w, Math.max(70, cy * 0.42));
+        ctx.fillRect(0, 0, w, wallH);
+        // Timber roof beams
+        ctx.fillStyle = '#5c4033';
+        ctx.fillRect(0, 0, w, 10);
         for (let x = 20; x < w; x += 130) {
           ctx.fillStyle = '#78350f';
-          ctx.fillRect(x, 22, 42, Math.max(48, cy * 0.42 - 22));
+          ctx.fillRect(x, 22, 42, Math.max(48, wallH - 22));
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(x + 6, 28, 30, Math.max(42, wallH - 28));
         }
         // Crowd
         for (const c of s3Crowd) {

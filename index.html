@@ -9,113 +9,55 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1c1917;
       font-family: 'Inter', sans-serif;
-      background: #1c1917;
-      color: #f5f5f4;
     }
-    .font-title { font-family: 'Cinzel', serif; }
-    #gameCanvas {
-      display: block; width: 100%; height: 100%;
+    .font-title {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
       touch-action: none;
     }
-    .btn-game {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      border: 2px solid #fef3c7;
-      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(0,0,0,0.35);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .btn-game:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #92400e, 0 3px 8px rgba(0,0,0,0.35);
-    }
-    .dpad-btn {
-      background: rgba(28, 25, 23, 0.72);
-      border: 2px solid rgba(254, 243, 199, 0.55);
+    .touch-btn {
+      background: rgba(254, 243, 199, 0.85);
+      border: 2px solid rgba(146, 64, 14, 0.55);
+      color: #451a03;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
       backdrop-filter: blur(4px);
-      color: #fef3c7;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.25rem; font-weight: 700;
-      border-radius: 0.75rem;
-      touch-action: none;
     }
-    .dpad-btn:active, .dpad-btn.active {
-      background: rgba(245, 158, 11, 0.85);
-      color: #1c1917;
-    }
-    .scroll-panel {
-      background: linear-gradient(180deg, #fef9eb 0%, #f3e5c3 100%);
-      color: #292524;
-      border: 3px solid #92400e;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    .touch-btn:active {
+      transform: scale(0.93);
+      background: rgba(253, 230, 138, 0.95);
     }
   </style>
 </head>
-<body class="relative w-full h-full overflow-hidden">
+<body class="relative w-full h-full overflow-hidden bg-stone-900">
 
-  <!-- Full-Screen Responsive Canvas -->
+  <!-- Main Game Canvas -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- TOP HUD (In-Game Only) -->
-  <div id="hudTop" class="hidden fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 flex items-start justify-between gap-2 pointer-events-none">
-    <div class="pointer-events-auto bg-stone-900/80 backdrop-blur border border-amber-200/40 rounded-xl px-3 py-2 max-w-[65%] sm:max-w-md shadow-lg">
-      <div class="flex items-center gap-2">
-        <span id="hudSceneBadge" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500 text-stone-950 px-2 py-0.5 rounded-full">Scene 1</span>
-        <span id="hudSceneTitle" class="text-xs sm:text-sm font-semibold text-amber-100 truncate">Sea of Galilee</span>
-      </div>
-      <p id="hudObjective" class="text-[11px] sm:text-xs text-stone-200 mt-1 leading-snug">Walk along the shore and speak to Jesus.</p>
-    </div>
-
-    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-      <button id="btnJournal" class="bg-stone-900/85 hover:bg-stone-800 border border-amber-300/60 text-amber-100 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-lg flex items-center gap-1.5">
-        <span>📜</span>
-        <span class="hidden sm:inline">Journal</span>
-        <span id="journalCountBadge" class="bg-amber-500 text-stone-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
-      </button>
-      <button id="btnMenu" class="bg-stone-900/85 hover:bg-stone-800 border border-stone-500/60 text-stone-100 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-lg">
-        Menu
-      </button>
-    </div>
-  </div>
-
-  <!-- BOTTOM TOUCH CONTROLS (In-Game Only) -->
-  <div id="hudControls" class="hidden fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-end justify-between pointer-events-none">
-    <!-- D-Pad -->
-    <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 h-32 sm:w-36 sm:h-36">
-      <div></div>
-      <button class="dpad-btn" data-dir="up" aria-label="Move Up">▲</button>
-      <div></div>
-      <button class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
-      <div class="rounded-lg bg-stone-900/40 border border-amber-200/20"></div>
-      <button class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
-      <div></div>
-      <button class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
-      <div></div>
-    </div>
-
-    <!-- Interact Button -->
-    <div class="pointer-events-auto flex flex-col items-end gap-1.5">
-      <div id="interactHint" class="hidden bg-stone-950/85 border border-amber-300/70 text-amber-200 text-xs font-semibold px-2.5 py-1 rounded-full shadow">
-        Press E or Tap
-      </div>
-      <button id="btnInteract" class="btn-game text-stone-950 font-bold text-sm sm:text-base rounded-full w-20 h-20 sm:w-24 sm:h-24 flex flex-col items-center justify-center opacity-70 transition-opacity">
-        <span class="text-xl leading-none">✦</span>
-        <span class="text-xs sm:text-sm mt-0.5">Interact</span>
-        <span class="text-[10px] font-semibold opacity-80">[E]</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- TITLE / SCENE SELECT OVERLAY -->
-  <div id="titleOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
-    <div class="scroll-panel w-full max-w-lg rounded-2xl p-5 sm:p-7 text-center max-h-[92vh] overflow-y-auto">
-      <div class="inline-block bg-amber-900/15 border border-amber-800/30 text-amber-900 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
-        Through the Eyes of John
+  <!-- Title / Scene Select Overlay -->
+  <div id="titleScreen" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-stone-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/70 shadow-2xl p-5 sm:p-7 text-center">
+      <div class="inline-block px-3 py-1 mb-2 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold tracking-wider uppercase">
+        Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-5">A 2D Gospel Journey — Scenes 1–4</p>
+      <p class="text-sm text-stone-700 mt-1 mb-5">A 2D Gospel Journey — Scenes 1–5</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -137,7 +79,7 @@
         <button data-scene="3" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
           <div>
             <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 3: The Healing Touch</div>
-            <div class="text-xs text-stone-600">Woman in the Crowd — Mark 5:25–34</div>
+            <div class="text-xs text-stone-600">Faith &amp; Compassion — Mark 5:25–34</div>
           </div>
           <span id="badgeS3" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
@@ -149,110 +91,179 @@
           </div>
           <span id="badgeS4" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
+
+        <button data-scene="5" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 5: Feeding the 5,000</div>
+            <div class="text-xs text-stone-600">Loaves &amp; Fish — John 6:1–14</div>
+          </div>
+          <span id="badgeS5" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
       </div>
 
-      <div class="flex items-center justify-center gap-2">
-        <button id="titleJournalBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs sm:text-sm font-semibold shadow">
-          📜 Journal &amp; Save Code
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="titleJournalBtn" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-50 text-xs sm:text-sm font-semibold shadow transition">
+          📖 Journal &amp; Save Code
         </button>
-        <button id="titleResetBtn" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold">
+        <button id="titleResetBtn" class="px-4 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 border border-red-300 text-xs sm:text-sm font-semibold transition">
           Reset Progress
         </button>
       </div>
-
-      <p class="text-[11px] text-stone-600 mt-4">Desktop: WASD / Arrow Keys + <b>E</b> (or Space). Mobile: On-screen D-pad &amp; Interact.</p>
+      <p class="text-[11px] text-stone-500 mt-4">Desktop: WASD / Arrows + E/Space · Mobile: Touch D-Pad + Interact</p>
     </div>
   </div>
 
-  <!-- DIALOGUE OVERLAY (Bottom or Centered) -->
-  <div id="dialogueOverlay" class="hidden fixed inset-0 z-40 p-4 flex items-end justify-center bg-stone-950/25">
-    <div id="dialogueBox" class="scroll-panel w-full max-w-2xl rounded-2xl p-4 sm:p-5 mb-2">
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden absolute inset-x-0 top-0 z-10 pointer-events-none p-2.5 sm:p-4 flex flex-col gap-2">
+    <div class="flex items-start justify-between gap-2">
+      <div class="pointer-events-auto rounded-xl bg-stone-900/75 backdrop-blur-sm border border-amber-200/30 px-3 py-1.5 text-amber-50 shadow-lg">
+        <div class="flex items-center gap-2">
+          <span id="hudSceneBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-stone-950">Scene 1</span>
+          <span id="hudSceneTitle" class="text-xs sm:text-sm font-bold">Sea of Galilee</span>
+        </div>
+        <div id="hudObjective" class="text-[11px] sm:text-xs text-amber-100/90 mt-0.5 max-w-xs sm:max-w-md">Walk to the boat and speak to Jesus.</div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+        <button id="hudJournalBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100/90 hover:bg-amber-200 text-stone-900 text-xs font-bold border border-amber-800/40 shadow-md">
+          📖 <span class="hidden sm:inline">Journal</span> (<span id="hudJournalCount">0</span>)
+        </button>
+        <button id="hudMenuBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-900/80 hover:bg-stone-800 text-amber-50 text-xs font-bold border border-amber-200/30 shadow-md">
+          Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Screen Touch Controls (Visible on mobile/touch or compact screens) -->
+  <div id="touchControls" class="hidden absolute inset-x-0 bottom-0 z-10 pointer-events-none p-3 sm:p-5 flex items-end justify-between">
+    <!-- D-Pad -->
+    <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 h-32">
+      <div></div>
+      <button id="btnUp" class="touch-btn rounded-xl flex items-center justify-center text-lg font-bold">▲</button>
+      <div></div>
+      <button id="btnLeft" class="touch-btn rounded-xl flex items-center justify-center text-lg font-bold">◀</button>
+      <div class="rounded-full bg-stone-900/20 border border-amber-200/30"></div>
+      <button id="btnRight" class="touch-btn rounded-xl flex items-center justify-center text-lg font-bold">▶</button>
+      <div></div>
+      <button id="btnDown" class="touch-btn rounded-xl flex items-center justify-center text-lg font-bold">▼</button>
+      <div></div>
+    </div>
+
+    <!-- Interact Button -->
+    <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+      <div id="interactHint" class="hidden px-2.5 py-1 rounded-full bg-stone-900/80 text-amber-200 text-[11px] font-semibold shadow">
+        Tap Interact
+      </div>
+      <button id="btnInteract" class="touch-btn w-20 h-20 rounded-full flex flex-col items-center justify-center text-xs font-extrabold uppercase tracking-wide opacity-60 transition">
+        <span class="text-xl leading-none mb-0.5">💬</span>
+        Interact
+      </button>
+    </div>
+  </div>
+
+  <!-- Dialogue Modal -->
+  <div id="dialogueModal" class="hidden absolute inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-6 bg-stone-950/45">
+    <div id="dialogueCard" class="w-full max-w-xl rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-4 sm:p-6">
       <div class="flex items-start gap-3">
-        <div id="dialogueAvatar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-900 flex-shrink-0 flex items-center justify-center text-white font-bold text-lg shadow"></div>
+        <div id="dialogueAvatar" class="w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-amber-50 font-bold text-lg shadow-inner border-2 border-amber-200">
+          J
+        </div>
         <div class="flex-1 min-w-0">
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 id="dialogueSpeaker" class="font-bold text-stone-900 text-sm sm:text-base">Speaker</h3>
-            <span id="dialogueSubtitle" class="text-[11px] text-amber-900 font-semibold"></span>
+          <div class="flex flex-wrap items-baseline gap-2">
+            <h3 id="dialogueSpeaker" class="font-bold text-stone-900 text-base sm:text-lg">Speaker</h3>
+            <span id="dialogueSubtitle" class="text-xs font-semibold text-amber-800"></span>
           </div>
-          <p id="dialogueText" class="text-sm sm:text-[15px] text-stone-800 mt-1 leading-relaxed"></p>
+          <p id="dialogueText" class="text-stone-800 text-sm sm:text-base leading-relaxed mt-1.5"></p>
         </div>
       </div>
-      <div class="flex justify-end mt-3">
-        <button id="dialogueNextBtn" class="btn-game text-stone-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-xl">
+      <div class="mt-4 flex justify-end">
+        <button id="dialogueNextBtn" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-sm font-bold shadow transition">
           Continue →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- QUIZ OVERLAY (Multiple Choice Only) -->
-  <div id="quizOverlay" class="hidden fixed inset-0 z-40 p-4 flex items-center justify-center bg-stone-950/70 backdrop-blur-sm">
-    <div class="scroll-panel w-full max-w-xl rounded-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-stone-950/65 backdrop-blur-xs overflow-y-auto">
+    <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-5 sm:p-6">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-200 px-2.5 py-0.5 rounded-full">John's Notes</span>
-        <span id="quizProgress" class="text-xs font-bold text-stone-600">Question 1 of 3</span>
+        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">Reflection Quiz</span>
+        <span id="quizProgress" class="text-xs font-semibold text-stone-600">Question 1 of 3</span>
       </div>
-      <h2 id="quizQuestion" class="text-base sm:text-lg font-bold text-stone-900 mt-2 mb-4 leading-snug"></h2>
-      <div id="quizOptions" class="grid gap-2.5"></div>
-      <div id="quizFeedback" class="hidden mt-4 p-3 rounded-xl text-sm border"></div>
-      <div class="flex justify-end mt-4">
-        <button id="quizNextBtn" class="hidden btn-game text-stone-950 font-bold text-sm px-5 py-2 rounded-xl">
-          Next →
+      <h3 id="quizQuestion" class="font-bold text-stone-900 text-base sm:text-lg leading-snug mb-4"></h3>
+      <div id="quizOptions" class="grid gap-2.5 mb-4"></div>
+      <div id="quizFeedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium mb-4"></div>
+      <div class="flex justify-end">
+        <button id="quizNextBtn" class="hidden px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-sm font-bold shadow transition">
+          Next Question →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- JOURNAL & SAVE CODE MODAL -->
-  <div id="journalOverlay" class="hidden fixed inset-0 z-50 p-4 flex items-center justify-center bg-stone-950/75 backdrop-blur-sm">
-    <div class="scroll-panel w-full max-w-xl rounded-2xl p-5 sm:p-6 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-amber-900/25 pb-3 mb-3">
-        <h2 class="font-title text-xl sm:text-2xl font-bold text-stone-900">📜 John's Journal</h2>
-        <button id="journalCloseBtn" class="px-3 py-1.5 rounded-lg bg-stone-800 text-amber-100 text-xs font-bold">Close</button>
-      </div>
-
-      <div class="flex gap-2 mb-3">
-        <button id="tabNotes" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-amber-50">Collected Notes</button>
-        <button id="tabSave" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-200 text-stone-800">Save / Transfer Code</button>
-      </div>
-
-      <div id="journalNotesPane" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
-
-      <div id="journalSavePane" class="hidden flex-1 overflow-y-auto space-y-3">
-        <p class="text-xs sm:text-sm text-stone-700">Your progress auto-saves in this browser. Copy your Save Code below to move your progress to another phone or computer.</p>
-        <textarea id="saveCodeBox" rows="4" class="w-full p-2.5 rounded-xl border border-amber-900/40 bg-white/80 text-xs font-mono text-stone-900"></textarea>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnCopyCode" class="px-4 py-2 rounded-xl bg-amber-700 text-amber-50 text-xs font-bold">Copy Save Code</button>
-          <button id="btnLoadCode" class="px-4 py-2 rounded-xl bg-stone-800 text-amber-100 text-xs font-bold">Load Code</button>
-        </div>
-        <p id="saveStatusMsg" class="text-xs font-semibold text-emerald-800 hidden"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCENE COMPLETE OVERLAY -->
-  <div id="completeOverlay" class="hidden fixed inset-0 z-40 p-4 flex items-center justify-center bg-stone-950/75 backdrop-blur-sm">
-    <div class="scroll-panel w-full max-w-md rounded-2xl p-6 text-center">
+  <!-- Scene Complete Modal -->
+  <div id="sceneCompleteModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-amber-50 border-4 border-amber-600 shadow-2xl p-6 text-center">
       <div class="text-4xl mb-2">✨</div>
       <h2 id="completeTitle" class="font-title text-2xl font-bold text-stone-900">Scene Complete!</h2>
-      <p id="completeSummary" class="text-sm text-stone-700 mt-2 mb-5"></p>
-      <div class="flex flex-col gap-2">
-        <button id="btnNextScene" class="btn-game text-stone-950 font-bold text-sm py-2.5 rounded-xl">Continue to Next Scene →</button>
-        <button id="btnReturnMenu" class="py-2 rounded-xl bg-stone-800 text-amber-100 text-sm font-semibold">Back to Scene Select</button>
+      <p id="completeSubtitle" class="text-sm text-stone-700 mt-1 mb-5">You earned new memory notes in John’s Journal.</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btnNextScene" class="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 font-bold shadow transition">
+          Continue to Next Scene →
+        </button>
+        <button id="btnBackToMenu" class="w-full py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 font-semibold transition">
+          Return to Scene Select
+        </button>
       </div>
     </div>
   </div>
+
+  <!-- Journal & Save Code Modal -->
+  <div id="journalModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-xl max-h-[88vh] flex flex-col rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 bg-amber-100/80 border-b border-amber-800/25 flex items-center justify-between">
+        <div>
+          <h2 class="font-title text-xl font-bold text-stone-900">John’s Journal</h2>
+          <p class="text-xs text-stone-600">Collected Scripture reflections &amp; save transfer code</p>
+        </div>
+        <button id="closeJournalBtn" class="px-3 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2">Journal Entries</h3>
+          <div id="journalEntries" class="space-y-2.5"></div>
+        </div>
+
+        <div class="pt-4 border-t border-amber-800/20">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1.5">Save / Transfer Code</h3>
+          <p class="text-xs text-stone-600 mb-2">Copy this code to continue your journey on another device, or paste one below to load.</p>
+          <textarea id="saveCodeBox" rows="2" class="w-full p-2.5 rounded-xl bg-white border border-amber-800/30 text-xs font-mono text-stone-800 focus:outline-none"></textarea>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button id="copySaveCodeBtn" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold">Copy Code</button>
+            <button id="loadSaveCodeBtn" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-50 text-xs font-bold">Load Code</button>
+          </div>
+          <div id="saveCodeMsg" class="text-xs font-semibold text-emerald-700 mt-1.5 hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box (Replaces alert) -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-stone-900 text-amber-100 text-xs font-semibold shadow-xl border border-amber-400/40"></div>
 
   <script>
     // ============================================================
-    // 1. STORAGE & GAME STATE
+    // 1. CANVAS & GAME STATE
     // ============================================================
-    const SAVE_KEY = 'follow_me_gospel_v1';
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
       journal: [],
       score: 0,
     });
@@ -265,220 +276,288 @@
       width: 800,
       height: 500,
       keys: { up: false, down: false, left: false, right: false },
-      player: { x: 240, y: 310, r: 16, speed: 190, dir: 1 },
+      player: { x: 240, y: 310, r: 16, speed: 195, dir: 1 },
       nearestTarget: null,
       progress: defaultProgress(),
       // Scene 2 flags
       s2: { hasWater: false, jarsFilled: false, wineReady: false, talkedMaster: false },
       // Scene 3 flags
       s3: { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 },
+      // Scene 5 flags (Feeding the 5,000)
+      s5: { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 },
     };
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state.progress));
+      } catch (e) {}
+    }
 
     function loadProgress() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.progress = Object.assign(defaultProgress(), parsed);
+          state.progress = {
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, parsed.completed || {}),
+            journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+            score: Number(parsed.score) || 0,
+          };
         }
-      } catch (e) {
-        console.warn('Could not load save:', e);
-      }
-      updateTitleBadges();
-      updateHudBadges();
+      } catch (e) {}
     }
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state.progress));
-      } catch (e) {
-        console.warn('Could not save:', e);
-      }
-      updateTitleBadges();
-      updateHudBadges();
-    }
-
-    function addJournalNote(entry) {
-      if (!state.progress.journal.some((n) => n.id === entry.id)) {
-        state.progress.journal.push(entry);
-        saveProgress();
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      canvas.width = Math.floor(state.width * dpr);
+      canvas.height = Math.floor(state.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (state.inGame) {
+        initSceneEntities(state.scene);
       }
     }
 
     // ============================================================
-    // 2. QUIZ DATA (All Multiple Choice — Mobile Friendly)
+    // 2. QUIZ DATA (SCENES 1–5)
     // ============================================================
     const QUIZZES = {
       1: [
         {
-          question: 'Who was John mending fishing nets with when Jesus called him at the Sea of Galilee?',
+          question: 'What were Simon (Peter) and Andrew doing when Jesus called them by the Sea of Galilee?',
           options: [
-            'His brother James and his father Zebedee',
-            'Matthew the tax collector',
-            'His cousin Lazarus',
-            'Pontius Pilate',
+            'Collecting taxes at the gate',
+            'Casting a fishing net into the lake',
+            'Building a stone house',
+            'Selling bread in the market',
           ],
-          correctIndex: 0,
-          explanation: 'In Mark 1:19–20, James and John were in the boat with their father Zebedee preparing their nets.',
+          correctIndex: 1,
+          explanation: 'Simon and Andrew were fishermen casting a net into the lake when Jesus called them (Mark 1:16).',
           journal: {
             id: 's1_q1',
             scene: 'Scene 1: Sea of Galilee',
-            ref: 'Mark 1:19–20',
-            note: 'Jesus called James and John, the sons of Zebedee, right as they were mending their nets by the shore.',
+            ref: 'Mark 1:16',
+            note: 'Jesus met ordinary fishermen at work by the Sea of Galilee and invited them to follow him.',
           },
         },
         {
-          question: 'What did Jesus invite the fishermen to become when he called them to follow him?',
+          question: 'What did Jesus promise to make the fishermen if they followed him?',
           options: [
-            'Kings of Judea',
+            'Kings of Galilee',
+            'Wealthy merchants',
             'Fishers of people',
-            'Builders of the Temple',
-            'Soldiers of Rome',
+            'Soldiers in Rome',
           ],
-          correctIndex: 1,
-          explanation: 'Jesus invited them to leave their nets and gather people into God’s kingdom (Mark 1:17).',
+          correctIndex: 2,
+          explanation: 'Jesus said, “Come, follow me, and I will send you out to fish for people” (Mark 1:17).',
           journal: {
             id: 's1_q2',
             scene: 'Scene 1: Sea of Galilee',
             ref: 'Mark 1:17',
-            note: '“Come, follow me,” Jesus said, “and I will send you out to fish for people.”',
+            note: 'Jesus called his disciples to share God’s love and gather people into his kingdom.',
           },
         },
         {
-          question: 'How did James and John respond to Jesus’ call?',
+          question: 'How did James and John respond when Jesus called them?',
           options: [
-            'They waited until the next harvest',
-            'They asked to be paid first',
-            'They immediately left their nets and boat to follow him',
-            'They refused and sailed away',
+            'They left their father Zebedee in the boat and followed him',
+            'They asked to wait until next year',
+            'They refused because the catch was too big',
+            'They sailed away immediately',
           ],
-          correctIndex: 2,
-          explanation: 'The Gospels emphasize their immediate obedience—leaving their boat and nets to follow Jesus right away.',
+          correctIndex: 0,
+          explanation: 'Without delay, James and John left their father Zebedee in the boat and followed Jesus (Mark 1:20).',
           journal: {
             id: 's1_q3',
             scene: 'Scene 1: Sea of Galilee',
             ref: 'Mark 1:20',
-            note: 'Without delay, James and John left their father Zebedee in the boat and followed Jesus.',
+            note: 'James and John responded immediately, trusting Jesus with their whole lives.',
           },
         },
       ],
       2: [
         {
-          question: 'Where did Jesus perform his first recorded miraculous sign, turning water into wine?',
-          options: ['Jerusalem', 'Bethlehem', 'Cana in Galilee', 'Damascus'],
-          correctIndex: 2,
-          explanation: 'John 2:11 records that this first sign took place at a wedding in Cana in Galilee.',
+          question: 'Who told Jesus that the wedding feast had run out of wine?',
+          options: ['The Master of the Banquet', 'Mary, the mother of Jesus', 'Zebedee', 'Peter'],
+          correctIndex: 1,
+          explanation: 'Mary noticed the shortage and came to Jesus, telling the servants to do whatever he said (John 2:3–5).',
           journal: {
             id: 's2_q1',
             scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:11',
-            note: 'Turning water into wine in Cana was the first of the signs through which Jesus revealed his glory.',
+            ref: 'John 2:3–5',
+            note: 'Mary trusted Jesus completely and urged the servants: “Do whatever he tells you.”',
           },
         },
         {
-          question: 'What wise advice did Mary give the servants at the wedding?',
-          options: [
-            '“Go buy more wine in the next town.”',
-            '“Do whatever he tells you.”',
-            '“Cancel the banquet tonight.”',
-            '“Tell the groom to leave.”',
-          ],
-          correctIndex: 1,
-          explanation: 'Mary trusted Jesus completely and told the servants to obey his instructions (John 2:5).',
+          question: 'How many stone water jars did Jesus tell the servants to fill with water?',
+          options: ['Two', 'Four', 'Six', 'Twelve'],
+          correctIndex: 2,
+          explanation: 'Six stone water jars stood nearby for ceremonial washing, and the servants filled them to the brim (John 2:6–7).',
           journal: {
             id: 's2_q2',
             scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:5',
-            note: 'Mary’s counsel to the servants: “Do whatever he tells you.”',
+            ref: 'John 2:6–7',
+            note: 'Ordinary obedience—filling six stone water jars—opened the door to Jesus’ first miracle.',
           },
         },
         {
-          question: 'How did the Master of the Banquet react after tasting the water turned into wine?',
+          question: 'What surprised the Master of the Banquet when he tasted the water turned into wine?',
           options: [
-            'He poured it onto the ground',
-            'He was surprised that the best wine had been saved until last',
-            'He recognized it was plain well water',
-            'He asked the servants to leave',
+            'It was served cold',
+            'The best wine had been saved until last',
+            'It tasted like rainwater',
+            'There was not enough left',
           ],
           correctIndex: 1,
-          explanation: 'The Master marveled at its quality, showing the abundance and goodness of Jesus’ miracle (John 2:9–10).',
+          explanation: 'He remarked that most hosts serve the best wine first, yet here the finest wine was saved until the end (John 2:10).',
           journal: {
             id: 's2_q3',
             scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:10',
-            note: 'You have saved the best wine till now—revealing Jesus’ abundant grace.',
+            ref: 'John 2:10–11',
+            note: 'Jesus’ first sign at Cana revealed his glory and brought unexpected joy.',
           },
         },
       ],
       3: [
         {
-          question: 'What gentle words did Jesus speak to the woman after she told him the whole truth?',
+          question: 'How many years had the woman been suffering from bleeding?',
+          options: ['Three years', 'Seven years', 'Twelve years', 'Twenty years'],
+          correctIndex: 2,
+          explanation: 'She had suffered for twelve long years and spent all she had seeking help (Mark 5:25–26).',
+          journal: {
+            id: 's3_q1',
+            scene: 'Scene 3: The Healing Touch',
+            ref: 'Mark 5:25',
+            note: 'After twelve painful years, the woman heard about Jesus and pushed through the crowd in hope.',
+          },
+        },
+        {
+          question: 'What did the woman believe would happen if she touched Jesus’ cloak?',
           options: [
-            '“Go away and do not return.”',
-            '“Daughter, your faith has healed you. Go in peace.”',
-            '“You must first pay the priests.”',
-            '“Why did you not wait?”',
+            'She would become invisible',
+            'She would be healed immediately',
+            'The crowd would leave',
+            'She would find gold',
           ],
           correctIndex: 1,
-          explanation: 'Jesus restored her dignity, calling her “Daughter” and sending her away in peace (Mark 5:34).',
+          explanation: 'She thought, “If I just touch his clothes, I will be healed” (Mark 5:28).',
+          journal: {
+            id: 's3_q2',
+            scene: 'Scene 3: The Healing Touch',
+            ref: 'Mark 5:28',
+            note: 'Her quiet act of faith reached straight to Jesus, even in the middle of a pressing crowd.',
+          },
+        },
+        {
+          question: 'What did Jesus say had healed the woman?',
+          options: [
+            'Her money',
+            'Her faith',
+            'The warm weather',
+            'The crowd’s cheering',
+          ],
+          correctIndex: 1,
+          explanation: 'Jesus gently called her “Daughter” and told her, “Your faith has healed you. Go in peace” (Mark 5:34).',
           journal: {
             id: 's3_q3',
             scene: 'Scene 3: The Healing Touch',
             ref: 'Mark 5:34',
-            note: '“Daughter, your faith has healed you. Go in peace and be freed from your suffering.”',
+            note: 'Jesus restored both her body and her dignity, calling her “Daughter” and sending her in peace.',
           },
         },
       ],
       4: [
         {
           question: 'In the Beatitudes, who did Jesus say will be comforted?',
-          options: [
-            'Those who are wealthy',
-            'Those who mourn',
-            'Those who win every argument',
-            'Those who seek fame',
-          ],
-          correctIndex: 1,
-          explanation: 'In Matthew 5:4, Jesus blessed those who mourn and promised that God will comfort them.',
+          options: ['Those who mourn', 'Those who seek fame', 'Those who argue loudly', 'Those who store up wealth'],
+          correctIndex: 0,
+          explanation: '“Blessed are those who mourn, for they will be comforted” (Matthew 5:4).',
           journal: {
             id: 's4_q1',
             scene: 'Scene 4: Sermon on the Mount',
             ref: 'Matthew 5:4',
-            note: 'God’s kingdom comforts the humble and those who mourn—true blessing begins in the heart.',
+            note: 'In God’s kingdom, the humble, the peacemakers, and those who mourn are deeply blessed.',
           },
         },
         {
-          question: 'What two everyday things did Jesus call his followers to be in the world?',
-          options: [
-            'Gold and silver',
-            'Swords and shields',
-            'Salt of the earth and light of the world',
-            'Kings and merchants',
-          ],
-          correctIndex: 2,
-          explanation: 'Jesus urged his followers to preserve what is good like salt and shine God’s love like a city on a hill (Matthew 5:13–14).',
+          question: 'Jesus called his followers the salt of the earth and the ______ of the world.',
+          options: ['Kings', 'Light', 'Architects', 'Treasures'],
+          correctIndex: 1,
+          explanation: '“You are the light of the world. A town built on a hill cannot be hidden” (Matthew 5:14).',
           journal: {
             id: 's4_q2',
             scene: 'Scene 4: Sermon on the Mount',
-            ref: 'Matthew 5:13–14',
-            note: 'Followers of Jesus are called to be salt and light, pointing others to God’s goodness.',
+            ref: 'Matthew 5:14',
+            note: 'Followers of Jesus are called to shine with kindness and truth.',
           },
         },
         {
-          question: 'According to Jesus, what is a person who hears his words and puts them into practice like?',
-          options: [
-            'A wise builder who builds a house on solid rock',
-            'A traveler walking in the dark',
-            'A foolish builder who builds on shifting sand',
-            'A merchant hiding treasure',
-          ],
-          correctIndex: 0,
-          explanation: 'Obedience to Jesus’ teaching gives a firm foundation that stands through life’s storms (Matthew 7:24).',
+          question: 'In Jesus’ closing story, what did the wise builder construct a house upon?',
+          options: ['Soft sand', 'Deep water', 'Solid rock', 'Dry grass'],
+          correctIndex: 2,
+          explanation: 'Those who hear Jesus’ words and put them into practice are like a wise builder on solid rock (Matthew 7:24).',
           journal: {
             id: 's4_q3',
             scene: 'Scene 4: Sermon on the Mount',
             ref: 'Matthew 7:24',
             note: 'Hearing and obeying Jesus’ words is like building your life on solid rock.',
+          },
+        },
+      ],
+      5: [
+        {
+          question: 'How many loaves of bread and fish did the boy share with Jesus?',
+          options: [
+            'Two loaves and five fish',
+            'Five barley loaves and two small fish',
+            'Twelve loaves and one fish',
+            'Seven baskets of fruit',
+          ],
+          correctIndex: 1,
+          explanation: 'Andrew brought a boy who had five small barley loaves and two small fish (John 6:9).',
+          journal: {
+            id: 's5_q1',
+            scene: 'Scene 5: Feeding the 5,000',
+            ref: 'John 6:9',
+            note: 'A young boy offered his small lunch—five barley loaves and two fish—and Jesus used it to feed thousands.',
+          },
+        },
+        {
+          question: 'What did Jesus do with the loaves and fish before distributing them to the crowd?',
+          options: [
+            'He gave thanks to God',
+            'He asked the disciples to sell them',
+            'He hid them in a basket',
+            'He waited until the next morning',
+          ],
+          correctIndex: 0,
+          explanation: 'Jesus took the loaves, gave thanks, and distributed them to everyone seated (John 6:11).',
+          journal: {
+            id: 's5_q2',
+            scene: 'Scene 5: Feeding the 5,000',
+            ref: 'John 6:11',
+            note: 'Jesus gave thanks before distributing the bread and fish—everyone ate as much as they wanted.',
+          },
+        },
+        {
+          question: 'How many basketfuls of leftovers were gathered after everyone had eaten?',
+          options: ['Two', 'Five', 'Seven', 'Twelve'],
+          correctIndex: 3,
+          explanation: 'The disciples filled twelve baskets with the pieces left over by those who had eaten (John 6:13).',
+          journal: {
+            id: 's5_q3',
+            scene: 'Scene 5: Feeding the 5,000',
+            ref: 'John 6:13',
+            note: 'Twelve full baskets were left over, showing God’s abundant provision.',
           },
         },
       ],
@@ -493,84 +572,87 @@
     let s3Crowd = [];
     let s4Entities = [];
     let s4Crowd = [];
+    let s5Entities = [];
+    let s5Crowd = [];
+    let s5Groups = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
       const cy = state.height / 2;
+      const sx = Math.min(1, state.width / 560);
+      const sy = Math.min(1, state.height / 440);
       state.nearestTarget = null;
 
       if (sceneNum === 1) {
-        state.player.x = cx - 160;
-        state.player.y = cy + 95;
+        state.player.x = cx - 140 * sx;
+        state.player.y = cy + 65 * sy;
         s1Entities = [
-          { id: 'jesus', name: 'Jesus', x: cx + 150, y: cy + 80, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'james', name: 'James', x: cx - 40, y: cy + 100, r: 16, robe: '#92400e' },
-          { id: 'zebedee', name: 'Zebedee', x: cx - 105, y: cy + 72, r: 16, robe: '#57534e' },
-          { id: 'nets', name: 'Fishing Nets', x: cx - 65, y: cy + 132, r: 22, type: 'prop' },
+          { id: 'jesus', name: 'Jesus', x: cx - 10 * sx, y: cy + 30 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'james', name: 'James', x: cx + 115 * sx, y: cy - 30 * sy, r: 16, robe: '#0f766e' },
+          { id: 'zebedee', name: 'Zebedee', x: cx + 165 * sx, y: cy - 5 * sy, r: 16, robe: '#7c2d12' },
         ];
       } else if (sceneNum === 2) {
-        state.s2 = { hasWater: false, jarsFilled: false, wineReady: false, talkedMaster: false };
-        state.player.x = cx - 160;
-        state.player.y = cy + 75;
+        state.player.x = cx - 150 * sx;
+        state.player.y = cy + 85 * sy;
         s2Entities = [
-          { id: 'well', name: 'Stone Well', x: cx - 220, y: cy + 20, r: 28, type: 'prop' },
-          { id: 'jars', name: '6 Stone Jars', x: cx - 20, y: cy + 85, r: 32, type: 'prop' },
-          { id: 'mary', name: 'Mary', x: cx - 95, y: cy - 15, r: 16, robe: '#1d4ed8' },
-          { id: 'servant', name: 'Servant', x: cx + 45, y: cy + 65, r: 15, robe: '#78716c' },
-          { id: 'jesus', name: 'Jesus', x: cx + 115, y: cy - 10, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'master', name: 'Master of Banquet', x: cx + 200, y: cy + 45, r: 17, robe: '#7e22ce' },
+          { id: 'well', name: 'Stone Well', x: cx - 155 * sx, y: cy - 35 * sy, r: 24, type: 'prop' },
+          { id: 'jars', name: '6 Stone Jars', x: cx + 25 * sx, y: cy + 15 * sy, r: 30, type: 'prop' },
+          { id: 'mary', name: 'Mary', x: cx - 65 * sx, y: cy - 50 * sy, r: 16, robe: '#1d4ed8', headcloth: '#dbeafe' },
+          { id: 'jesus', name: 'Jesus', x: cx + 5 * sx, y: cy - 55 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'servant', name: 'Servant', x: cx - 40 * sx, y: cy + 80 * sy, r: 15, robe: '#78716c' },
+          { id: 'master', name: 'Master of Banquet', x: cx + 145 * sx, y: cy - 35 * sy, r: 17, robe: '#6b21a8' },
         ];
       } else if (sceneNum === 3) {
-        state.s3 = { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 };
-        state.player.x = cx - 210;
-        state.player.y = cy + 95;
+        state.player.x = cx - 175 * sx;
+        state.player.y = cy + 80 * sy;
         s3Entities = [
-          { id: 'jesus', name: 'Jesus', x: cx + 65, y: cy + 10, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'peter', name: 'Peter', x: cx + 115, y: cy - 25, r: 16, robe: '#b45309' },
-          { id: 'jairus', name: 'Jairus', x: cx + 150, y: cy + 40, r: 16, robe: '#6d28d9' },
-          { id: 'woman', name: 'Woman', x: cx - 105, y: cy + 110, r: 15, robe: '#854d0e' },
+          { id: 'jesus', name: 'Jesus', x: cx + 45 * sx, y: cy - 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'peter', name: 'Peter', x: cx + 100 * sx, y: cy - 35 * sy, r: 16, robe: '#0f766e' },
+          { id: 'jairus', name: 'Jairus', x: cx + 108 * sx, y: cy + 25 * sy, r: 16, robe: '#7c2d12' },
+          { id: 'woman', name: 'Suffering Woman', x: cx - 110 * sx, y: cy + 68 * sy, r: 15, robe: '#9a3412', headcloth: '#e7e0d0' },
         ];
-        // Dense pressing crowd around Jesus
-        s3Crowd = [
-          { x: cx + 20, y: cy - 42, robe: '#475569' },
-          { x: cx + 65, y: cy - 52, robe: '#9a3412' },
-          { x: cx + 105, y: cy - 62, robe: '#3f6212' },
-          { x: cx + 150, y: cy - 35, robe: '#57534e' },
-          { x: cx + 175, y: cy + 5, robe: '#7c2d12' },
-          { x: cx + 165, y: cy + 82, robe: '#334155' },
-          { x: cx + 115, y: cy + 75, robe: '#78350f' },
-          { x: cx + 65, y: cy + 68, robe: '#4b5563' },
-          { x: cx + 18, y: cy + 52, robe: '#713f12' },
-          { x: cx + 5, y: cy + 8, robe: '#44403c' },
-          { x: cx - 28, y: cy - 25, robe: '#5b21b6' },
-          { x: cx + 135, y: cy - 72, robe: '#1e3a8a' },
-          { x: cx + 195, y: cy + 45, robe: '#7f1d1d' },
-          { x: cx - 12, y: cy + 82, robe: '#365314' },
+        const crowdCoords = [
+          { dx: -15, dy: -62, robe: '#57534e' },
+          { dx: 35, dy: -70, robe: '#475569' },
+          { dx: 85, dy: -72, robe: '#6d28d9' },
+          { dx: 135, dy: -55, robe: '#3f6212' },
+          { dx: 155, dy: -5, robe: '#7c2d12' },
+          { dx: 145, dy: 55, robe: '#1e3a8a' },
+          { dx: 92, dy: 78, robe: '#78350f' },
+          { dx: 32, dy: 72, robe: '#475569' },
+          { dx: -25, dy: 52, robe: '#57534e' },
+          { dx: -52, dy: -18, robe: '#3f6212' },
         ];
+        s3Crowd = crowdCoords.map((c, i) => ({
+          x: cx + c.dx * sx,
+          y: cy + c.dy * sy,
+          robe: c.robe,
+          headcloth: i % 2 === 0 ? '#e7e0d0' : '#d6c5ae',
+        }));
       } else if (sceneNum === 4) {
-        state.player.x = cx - 170;
-        state.player.y = cy + 95;
+        state.player.x = cx - 150 * sx;
+        state.player.y = cy + 95 * sy;
         s4Entities = [
-          { id: 'jesus', name: 'Jesus', x: cx, y: cy - 35, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'andrew', name: 'Andrew', x: cx - 95, y: cy + 35, r: 16, robe: '#0f766e' },
-          { id: 'listener', name: 'Listener', x: cx + 105, y: cy + 40, r: 15, robe: '#92400e' },
+          { id: 'jesus', name: 'Jesus', x: cx, y: cy - 35 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'andrew', name: 'Andrew', x: cx - 95 * sx, y: cy + 35 * sy, r: 16, robe: '#0f766e' },
+          { id: 'listener', name: 'Listener', x: cx + 95 * sx, y: cy + 40 * sy, r: 16, robe: '#6d28d9', headcloth: '#e7e0d0' },
         ];
-        // Build a large, layered hillside crowd of listeners in curved rows
-        const crowdPalette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412', '#365314', '#4b5563', '#7f1d1d', '#0f766e'];
+        const crowdPalette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412'];
         s4Crowd = [];
-        const rows = [
-          { yOff: 12, count: 14, spread: 210, gapCenter: 55 },
-          { yOff: 42, count: 18, spread: 270, gapCenter: 45 },
-          { yOff: 74, count: 22, spread: 330, gapCenter: 0 },
-          { yOff: 108, count: 26, spread: 390, gapCenter: 0 },
-        ];
         let colorIdx = 0;
-        rows.forEach((row, rIdx) => {
+        const rows = [
+          { yOff: 28, count: 10, spread: 195 },
+          { yOff: 62, count: 12, spread: 230 },
+          { yOff: 96, count: 14, spread: 260 },
+          { yOff: 128, count: 12, spread: 245 },
+        ];
+        rows.forEach((row) => {
           for (let i = 0; i < row.count; i++) {
-            const t = row.count === 1 ? 0 : (i / (row.count - 1)) * 2 - 1;
-            const px = cx + t * row.spread + Math.sin(i * 3.1 + rIdx) * 8;
-            if (row.gapCenter > 0 && Math.abs(px - cx) < row.gapCenter) continue;
-            const py = cy + row.yOff + Math.cos(t * 1.4) * 10 + Math.sin(i * 2.3 + rIdx) * 5;
+            const t = i / (row.count - 1) - 0.5;
+            const px = cx + t * row.spread * 2 * sx;
+            const py = cy + row.yOff * sy + Math.sin(t * Math.PI) * 14 * sy;
+            if (Math.hypot(px - s4Entities[1].x, py - s4Entities[1].y) < 34) continue;
+            if (Math.hypot(px - s4Entities[2].x, py - s4Entities[2].y) < 34) continue;
             s4Crowd.push({
               x: Math.max(24, Math.min(state.width - 24, px)),
               y: py,
@@ -580,6 +662,54 @@
             colorIdx++;
           }
         });
+      } else if (sceneNum === 5) {
+        state.s5 = { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 };
+        state.player.x = cx - 150 * sx;
+        state.player.y = cy + 95 * sy;
+        s5Entities = [
+          { id: 'jesus', name: 'Jesus', x: cx, y: cy - 30 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'philip', name: 'Philip', x: cx - 105 * sx, y: cy + 12 * sy, r: 16, robe: '#57534e' },
+          { id: 'andrew', name: 'Andrew', x: cx + 100 * sx, y: cy + 15 * sy, r: 16, robe: '#0f766e' },
+          { id: 'boy', name: 'Boy with Lunch', x: cx - 55 * sx, y: cy + 70 * sy, r: 14, robe: '#d97706' },
+          { id: 'basket', name: 'Wicker Basket', x: cx + 48 * sx, y: cy + 45 * sy, r: 20, type: 'prop' },
+        ];
+        const palette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412'];
+        s5Crowd = [];
+        let ci = 0;
+        // Use the same large curved hillside crowd layout as Scene 4
+        const rows = [
+          { yOff: 28, count: 10, spread: 195 },
+          { yOff: 62, count: 12, spread: 230 },
+          { yOff: 96, count: 14, spread: 260 },
+          { yOff: 128, count: 12, spread: 245 },
+        ];
+        rows.forEach((row) => {
+          for (let i = 0; i < row.count; i++) {
+            const t = i / (row.count - 1) - 0.5;
+            const px = cx + t * row.spread * 2 * sx;
+            const py = cy + row.yOff * sy + Math.sin(t * Math.PI) * 14 * sy;
+            if (Math.hypot(px - s5Entities[1].x, py - s5Entities[1].y) < 32) continue;
+            if (Math.hypot(px - s5Entities[2].x, py - s5Entities[2].y) < 32) continue;
+            if (Math.hypot(px - s5Entities[3].x, py - s5Entities[3].y) < 32) continue;
+            if (Math.hypot(px - s5Entities[4].x, py - s5Entities[4].y) < 32) continue;
+            s5Crowd.push({
+              x: Math.max(24, Math.min(state.width - 24, px)),
+              y: py,
+              robe: palette[ci % palette.length],
+              headcloth: ci % 3 === 0 ? '#e7e0d0' : ci % 3 === 1 ? '#d6c5ae' : '#fef3c7',
+            });
+            ci++;
+          }
+        });
+        // Place the 6 thought/speech bubble anchors across the big curved crowd
+        s5Groups = [
+          { x: cx - 185 * sx, y: cy + 48 * sy, fed: false },
+          { x: cx - 165 * sx, y: cy + 112 * sy, fed: false },
+          { x: cx - 65 * sx, y: cy + 128 * sy, fed: false },
+          { x: cx + 65 * sx, y: cy + 128 * sy, fed: false },
+          { x: cx + 165 * sx, y: cy + 112 * sy, fed: false },
+          { x: cx + 185 * sx, y: cy + 48 * sy, fed: false },
+        ];
       }
     }
 
@@ -588,6 +718,7 @@
       if (state.scene === 2) return s2Entities;
       if (state.scene === 3) return s3Entities;
       if (state.scene === 4) return s4Entities;
+      if (state.scene === 5) return s5Entities;
       return [];
     }
 
@@ -600,6 +731,7 @@
         2: 'Wedding at Cana',
         3: 'The Healing Touch',
         4: 'Sermon on the Mount',
+        5: 'Feeding the 5,000',
       };
       document.getElementById('hudSceneBadge').textContent = `Scene ${state.scene}`;
       document.getElementById('hudSceneTitle').textContent = titles[state.scene] || '';
@@ -608,39 +740,34 @@
     function updateObjectiveText() {
       const el = document.getElementById('hudObjective');
       if (state.scene === 1) {
-        el.textContent = 'Speak to James, Zebedee, or the nets, then talk to Jesus by the shore.';
+        el.textContent = 'Speak to James or Zebedee, then talk to Jesus by the shore.';
       } else if (state.scene === 2) {
-        if (!state.s2.hasWater && !state.s2.jarsFilled) {
-          el.textContent = 'Draw water from the Stone Well on the left.';
-        } else if (state.s2.hasWater && !state.s2.jarsFilled) {
-          el.textContent = 'Pour the water into the 6 Stone Jars.';
-        } else if (state.s2.jarsFilled && !state.s2.wineReady) {
-          el.textContent = 'Speak to Jesus now that the 6 stone jars are filled.';
-        } else {
-          el.textContent = 'Speak to the Master of the Banquet to witness the miracle!';
-        }
+        if (!state.s2.hasWater) el.textContent = 'Draw water from the Stone Well for the six jars.';
+        else if (!state.s2.jarsFilled) el.textContent = 'Pour water into the 6 Stone Jars.';
+        else if (!state.s2.wineReady) el.textContent = 'Speak to Jesus about the filled jars.';
+        else el.textContent = 'Speak to the Master of the Banquet.';
       } else if (state.scene === 3) {
-        if (!state.s3.talkedWoman) {
-          el.textContent = 'Speak to the Woman near the bottom-left edge of the crowd.';
-        } else if (state.s3.womanWalking) {
-          el.textContent = 'Watch as the woman approaches Jesus...';
-        } else if (!state.s3.healed) {
-          el.textContent = 'Now speak to Jesus to witness the healing touch.';
-        } else {
-          el.textContent = 'Scene 3 complete!';
-        }
+        if (!state.s3.talkedWoman) el.textContent = 'Find and speak to the Suffering Woman in the crowd.';
+        else if (!state.s3.womanAtJesus) el.textContent = 'Watch as she walks toward Jesus...';
+        else if (!state.s3.healed) el.textContent = 'Now speak to Jesus to complete the healing story.';
+        else el.textContent = 'Healing complete!';
       } else if (state.scene === 4) {
         el.textContent = 'Speak to Andrew or a Listener, then approach Jesus on the hillside.';
+      } else if (state.scene === 5) {
+        if (!state.s5.talkedBoy) el.textContent = 'Speak to Philip, Andrew, or the Boy with the 5 loaves and 2 fish.';
+        else if (state.s5.distributing) el.textContent = 'Watch as the bread and fish are distributed to the hungry crowd!';
+        else if (!state.s5.distributed) el.textContent = 'Bring the boy’s lunch to Jesus so he can feed the crowd.';
+        else el.textContent = 'Everyone is fed and joyful!';
       }
     }
 
     function updateTitleBadges() {
-      [1, 2, 3, 4].forEach((n) => {
+      [1, 2, 3, 4, 5].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
         if (!badge) return;
         if (state.progress.completed[n]) {
           badge.textContent = '✓ Done';
-          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-700 text-emerald-50';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white';
         } else {
           badge.textContent = 'Play';
           badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50';
@@ -649,19 +776,24 @@
     }
 
     function updateHudBadges() {
-      const badge = document.getElementById('journalCountBadge');
-      if (badge) badge.textContent = String(state.progress.journal.length);
+      document.getElementById('hudJournalCount').textContent = state.progress.journal.length;
     }
 
     function startScene(num) {
       state.scene = num;
       state.inGame = true;
       state.modalOpen = false;
-      document.getElementById('titleOverlay').classList.add('hidden');
-      document.getElementById('completeOverlay').classList.add('hidden');
-      document.getElementById('hudTop').classList.remove('hidden');
-      document.getElementById('hudControls').classList.remove('hidden');
+      state.s2 = { hasWater: false, jarsFilled: false, wineReady: false, talkedMaster: false };
+      state.s3 = { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 };
+      state.s5 = { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 };
+
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('sceneCompleteModal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('touchControls').classList.remove('hidden');
+
       setSceneTitle();
+      updateHudBadges();
       initSceneEntities(num);
       updateObjectiveText();
 
@@ -669,10 +801,10 @@
         openDialogue(
           [
             {
-              speaker: 'Prologue: The Calling',
-              subtitle: 'Mark 1:16–20',
+              speaker: 'Prologue: Sea of Galilee',
+              subtitle: 'Mark 1:16–18',
               avatarBg: '#0369a1',
-              text: 'Along the peaceful shores of the Sea of Galilee, fishermen were mending their nets after a long night’s work. Little did John, his brother James, and their father Zebedee know that a teacher from Nazareth was walking their way—ready to invite them into a life-changing journey.',
+              text: 'Along the sunlit shores of the Sea of Galilee, fishermen worked hard mending and casting their nets. Jesus walked beside the water, ready to call ordinary people into an extraordinary journey.',
             },
           ],
           () => updateObjectiveText(),
@@ -683,9 +815,9 @@
           [
             {
               speaker: 'Prologue: Wedding at Cana',
-              subtitle: 'John 2:1–5',
+              subtitle: 'John 2:1–3',
               avatarBg: '#7e22ce',
-              text: 'A joyful wedding feast was underway in Cana of Galilee, with Jesus, his mother Mary, and his disciples invited as guests. Midway through the celebration, the wine ran out—a deep embarrassment for the host family—and Mary quietly turned to Jesus for help.',
+              text: 'In the Galilean town of Cana, a joyful wedding feast was underway. When the wine suddenly ran out, Jesus’ mother turned to him in quiet trust—about to witness his very first miracle.',
             },
           ],
           () => updateObjectiveText(),
@@ -695,10 +827,10 @@
         openDialogue(
           [
             {
-              speaker: 'The Woman’s Story',
+              speaker: 'Prologue: The Healing Touch',
               subtitle: 'Mark 5:25–27',
-              avatarBg: '#854d0e',
-              text: 'For twelve long years, a woman in Capernaum had been suffering from bleeding. She had spent all she had trying to be healed, yet nothing helped. When she heard that Jesus was passing through her area, she pressed through the crowd hoping to reach him.',
+              avatarBg: '#9a3412',
+              text: 'A woman had been suffering from bleeding for twelve long years and spent all she had seeking help. When she heard Jesus was passing through Capernaum, she stepped out into the crowded street with quiet faith.',
             },
           ],
           () => {
@@ -720,6 +852,19 @@
           () => updateObjectiveText(),
           true
         );
+      } else if (num === 5) {
+        openDialogue(
+          [
+            {
+              speaker: 'Prologue: Feeding the 5,000',
+              subtitle: 'John 6:1–5',
+              avatarBg: '#b45309',
+              text: 'A huge crowd had followed Jesus across the green hills by the Sea of Galilee. As evening approached, everyone grew hungry—yet there was no market nearby. Only a young boy stepped forward with five small barley loaves and two fish.',
+            },
+          ],
+          () => updateObjectiveText(),
+          true
+        );
       }
     }
 
@@ -730,15 +875,20 @@
     let dialogueIdx = 0;
     let dialogueCallback = null;
 
-    function openDialogue(lines, onFinish = null, center = false) {
+    function openDialogue(lines, onComplete = null, centered = false) {
       activeDialogue = lines;
       dialogueIdx = 0;
-      dialogueCallback = onFinish;
+      dialogueCallback = onComplete;
       state.modalOpen = true;
-      const overlay = document.getElementById('dialogueOverlay');
-      overlay.classList.remove('hidden');
-      overlay.classList.toggle('items-center', center);
-      overlay.classList.toggle('items-end', !center);
+      const modal = document.getElementById('dialogueModal');
+      if (centered) {
+        modal.classList.remove('items-end');
+        modal.classList.add('items-center');
+      } else {
+        modal.classList.add('items-end');
+        modal.classList.remove('items-center');
+      }
+      modal.classList.remove('hidden');
       renderDialogueLine();
     }
 
@@ -748,16 +898,18 @@
       document.getElementById('dialogueSubtitle').textContent = line.subtitle || '';
       document.getElementById('dialogueText').textContent = line.text;
       const av = document.getElementById('dialogueAvatar');
-      av.style.background = line.avatarBg || '#92400e';
-      av.textContent = (line.speaker || '?')[0];
+      av.textContent = (line.speaker || 'J')[0].toUpperCase();
+      av.style.backgroundColor = line.avatarBg || '#d97706';
+      document.getElementById('dialogueNextBtn').textContent =
+        dialogueIdx < activeDialogue.length - 1 ? 'Next →' : 'Continue →';
     }
 
     document.getElementById('dialogueNextBtn').addEventListener('click', () => {
-      dialogueIdx += 1;
-      if (dialogueIdx < activeDialogue.length) {
+      if (dialogueIdx < activeDialogue.length - 1) {
+        dialogueIdx++;
         renderDialogueLine();
       } else {
-        document.getElementById('dialogueOverlay').classList.add('hidden');
+        document.getElementById('dialogueModal').classList.add('hidden');
         state.modalOpen = false;
         const cb = dialogueCallback;
         dialogueCallback = null;
@@ -766,7 +918,7 @@
     });
 
     // ============================================================
-    // 6. SCENE INTERACTION HANDLERS
+    // 6. INTERACTIONS
     // ============================================================
     function triggerInteraction() {
       if (!state.inGame || state.modalOpen) return;
@@ -776,26 +928,23 @@
       else if (state.scene === 2) handleScene2Interaction(t);
       else if (state.scene === 3) handleScene3Interaction(t);
       else if (state.scene === 4) handleScene4Interaction(t);
+      else if (state.scene === 5) handleScene5Interaction(t);
     }
 
     function handleScene1Interaction(t) {
-      if (t.id === 'nets') {
+      if (t.id === 'james') {
         openDialogue([
-          { speaker: 'John', subtitle: 'Fishing Nets', avatarBg: '#0f766e', text: 'These nets have kept our family fed on the Sea of Galilee for years. Tonight feels different, though.' },
+          { speaker: 'James', subtitle: 'Mark 1:19', avatarBg: '#0f766e', text: '“My brother John and I are mending our nets here with our father Zebedee.”' },
         ]);
       } else if (t.id === 'zebedee') {
         openDialogue([
-          { speaker: 'Zebedee', subtitle: 'Father of James & John', avatarBg: '#57534e', text: 'Look over by the water, sons. That teacher from Nazareth is walking our way.' },
-        ]);
-      } else if (t.id === 'james') {
-        openDialogue([
-          { speaker: 'James', subtitle: 'John’s Brother', avatarBg: '#92400e', text: 'John, Jesus is heading right toward us. Let’s go hear what he has to say.' },
+          { speaker: 'Zebedee', subtitle: 'Mark 1:20', avatarBg: '#7c2d12', text: '“It’s a calm morning on the Sea of Galilee. A teacher named Jesus just stopped by the shore.”' },
         ]);
       } else if (t.id === 'jesus') {
         openDialogue(
           [
             { speaker: 'Jesus', subtitle: 'Mark 1:17', avatarBg: '#d97706', text: '“Come, follow me, and I will send you out to fish for people.”' },
-            { speaker: 'John', subtitle: 'The Calling', avatarBg: '#0f766e', text: 'James and I look at each other—and at our boat. Without hesitating, we leave our nets and follow him.' },
+            { speaker: 'Narrator', subtitle: 'Mark 1:18–20', avatarBg: '#78716c', text: 'At once, Simon, Andrew, James, and John left their nets behind and followed Jesus.' },
           ],
           () => startQuiz(1)
         );
@@ -803,69 +952,71 @@
     }
 
     function handleScene2Interaction(t) {
-      if (t.id === 'well') {
-        if (!state.s2.jarsFilled) {
+      if (t.id === 'mary') {
+        openDialogue([
+          { speaker: 'Mary', subtitle: 'John 2:3–5', avatarBg: '#1d4ed8', text: '“They have no more wine. Do whatever Jesus tells you.”' },
+        ]);
+      } else if (t.id === 'servant') {
+        openDialogue([
+          { speaker: 'Servant', subtitle: 'John 2:6', avatarBg: '#78716c', text: '“Six large stone water jars stand here for ceremonial washing. Draw water from the well to fill them!”' },
+        ]);
+      } else if (t.id === 'well') {
+        if (!state.s2.hasWater) {
           state.s2.hasWater = true;
           updateObjectiveText();
           openDialogue([
-            { speaker: 'Stone Well', subtitle: 'Cana Courtyard', avatarBg: '#44403c', text: 'You draw cool, fresh water from the well. Now bring it to the six stone water jars.' },
+            { speaker: 'Stone Well', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You draw cool, fresh water from the well. Now bring it to the six stone water jars!' },
           ]);
         } else {
           openDialogue([
-            { speaker: 'Stone Well', subtitle: 'Cana Courtyard', avatarBg: '#44403c', text: 'The stone jars are already filled to the brim.' },
+            { speaker: 'Stone Well', subtitle: 'Cana Courtyard', avatarBg: '#0284c7', text: 'You already have water ready for the jars.' },
           ]);
         }
       } else if (t.id === 'jars') {
         if (state.s2.wineReady) {
           openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:9', avatarBg: '#7f1d1d', text: 'The water inside the six stone jars has miraculously turned into the finest wine!' },
+            { speaker: '6 Stone Jars', subtitle: 'John 2:9', avatarBg: '#7e22ce', text: 'The water in the six stone jars has miraculously turned into the finest wine!' },
           ]);
         } else if (state.s2.jarsFilled) {
           openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0369a1', text: 'The six stone jars are now filled to the brim with water. Go speak to Jesus.' },
+            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'The six stone jars are now filled to the brim with fresh water. Go speak to Jesus!' },
           ]);
         } else if (state.s2.hasWater) {
           state.s2.jarsFilled = true;
-          state.s2.hasWater = false;
           updateObjectiveText();
           openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0369a1', text: 'You pour the water into all six stone jars until they are filled to the brim! Now go tell Jesus.' },
+            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You pour the water in and fill all six stone jars right to the brim!' },
           ]);
         } else {
           openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'Cana Courtyard', avatarBg: '#78716c', text: 'These six stone jars are empty. Draw water from the Stone Well first.' },
+            { speaker: '6 Stone Jars', subtitle: 'John 2:6', avatarBg: '#78716c', text: 'These six large stone jars are empty. Draw water from the Stone Well first.' },
           ]);
         }
-      } else if (t.id === 'mary') {
-        openDialogue([
-          { speaker: 'Mary', subtitle: 'John 2:5', avatarBg: '#1d4ed8', text: 'The wedding has run out of wine. Whatever Jesus tells you to do, do it.' },
-        ]);
-      } else if (t.id === 'servant') {
-        openDialogue([
-          { speaker: 'Servant', subtitle: 'Wedding Helper', avatarBg: '#78716c', text: 'If we fill those six stone jars from the well, maybe the Master of the Banquet will have what he needs.' },
-        ]);
       } else if (t.id === 'jesus') {
         if (!state.s2.jarsFilled) {
           openDialogue([
-            { speaker: 'Jesus', subtitle: 'John 2:7', avatarBg: '#d97706', text: '“Help the servants fill the six stone jars with water from the well.”' },
+            { speaker: 'Jesus', subtitle: 'John 2:7', avatarBg: '#d97706', text: '“Fill the jars with water.”' },
           ]);
-        } else {
+        } else if (!state.s2.wineReady) {
           state.s2.wineReady = true;
           updateObjectiveText();
           openDialogue([
             { speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Thanks for filling up the water jugs for me. Now please go speak to the Master of the Banquet.”' },
           ]);
+        } else {
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Go speak to the Master of the Banquet.”' },
+          ]);
         }
       } else if (t.id === 'master') {
         if (!state.s2.wineReady) {
           openDialogue([
-            { speaker: 'Master of Banquet', subtitle: 'Wedding Feast', avatarBg: '#7e22ce', text: 'Oh dear, we are running short on wine. Please check with Jesus and the servants!' },
+            { speaker: 'Master of Banquet', subtitle: 'John 2:9', avatarBg: '#6b21a8', text: '“We are hoping for more wine soon... keep helping the servants!”' },
           ]);
         } else {
           openDialogue(
             [
-              { speaker: 'Master of Banquet', subtitle: 'John 2:10', avatarBg: '#7e22ce', text: '“This wine is extraordinary! Most hosts serve the choice wine first, but you have saved the best till now!”' },
-              { speaker: 'John', subtitle: 'John 2:11', avatarBg: '#0f766e', text: 'This first miraculous sign in Cana revealed Jesus’ glory, and we put our faith in him.' },
+              { speaker: 'Master of Banquet', subtitle: 'John 2:10', avatarBg: '#6b21a8', text: '“Everyone brings out the choice wine first, then the cheaper wine later—but you have saved the best till now!”' },
             ],
             () => startQuiz(2)
           );
@@ -876,18 +1027,17 @@
     function handleScene3Interaction(t) {
       if (t.id === 'peter') {
         openDialogue([
-          { speaker: 'Peter', subtitle: 'In the Crowd', avatarBg: '#b45309', text: 'John, this crowd is pressing in from every side! It is hard to even take a step forward.' },
+          { speaker: 'Peter', subtitle: 'Mark 5:31', avatarBg: '#0f766e', text: '“This crowd is pressing in on Jesus from every side!”' },
         ]);
       } else if (t.id === 'jairus') {
         openDialogue([
-          { speaker: 'Jairus', subtitle: 'Synagogue Leader', avatarBg: '#6d28d9', text: 'Please pray for my daughter—Jesus is coming to my house right now.' },
+          { speaker: 'Jairus', subtitle: 'Mark 5:22–23', avatarBg: '#7c2d12', text: '“I pleaded with Jesus to come to my house and heal my daughter.”' },
         ]);
       } else if (t.id === 'woman') {
         if (!state.s3.talkedWoman) {
           openDialogue(
             [
-              { speaker: 'Woman', subtitle: 'Mark 5:28', avatarBg: '#854d0e', text: '“For twelve years I have been suffering, and no doctor could help me. If I just touch Jesus’ clothes, I know I will be healed!”' },
-              { speaker: 'John', subtitle: 'Capernaum Street', avatarBg: '#0f766e', text: 'Wait—she is making her way through the crowd toward Jesus right now!' },
+              { speaker: 'Suffering Woman', subtitle: 'Mark 5:28', avatarBg: '#9a3412', text: '“If I just touch his clothes, I know I will be healed!”' },
             ],
             () => {
               state.s3.talkedWoman = true;
@@ -897,32 +1047,36 @@
           );
         } else {
           openDialogue([
-            { speaker: 'Woman', subtitle: 'Mark 5:34', avatarBg: '#854d0e', text: 'Thank you for listening to my story. Speak to Jesus!' },
+            { speaker: 'Suffering Woman', subtitle: 'Mark 5:29', avatarBg: '#9a3412', text: '“I believe Jesus can heal me. Let’s speak with him!”' },
           ]);
         }
       } else if (t.id === 'jesus') {
-        if (!state.s3.womanAtJesus) return; // Disabled until woman reaches Jesus
-        state.s3.healed = true;
-        state.s3.healPulse = 1.0;
-        openDialogue(
-          [
-            { speaker: 'Jesus', subtitle: 'Mark 5:30', avatarBg: '#d97706', text: '“Who touched my clothes?”' },
-            { speaker: 'Woman', subtitle: 'Mark 5:33', avatarBg: '#854d0e', text: 'Trembling with awe, she falls at Jesus’ feet and tells him the whole truth.' },
-            { speaker: 'Jesus', subtitle: 'Mark 5:34', avatarBg: '#d97706', text: '“Daughter, your faith has healed you. Go in peace and be freed from your suffering.”' },
-          ],
-          () => startQuiz(3)
-        );
+        if (!state.s3.womanAtJesus) {
+          openDialogue([
+            { speaker: 'Narrator', subtitle: 'Mark 5:27', avatarBg: '#78716c', text: 'Speak to the Suffering Woman in the crowd first.' },
+          ]);
+        } else if (!state.s3.healed) {
+          state.s3.healed = true;
+          state.s3.healPulse = 1.0;
+          updateObjectiveText();
+          openDialogue(
+            [
+              { speaker: 'Jesus', subtitle: 'Mark 5:30–34', avatarBg: '#d97706', text: '“Who touched my clothes? ... Daughter, your faith has healed you. Go in peace and be freed from your suffering.”' },
+            ],
+            () => startQuiz(3)
+          );
+        }
       }
     }
 
     function handleScene4Interaction(t) {
       if (t.id === 'andrew') {
         openDialogue([
-          { speaker: 'Andrew', subtitle: 'On the Hillside', avatarBg: '#0f766e', text: 'People traveled from all over Galilee to listen. Jesus speaks with a gentleness and authority unlike any teacher we have ever heard.' },
+          { speaker: 'Andrew', subtitle: 'Matthew 5:1', avatarBg: '#0f766e', text: '“Look how many people have climbed the hillside to hear Jesus teach today!”' },
         ]);
       } else if (t.id === 'listener') {
         openDialogue([
-          { speaker: 'Listener', subtitle: 'In the Crowd', avatarBg: '#92400e', text: 'I came carrying so many worries, yet hearing him talk about God’s kingdom brings real peace to my heart.' },
+          { speaker: 'Listener', subtitle: 'Matthew 7:28–29', avatarBg: '#6d28d9', text: '“He speaks with such warmth and authority—not like the usual teachers.”' },
         ]);
       } else if (t.id === 'jesus') {
         openDialogue(
@@ -936,17 +1090,77 @@
       }
     }
 
+    function launchFoodDistribution() {
+      const jesus = s5Entities.find((e) => e.id === 'jesus');
+      if (!jesus) return;
+      state.s5.distributing = true;
+      state.s5.quizPending = true;
+      state.s5.flyers = [];
+      s5Groups.forEach((g, idx) => {
+        state.s5.flyers.push({
+          icon: '🍞',
+          sx: jesus.x, sy: jesus.y - 12,
+          tx: g.x - 6, ty: g.y - 18,
+          t: -idx * 0.2,
+          groupIdx: idx,
+        });
+        state.s5.flyers.push({
+          icon: '🐟',
+          sx: jesus.x, sy: jesus.y - 12,
+          tx: g.x + 8, ty: g.y - 14,
+          t: -idx * 0.2 - 0.12,
+          groupIdx: idx,
+        });
+      });
+      updateObjectiveText();
+    }
+
+    function handleScene5Interaction(t) {
+      if (t.id === 'philip') {
+        openDialogue([
+          { speaker: 'Philip', subtitle: 'John 6:7', avatarBg: '#57534e', text: '“It would take more than half a year’s wages to buy enough bread for each person to have even a single bite!”' },
+        ]);
+      } else if (t.id === 'andrew') {
+        openDialogue([
+          { speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#0f766e', text: '“Look, there is a boy here with five small barley loaves and two fish—though how far can they go among so many?”' },
+        ]);
+      } else if (t.id === 'basket') {
+        openDialogue([
+          { speaker: 'Wicker Basket', subtitle: 'John 6:13', avatarBg: '#92400e', text: state.s5.distributed ? 'Twelve baskets full of leftovers were gathered after everyone had eaten!' : 'An empty basket ready for the bread and fish.' },
+        ]);
+      } else if (t.id === 'boy') {
+        state.s5.talkedBoy = true;
+        updateObjectiveText();
+        openDialogue([
+          { speaker: 'Boy with Lunch', subtitle: 'John 6:9', avatarBg: '#d97706', text: '“Here, you can share my five barley loaves and two small fish with Jesus!”' },
+        ]);
+      } else if (t.id === 'jesus') {
+        if (!state.s5.talkedBoy) {
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'John 6:5', avatarBg: '#d97706', text: '“Speak to the boy who brought his lunch—bring what we have here.”' },
+          ]);
+        } else if (!state.s5.distributing && !state.s5.distributed) {
+          openDialogue(
+            [
+              { speaker: 'Jesus', subtitle: 'John 6:11', avatarBg: '#d97706', text: 'Jesus takes the five loaves and two fish, gives thanks to God, and distributes them to everyone seated on the grass!' },
+            ],
+            () => launchFoodDistribution()
+          );
+        }
+      }
+    }
+
     // ============================================================
-    // 7. QUIZ ENGINE (Multiple Choice)
+    // 7. QUIZ SYSTEM
     // ============================================================
     let activeQuiz = [];
     let quizIdx = 0;
 
     function startQuiz(sceneNum) {
-      activeQuiz = QUIZZES[sceneNum];
+      activeQuiz = QUIZZES[sceneNum] || [];
       quizIdx = 0;
       state.modalOpen = true;
-      document.getElementById('quizOverlay').classList.remove('hidden');
+      document.getElementById('quizModal').classList.remove('hidden');
       renderQuizQuestion();
     }
 
@@ -954,67 +1168,71 @@
       const q = activeQuiz[quizIdx];
       document.getElementById('quizProgress').textContent = `Question ${quizIdx + 1} of ${activeQuiz.length}`;
       document.getElementById('quizQuestion').textContent = q.question;
-      const optWrap = document.getElementById('quizOptions');
+      const optBox = document.getElementById('quizOptions');
       const fb = document.getElementById('quizFeedback');
       const nextBtn = document.getElementById('quizNextBtn');
-      optWrap.innerHTML = '';
+      optBox.innerHTML = '';
       fb.classList.add('hidden');
       nextBtn.classList.add('hidden');
 
-      q.options.forEach((opt, i) => {
+      q.options.forEach((optText, i) => {
         const btn = document.createElement('button');
-        btn.className = 'w-full text-left p-3 rounded-xl bg-white/85 hover:bg-amber-100 border-2 border-amber-900/30 text-sm font-medium text-stone-900 transition';
-        btn.textContent = opt;
+        btn.className = 'w-full text-left p-3 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-800/25 text-stone-900 text-xs sm:text-sm font-medium transition';
+        btn.textContent = optText;
         btn.addEventListener('click', () => handleQuizAnswer(i, btn));
-        optWrap.appendChild(btn);
+        optBox.appendChild(btn);
       });
     }
 
-    function handleQuizAnswer(idx, chosenBtn) {
+    function handleQuizAnswer(idx, clickedBtn) {
       const q = activeQuiz[quizIdx];
-      const buttons = Array.from(document.getElementById('quizOptions').children);
+      const buttons = document.getElementById('quizOptions').querySelectorAll('button');
       buttons.forEach((b) => (b.disabled = true));
 
       const fb = document.getElementById('quizFeedback');
       fb.classList.remove('hidden');
 
       if (idx === q.correctIndex) {
-        chosenBtn.className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-700 text-sm font-bold text-emerald-950';
-        fb.className = 'mt-4 p-3 rounded-xl text-sm border bg-emerald-50 border-emerald-600 text-emerald-900';
+        clickedBtn.className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs sm:text-sm font-bold';
+        fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-medium mb-4 bg-emerald-100 text-emerald-900 border border-emerald-400';
         fb.textContent = `Correct! ${q.explanation}`;
-        state.progress.score += 1;
+        state.progress.score += 10;
       } else {
-        chosenBtn.className = 'w-full text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-700 text-sm font-bold text-rose-950';
-        buttons[q.correctIndex].className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-700 text-sm font-bold text-emerald-950';
-        fb.className = 'mt-4 p-3 rounded-xl text-sm border bg-amber-50 border-amber-600 text-amber-950';
-        fb.textContent = `Good try! ${q.explanation}`;
+        clickedBtn.className = 'w-full text-left p-3 rounded-xl bg-red-100 border-2 border-red-500 text-red-950 text-xs sm:text-sm font-semibold';
+        buttons[q.correctIndex].className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs sm:text-sm font-bold';
+        fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-medium mb-4 bg-amber-100 text-amber-950 border border-amber-400';
+        fb.textContent = `Not quite. ${q.explanation}`;
       }
 
-      addJournalNote(q.journal);
-      document.getElementById('quizNextBtn').classList.remove('hidden');
+      if (q.journal && !state.progress.journal.some((entry) => entry.id === q.journal.id)) {
+        state.progress.journal.push(q.journal);
+        updateHudBadges();
+        saveProgress();
+      }
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = quizIdx < activeQuiz.length - 1 ? 'Next Question →' : 'Finish Scene →';
+      nextBtn.classList.remove('hidden');
     }
 
     document.getElementById('quizNextBtn').addEventListener('click', () => {
-      quizIdx += 1;
-      if (quizIdx < activeQuiz.length) {
+      if (quizIdx < activeQuiz.length - 1) {
+        quizIdx++;
         renderQuizQuestion();
       } else {
-        document.getElementById('quizOverlay').classList.add('hidden');
-        state.progress.completed[state.scene] = true;
-        saveProgress();
-        showSceneComplete();
+        document.getElementById('quizModal').classList.add('hidden');
+        completeScene();
       }
     });
 
-    function showSceneComplete() {
-      state.modalOpen = true;
-      const overlay = document.getElementById('completeOverlay');
-      overlay.classList.remove('hidden');
+    function completeScene() {
+      state.progress.completed[state.scene] = true;
+      saveProgress();
+      updateTitleBadges();
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
-      document.getElementById('completeSummary').textContent =
-        `You recorded ${QUIZZES[state.scene].length} new notes in John's Journal and your progress has been saved automatically.`;
+      document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 4) {
+      if (state.scene < 5) {
         nextBtn.classList.remove('hidden');
         nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
       } else {
@@ -1023,103 +1241,112 @@
     }
 
     // ============================================================
-    // 8. JOURNAL & SAVE CODE MODAL
+    // 8. JOURNAL & SAVE CODE
     // ============================================================
     function openJournal() {
       state.modalOpen = true;
-      document.getElementById('journalOverlay').classList.remove('hidden');
-      renderJournalNotes();
-      document.getElementById('saveCodeBox').value = btoa(unescape(encodeURIComponent(JSON.stringify(state.progress))));
-    }
-
-    function renderJournalNotes() {
-      const pane = document.getElementById('journalNotesPane');
+      const box = document.getElementById('journalEntries');
+      box.innerHTML = '';
       if (state.progress.journal.length === 0) {
-        pane.innerHTML = '<p class="text-sm text-stone-600 italic py-4 text-center">No notes yet. Complete a scene quiz to record Jesus’ teachings here!</p>';
-        return;
-      }
-      pane.innerHTML = state.progress.journal
-        .map(
-          (n) => `
-          <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-900/25 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-bold text-amber-900 uppercase">
-              <span>${n.scene}</span>
-              <span>${n.ref}</span>
+        box.innerHTML = '<div class="text-xs text-stone-500 italic p-3 rounded-xl bg-amber-100/50">No notes yet. Complete a scene’s quiz to unlock Scripture reflections!</div>';
+      } else {
+        state.progress.journal.forEach((j) => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-white border border-amber-800/20 shadow-xs';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-amber-800">${j.scene}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${j.ref}</span>
             </div>
-            <p class="text-xs sm:text-sm text-stone-800 mt-1 leading-relaxed">${n.note}</p>
-          </div>`
-        )
-        .join('');
+            <p class="text-xs text-stone-700 leading-relaxed">${j.note}</p>
+          `;
+          box.appendChild(card);
+        });
+      }
+      document.getElementById('saveCodeBox').value = btoa(unescape(encodeURIComponent(JSON.stringify(state.progress))));
+      document.getElementById('saveCodeMsg').classList.add('hidden');
+      document.getElementById('journalModal').classList.remove('hidden');
     }
 
-    document.getElementById('btnJournal').addEventListener('click', openJournal);
-    document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
-    document.getElementById('journalCloseBtn').addEventListener('click', () => {
-      document.getElementById('journalOverlay').classList.add('hidden');
+    document.getElementById('closeJournalBtn').addEventListener('click', () => {
+      document.getElementById('journalModal').classList.add('hidden');
+      if (!document.getElementById('dialogueModal').classList.contains('hidden')) return;
+      if (!document.getElementById('quizModal').classList.contains('hidden')) return;
       state.modalOpen = false;
     });
-    document.getElementById('tabNotes').addEventListener('click', () => {
-      document.getElementById('journalNotesPane').classList.remove('hidden');
-      document.getElementById('journalSavePane').classList.add('hidden');
-    });
-    document.getElementById('tabSave').addEventListener('click', () => {
-      document.getElementById('journalNotesPane').classList.add('hidden');
-      document.getElementById('journalSavePane').classList.remove('hidden');
-    });
-    document.getElementById('btnCopyCode').addEventListener('click', () => {
+
+    document.getElementById('copySaveCodeBtn').addEventListener('click', () => {
       const box = document.getElementById('saveCodeBox');
       box.select();
-      document.execCommand('copy');
-      const msg = document.getElementById('saveStatusMsg');
-      msg.textContent = 'Save code copied to clipboard!';
-      msg.classList.remove('hidden');
-    });
-    document.getElementById('btnLoadCode').addEventListener('click', () => {
-      const msg = document.getElementById('saveStatusMsg');
+      box.setSelectionRange(0, 99999);
       try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('saveCodeBox').value.trim()))));
-        state.progress = Object.assign(defaultProgress(), decoded);
+        document.execCommand('copy');
+        const msg = document.getElementById('saveCodeMsg');
+        msg.textContent = 'Save code copied to clipboard!';
+        msg.classList.remove('hidden');
+      } catch (e) {
+        showToast('Please select and copy the code manually.');
+      }
+    });
+
+    document.getElementById('loadSaveCodeBtn').addEventListener('click', () => {
+      const raw = document.getElementById('saveCodeBox').value.trim();
+      const msg = document.getElementById('saveCodeMsg');
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        state.progress = {
+          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, parsed.completed || {}),
+          journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+          score: Number(parsed.score) || 0,
+        };
         saveProgress();
-        renderJournalNotes();
+        updateTitleBadges();
+        updateHudBadges();
+        openJournal();
         msg.textContent = 'Progress loaded successfully!';
         msg.classList.remove('hidden');
       } catch (e) {
-        msg.textContent = 'Invalid save code. Please double-check and try again.';
+        msg.textContent = 'Invalid save code. Please check and try again.';
         msg.classList.remove('hidden');
       }
     });
 
     // ============================================================
-    // 9. MENU, RESET & CONTROLS
+    // 9. BUTTON & INPUT LISTENERS
     // ============================================================
     document.querySelectorAll('.scene-select-btn').forEach((btn) => {
       btn.addEventListener('click', () => startScene(Number(btn.dataset.scene)));
     });
-    document.getElementById('btnMenu').addEventListener('click', () => {
+    document.getElementById('hudMenuBtn').addEventListener('click', () => {
       state.inGame = false;
       state.modalOpen = false;
-      document.getElementById('hudTop').classList.add('hidden');
-      document.getElementById('hudControls').classList.add('hidden');
-      document.getElementById('titleOverlay').classList.remove('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('touchControls').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+      updateTitleBadges();
+    });
+    document.getElementById('btnBackToMenu').addEventListener('click', () => {
+      document.getElementById('sceneCompleteModal').classList.add('hidden');
+      state.inGame = false;
+      state.modalOpen = false;
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('touchControls').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+      updateTitleBadges();
     });
     document.getElementById('btnNextScene').addEventListener('click', () => {
-      if (state.scene < 4) startScene(state.scene + 1);
+      if (state.scene < 5) startScene(state.scene + 1);
     });
-    document.getElementById('btnReturnMenu').addEventListener('click', () => {
-      document.getElementById('completeOverlay').classList.add('hidden');
-      state.inGame = false;
-      state.modalOpen = false;
-      document.getElementById('hudTop').classList.add('hidden');
-      document.getElementById('hudControls').classList.add('hidden');
-      document.getElementById('titleOverlay').classList.remove('hidden');
-    });
+    document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
+    document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
     document.getElementById('titleResetBtn').addEventListener('click', () => {
       state.progress = defaultProgress();
       saveProgress();
+      updateTitleBadges();
+      updateHudBadges();
+      showToast('Progress has been reset.');
     });
-    document.getElementById('btnInteract').addEventListener('click', triggerInteraction);
 
-    // Keyboard Controls (WASD, Arrows, E / Space / Enter)
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w') state.keys.up = true;
@@ -1141,38 +1368,32 @@
       if (k === 'arrowright' || k === 'd') state.keys.right = false;
     });
 
-    // Touch D-Pad Controls
-    document.querySelectorAll('.dpad-btn').forEach((btn) => {
-      const dir = btn.dataset.dir;
-      const start = (e) => { e.preventDefault(); state.keys[dir] = true; btn.classList.add('active'); };
-      const end = (e) => { e.preventDefault(); state.keys[dir] = false; btn.classList.remove('active'); };
-      btn.addEventListener('touchstart', start, { passive: false });
-      btn.addEventListener('touchend', end, { passive: false });
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', end);
-      btn.addEventListener('mouseleave', end);
-    });
-
-    // Responsive Resize
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      state.width = window.innerWidth;
-      state.height = window.innerHeight;
-      canvas.width = Math.floor(state.width * dpr);
-      canvas.height = Math.floor(state.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (state.inGame) initSceneEntities(state.scene);
+    function bindHoldButton(id, keyName) {
+      const el = document.getElementById(id);
+      const start = (e) => { e.preventDefault(); state.keys[keyName] = true; };
+      const end = (e) => { e.preventDefault(); state.keys[keyName] = false; };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', end);
+      el.addEventListener('mouseleave', end);
     }
-    window.addEventListener('resize', resizeCanvas);
+    bindHoldButton('btnUp', 'up');
+    bindHoldButton('btnDown', 'down');
+    bindHoldButton('btnLeft', 'left');
+    bindHoldButton('btnRight', 'right');
+    document.getElementById('btnInteract').addEventListener('click', triggerInteraction);
 
     // ============================================================
-    // 10. UPDATE & RENDER LOOP
+    // 10. UPDATE LOOP
     // ============================================================
     function update(dt) {
       state.time += dt;
+      if (!state.inGame) return;
 
-      if (state.scene === 3 && state.s3.healPulse > 0) {
-        state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.7);
+      if (state.s3.healPulse > 0) {
+        state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
       }
 
       // Animate woman walking to Jesus in Scene 3
@@ -1180,15 +1401,16 @@
         const woman = s3Entities.find((e) => e.id === 'woman');
         const jesus = s3Entities.find((e) => e.id === 'jesus');
         if (woman && jesus) {
-          const tx = jesus.x - 34;
-          const ty = jesus.y + 10;
+          const tx = jesus.x - 36;
+          const ty = jesus.y + 12;
           const dx = tx - woman.x;
           const dy = ty - woman.y;
           const d = Math.hypot(dx, dy);
           if (d < 4) {
+            woman.x = tx;
+            woman.y = ty;
             state.s3.womanWalking = false;
             state.s3.womanAtJesus = true;
-            state.s3.healPulse = 1.0;
             updateObjectiveText();
           } else {
             woman.x += (dx / d) * 110 * dt;
@@ -1197,470 +1419,375 @@
         }
       }
 
-      if (state.inGame && !state.modalOpen) {
-        let vx = 0;
-        let vy = 0;
-        if (state.keys.left) vx -= 1;
-        if (state.keys.right) vx += 1;
-        if (state.keys.up) vy -= 1;
-        if (state.keys.down) vy += 1;
+      // Animate bread & fish flying out to the crowd in Scene 5
+      if (state.scene === 5 && state.s5.distributing) {
+        let allDone = true;
+        for (const f of state.s5.flyers) {
+          if (f.t < 1) {
+            f.t += dt * 1.15;
+            if (f.t >= 1) {
+              f.t = 1;
+              s5Groups[f.groupIdx].fed = true;
+            } else {
+              allDone = false;
+            }
+          }
+        }
+        if (allDone) {
+          state.s5.distributing = false;
+          state.s5.distributed = true;
+          state.s5.finishTimer = 1.1;
+          updateObjectiveText();
+        }
+      } else if (state.scene === 5 && state.s5.quizPending && state.s5.distributed) {
+        state.s5.finishTimer -= dt;
+        if (state.s5.finishTimer <= 0) {
+          state.s5.quizPending = false;
+          startQuiz(5);
+        }
+      }
 
-        if (vx !== 0 || vy !== 0) {
-          const len = Math.hypot(vx, vy);
-          vx /= len;
-          vy /= len;
-          state.player.x = Math.max(36, Math.min(state.width - 36, state.player.x + vx * state.player.speed * dt));
-          state.player.y = Math.max(95, Math.min(state.height - 95, state.player.y + vy * state.player.speed * dt));
+      if (!state.modalOpen) {
+        let mx = 0;
+        let my = 0;
+        if (state.keys.left) mx -= 1;
+        if (state.keys.right) mx += 1;
+        if (state.keys.up) my -= 1;
+        if (state.keys.down) my += 1;
+
+        if (mx !== 0 || my !== 0) {
+          const len = Math.hypot(mx, my);
+          state.player.x += (mx / len) * state.player.speed * dt;
+          state.player.y += (my / len) * state.player.speed * dt;
+          state.player.dir = mx < 0 ? -1 : mx > 0 ? 1 : state.player.dir;
         }
 
-        // Find nearest interactable target
+        const topBound = state.height < 430 ? 58 : 76;
+        const bottomBound = state.height < 430 ? 34 : 52;
+        state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
+        state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
+
+        // Find nearest interactable
         let best = null;
-        let bestDist = 78;
+        let bestD = 72;
         for (const ent of getCurrentEntities()) {
-          if (state.scene === 3 && ent.id === 'jesus' && !state.s3.womanAtJesus) continue;
           const d = Math.hypot(ent.x - state.player.x, ent.y - state.player.y);
-          if (d < bestDist) {
-            bestDist = d;
+          if (d < bestD) {
+            bestD = d;
             best = ent;
           }
         }
         state.nearestTarget = best;
 
-        const interactBtn = document.getElementById('btnInteract');
+        const btn = document.getElementById('btnInteract');
         const hint = document.getElementById('interactHint');
         if (best) {
-          interactBtn.classList.remove('opacity-70');
+          btn.classList.remove('opacity-60');
           hint.classList.remove('hidden');
-          hint.textContent = `${best.name} [E]`;
+          hint.textContent = `Interact: ${best.name}`;
         } else {
-          interactBtn.classList.add('opacity-70');
+          btn.classList.add('opacity-60');
           hint.classList.add('hidden');
         }
       }
     }
 
-    function drawAvatar(x, y, robe, label, opts = {}) {
-      const bob = opts.walking ? Math.abs(Math.sin(state.time * 10)) * 3 : Math.sin(state.time * 2.5 + x) * 0.8;
-      const drawY = y - bob;
-
-      if (opts.halo) {
-        const g = ctx.createRadialGradient(x, drawY - 12, 4, x, drawY - 12, 36);
-        g.addColorStop(0, 'rgba(253, 224, 71, 0.72)');
-        g.addColorStop(0.55, 'rgba(251, 191, 36, 0.25)');
-        g.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, drawY - 12, 36, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath();
-      ctx.ellipse(x, y + 20, 15, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Sandals / Feet
-      ctx.fillStyle = '#5c4033';
-      ctx.beginPath();
-      ctx.ellipse(x - 5, y + 18, 4, 2.5, 0, 0, Math.PI * 2);
-      ctx.ellipse(x + 5, y + 18, 4, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Tunic / Robe body
-      ctx.fillStyle = robe;
-      ctx.beginPath();
-      ctx.moveTo(x - 9, drawY - 4);
-      ctx.lineTo(x + 9, drawY - 4);
-      ctx.lineTo(x + 13, drawY + 18);
-      ctx.lineTo(x - 13, drawY + 18);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.42)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      // Sash / Mantle drape
-      ctx.fillStyle = opts.sash || 'rgba(254, 243, 199, 0.32)';
-      ctx.beginPath();
-      ctx.moveTo(x - 8, drawY - 3);
-      ctx.lineTo(x + 11, drawY + 10);
-      ctx.lineTo(x + 12, drawY + 15);
-      ctx.lineTo(x - 10, drawY + 2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Waist belt
-      ctx.fillStyle = 'rgba(41, 37, 36, 0.45)';
-      ctx.fillRect(x - 10, drawY + 7, 20, 2.5);
-
-      // Headcloth back drape (drawn behind the face)
-      if (opts.headcloth) {
-        ctx.fillStyle = opts.headcloth;
-        ctx.beginPath();
-        ctx.arc(x, drawY - 13, 11.5, Math.PI * 0.85, Math.PI * 2.15);
-        ctx.lineTo(x + 12, drawY - 1);
-        ctx.lineTo(x - 12, drawY - 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.35)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-
-      // Head
-      ctx.fillStyle = '#e7c19c';
-      ctx.beginPath();
-      ctx.arc(x, drawY - 12, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.4)';
-      ctx.stroke();
-
-      // Hair / Top scarf rim (leaves face clearly visible)
-      ctx.fillStyle = opts.headcloth ? opts.headcloth : (opts.hair || '#3b2618');
-      ctx.beginPath();
-      ctx.arc(x, drawY - 14.5, 10.2, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.closePath();
-      ctx.fill();
-
-      // Simple eyes
-      ctx.fillStyle = '#292524';
-      ctx.beginPath();
-      ctx.arc(x - 3.5, drawY - 11, 1.2, 0, Math.PI * 2);
-      ctx.arc(x + 3.5, drawY - 11, 1.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Label badge
-      if (label) {
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(28,25,23,0.78)';
-        const lw = ctx.measureText(label).width + 12;
-        ctx.beginPath();
-        ctx.roundRect(x - lw / 2, drawY - 43, lw, 17, 6);
-        ctx.fill();
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillText(label, x, drawY - 31);
-      }
-
-      // Active "!" indicator
-      if (opts.alert) {
-        const abob = Math.sin(state.time * 6) * 3;
-        ctx.fillStyle = '#f59e0b';
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(x, drawY - 56 + abob, 9.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#1c1917';
-        ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.fillText('!', x, drawY - 52 + abob);
-      }
-    }
-
+    // ============================================================
+    // 11. DRAWING HELPERS (RICH 1ST-CENTURY PROCEDURAL ART)
+    // ============================================================
     function drawOliveTree(x, y, scale = 1) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
       ctx.beginPath();
       ctx.ellipse(0, 26, 28, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#5c4033';
+      ctx.fillRect(-6, -4, 12, 30);
+      ctx.fillStyle = '#4d7c0f';
       ctx.beginPath();
-      ctx.moveTo(-6, 24);
-      ctx.quadraticCurveTo(-4, 4, -2, -6);
-      ctx.lineTo(5, -6);
-      ctx.quadraticCurveTo(4, 6, 8, 24);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#556b2f';
-      ctx.beginPath();
-      ctx.arc(-16, -12, 18, 0, Math.PI * 2);
+      ctx.arc(-14, -12, 18, 0, Math.PI * 2);
       ctx.arc(14, -10, 17, 0, Math.PI * 2);
       ctx.arc(0, -24, 21, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#6b8e23';
+      ctx.fillStyle = '#65a30d';
       ctx.beginPath();
-      ctx.arc(-6, -26, 13, 0, Math.PI * 2);
-      ctx.arc(10, -16, 10, 0, Math.PI * 2);
+      ctx.arc(-6, -24, 12, 0, Math.PI * 2);
+      ctx.arc(8, -16, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    function drawStoneJar(x, y, fillMode) {
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    function drawStoneJar(x, y, mode = 'empty') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
       ctx.beginPath();
-      ctx.ellipse(x, y + 14, 10, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 12, 11, 4, 0, 0, Math.PI * 2);
       ctx.fill();
-      const jarColor = fillMode === 'wine' ? '#7f1d1d' : fillMode === 'water' ? '#0284c7' : '#a8a29e';
-      // Amphora body
-      ctx.fillStyle = '#d6c5ae';
-      ctx.beginPath();
-      ctx.ellipse(x, y + 3, 10, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
+
+      ctx.fillStyle = '#a8a29e';
       ctx.strokeStyle = '#57534e';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-7, -10);
+      ctx.quadraticCurveTo(-13, 0, -8, 11);
+      ctx.lineTo(8, 11);
+      ctx.quadraticCurveTo(13, 0, 7, -10);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
-      // Rim & opening
-      ctx.fillStyle = '#b8a287';
-      ctx.fillRect(x - 6, y - 12, 12, 6);
-      ctx.strokeRect(x - 6, y - 12, 12, 6);
-      // Liquid level inside rim
-      ctx.fillStyle = jarColor;
+
+      ctx.fillStyle = mode === 'wine' ? '#7e22ce' : mode === 'water' ? '#0ea5e9' : '#44403c';
       ctx.beginPath();
-      ctx.ellipse(x, y - 11, 4.5, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -10, 6.5, 2.8, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
-    function drawMudHouse(x, y, width, height, doorColor = '#5c4033') {
-      ctx.fillStyle = '#c4a882';
-      ctx.fillRect(x, y, width, height);
-      ctx.strokeStyle = '#8b6f47';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, width, height);
-      // Roof beam line
-      ctx.fillStyle = '#9c7f58';
-      ctx.fillRect(x - 4, y - 8, width + 8, 12);
-      // Timber beams
-      ctx.fillStyle = '#5c4033';
-      for (let bx = x + 12; bx < x + width - 10; bx += 28) {
-        ctx.fillRect(bx, y - 3, 10, 5);
+    function drawAvatar(x, y, robeColor, label = null, opts = {}) {
+      const bob = opts.bob ? Math.sin(state.time * 7) * 2 : 0;
+      ctx.save();
+      ctx.translate(x, y + bob);
+
+      // Soft shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden halo for Jesus
+      if (opts.halo) {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, -14, 18, 0, Math.PI * 2);
+        ctx.fill();
       }
-      // Doorway
-      const dw = Math.min(34, width * 0.25);
-      const dh = Math.min(48, height * 0.48);
-      ctx.fillStyle = doorColor;
+
+      // Tunic / Robe
+      ctx.fillStyle = robeColor || '#78716c';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(x + width / 2 - dw / 2, y + height - dh, dw, dh, [12, 12, 0, 0]);
+      ctx.moveTo(-9, -6);
+      ctx.lineTo(9, -6);
+      ctx.lineTo(12, 14);
+      ctx.lineTo(-12, 14);
+      ctx.closePath();
       ctx.fill();
-      // Small arched window
-      ctx.fillStyle = '#3b2f2f';
+      ctx.stroke();
+
+      // Waist sash
+      ctx.fillStyle = opts.halo ? '#d97706' : 'rgba(255,255,255,0.22)';
+      ctx.fillRect(-10, 2, 20, 3.5);
+
+      // Headcloth BEHIND head so face is never covered
+      if (opts.headcloth) {
+        ctx.fillStyle = opts.headcloth;
+        ctx.beginPath();
+        ctx.arc(0, -13, 10.5, Math.PI * 0.9, Math.PI * 2.1);
+        ctx.lineTo(10, -4);
+        ctx.lineTo(-10, -4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Face
+      ctx.fillStyle = '#f1c27d';
+      ctx.strokeStyle = '#5c4033';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.roundRect(x + 18, y + 22, 18, 22, [8, 8, 2, 2]);
+      ctx.arc(0, -12, 8.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+
+      // Top hair or forehead band
+      ctx.fillStyle = opts.headcloth ? opts.headcloth : '#3b2f2f';
+      ctx.beginPath();
+      ctx.arc(0, -14, 8, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(-2.6, -11.8, 1.15, 0, Math.PI * 2);
+      ctx.arc(2.6, -11.8, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Highlighted ! marker
+      if (opts.marker) {
+        const my = -32 + Math.sin(state.time * 5) * 3;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(0, my, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fffbeb';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', 0, my + 4);
+      }
+
+      if (label) {
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2 - 5, 19, tw + 10, 15, 6);
+        ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(label, 0, 30);
+      }
+
+      ctx.restore();
     }
 
+    // ============================================================
+    // 12. RENDER LOOP
+    // ============================================================
     function render() {
       const w = state.width;
       const h = state.height;
       const cx = w / 2;
       const cy = h / 2;
-
       ctx.clearRect(0, 0, w, h);
 
       if (state.scene === 1) {
-        // Sea of Galilee — Golden morning sky
-        const sky = ctx.createLinearGradient(0, 0, 0, cy);
+        // Sea of Galilee
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.7);
         sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(0.55, '#bae6fd');
-        sky.addColorStop(1, '#fef3c7');
+        sky.addColorStop(1, '#bae6fd');
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy);
+        ctx.fillRect(0, 0, w, cy * 0.7);
 
-        // Warm sun glow
-        const sun = ctx.createRadialGradient(w * 0.78, cy * 0.38, 10, w * 0.78, cy * 0.38, 110);
-        sun.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
-        sun.addColorStop(0.35, 'rgba(253, 224, 71, 0.45)');
-        sun.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sun;
-        ctx.fillRect(0, 0, w, cy);
-
-        // Layered distant hills
-        ctx.fillStyle = '#9ca3af';
+        // Distant hills
+        ctx.fillStyle = '#65a30d';
         ctx.beginPath();
-        ctx.moveTo(0, cy - 35);
-        ctx.quadraticCurveTo(w * 0.22, cy - 125, w * 0.5, cy - 60);
-        ctx.quadraticCurveTo(w * 0.78, cy - 135, w, cy - 45);
-        ctx.lineTo(w, cy);
-        ctx.lineTo(0, cy);
+        ctx.moveTo(0, cy * 0.58);
+        ctx.quadraticCurveTo(w * 0.3, cy * 0.3, w * 0.6, cy * 0.56);
+        ctx.quadraticCurveTo(w * 0.85, cy * 0.38, w, cy * 0.55);
+        ctx.lineTo(w, cy * 0.72);
+        ctx.lineTo(0, cy * 0.72);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#b4a282';
-        ctx.beginPath();
-        ctx.moveTo(0, cy - 18);
-        ctx.quadraticCurveTo(w * 0.32, cy - 75, w * 0.65, cy - 32);
-        ctx.quadraticCurveTo(w * 0.88, cy - 65, w, cy - 22);
-        ctx.lineTo(w, cy + 5);
-        ctx.lineTo(0, cy + 5);
-        ctx.closePath();
-        ctx.fill();
+        // Water
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, cy * 0.56, w, cy * 0.55);
 
-        // Deep shimmering water
-        const sea = ctx.createLinearGradient(0, cy - 40, 0, cy + 55);
-        sea.addColorStop(0, '#0369a1');
-        sea.addColorStop(0.7, '#0ea5e9');
-        sea.addColorStop(1, '#7dd3fc');
-        ctx.fillStyle = sea;
-        ctx.fillRect(0, cy - 38, w, 92);
-
-        // Animated ripples
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        // Shimmering ripples
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 9; i++) {
-          const rx = ((i * 150 + state.time * 24) % (w + 140)) - 70;
-          const ry = cy - 24 + (i % 4) * 18;
+        for (let i = 0; i < 6; i++) {
+          const rx = ((state.time * 22 + i * 160) % (w + 120)) - 60;
+          const ry = cy * 0.64 + i * 16;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
           ctx.lineTo(rx + 42, ry);
           ctx.stroke();
         }
 
-        // Sandy shoreline with curved wet edge
-        const sand = ctx.createLinearGradient(0, cy + 38, 0, h);
-        sand.addColorStop(0, '#d6b984');
-        sand.addColorStop(0.18, '#ebd4a2');
-        sand.addColorStop(1, '#d9be8a');
-        ctx.fillStyle = sand;
-        ctx.fillRect(0, cy + 40, w, h - cy);
-
-        // Shoreline foam curve
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.lineWidth = 5;
+        // Sandy shore
+        ctx.fillStyle = '#e7d5a8';
         ctx.beginPath();
-        ctx.moveTo(0, cy + 42);
-        for (let x = 0; x <= w; x += 40) {
-          ctx.lineTo(x, cy + 42 + Math.sin(x * 0.02 + state.time * 2) * 4);
-        }
-        ctx.stroke();
-
-        // Olive trees flanking the shore
-        drawOliveTree(70, cy + 75, 0.9);
-        drawOliveTree(w - 85, cy + 85, 0.85);
-
-        // Detailed Wooden Fishing Boat with Mast & Furled Sail
-        const bx = cx - 135;
-        const by = cy + 44 + Math.sin(state.time * 1.8) * 2;
-        ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.beginPath();
-        ctx.ellipse(bx, by + 26, 76, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Mast
-        ctx.fillStyle = '#5c3a21';
-        ctx.fillRect(bx - 3, by - 68, 6, 82);
-        // Crossbar & furled sail
-        ctx.fillRect(bx - 38, by - 52, 76, 4);
-        ctx.fillStyle = '#f5f0e1';
-        ctx.beginPath();
-        ctx.roundRect(bx - 34, by - 50, 68, 12, 6);
-        ctx.fill();
-        // Hull
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.moveTo(bx - 76, by - 6);
-        ctx.lineTo(bx + 76, by - 6);
-        ctx.lineTo(bx + 54, by + 28);
-        ctx.lineTo(bx - 54, by + 28);
+        ctx.moveTo(0, cy + 5);
+        ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
         ctx.closePath();
         ctx.fill();
+
+        // Wooden fishing boat
+        const bx = cx + 135 * Math.min(1, w / 560);
+        const by = cy - 16;
+        ctx.save();
+        ctx.translate(bx, by + Math.sin(state.time * 2.2) * 2.5);
+        ctx.fillStyle = '#78350f';
         ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        // Planks highlight
-        ctx.strokeStyle = 'rgba(254, 243, 199, 0.2)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(bx - 64, by + 8);
-        ctx.lineTo(bx + 64, by + 8);
-        ctx.stroke();
-      } else if (state.scene === 2) {
-        // Cana Courtyard — Warm limestone & festive banquet canopy
-        const floor = ctx.createLinearGradient(0, 0, 0, h);
-        floor.addColorStop(0, '#dfd0b2');
-        floor.addColorStop(1, '#cbb38a');
-        ctx.fillStyle = floor;
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle stone tile grid
-        ctx.strokeStyle = 'rgba(120, 95, 65, 0.16)';
-        ctx.lineWidth = 1;
-        for (let y = cy - 70; y < h; y += 36) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-        for (let x = 0; x < w; x += 52) {
-          ctx.beginPath();
-          ctx.moveTo(x, cy - 70);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-        }
-
-        // Courtyard back wall
-        ctx.fillStyle = '#b9a382';
-        ctx.fillRect(0, 0, w, cy - 78);
-        ctx.fillStyle = '#9c8666';
-        ctx.fillRect(0, cy - 86, w, 10);
-
-        // Stone archway
-        ctx.fillStyle = '#6b5a45';
-        ctx.beginPath();
-        ctx.roundRect(cx - 58, cy - 155, 116, 78, [58, 58, 0, 0]);
+        ctx.moveTo(-48, 0);
+        ctx.quadraticCurveTo(0, 26, 48, 0);
+        ctx.lineTo(38, -10);
+        ctx.lineTo(-38, -10);
+        ctx.closePath();
         ctx.fill();
-
-        // Festive red & cream striped canopy
-        ctx.fillStyle = '#881337';
-        ctx.fillRect(cx - 210, cy - 122, 420, 28);
+        ctx.stroke();
+        // Mast & furled sail
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-3, -52, 6, 44);
         ctx.fillStyle = '#fef3c7';
-        for (let x = cx - 196; x < cx + 200; x += 44) {
-          ctx.fillRect(x, cy - 122, 16, 28);
-        }
-        drawOliveTree(65, cy - 40, 0.8);
-        drawOliveTree(w - 70, cy - 35, 0.8);
-      } else if (state.scene === 3) {
-        // Capernaum Marketplace Street
-        ctx.fillStyle = '#d6c3a5';
+        ctx.fillRect(-26, -42, 52, 10);
+        ctx.restore();
+
+        drawOliveTree(62, cy + 15, 0.9);
+      } else if (state.scene === 2) {
+        // Wedding at Cana courtyard
+        ctx.fillStyle = '#e7e0d0';
         ctx.fillRect(0, 0, w, h);
 
-        // Warm dust road
-        const road = ctx.createLinearGradient(0, cy - 78, 0, cy + 95);
-        road.addColorStop(0, '#c2a882');
-        road.addColorStop(0.5, '#b69870');
-        road.addColorStop(1, '#c8b08a');
-        ctx.fillStyle = road;
-        ctx.fillRect(0, cy - 78, w, 178);
-
-        // Detailed mudbrick houses along the north side of the street
-        drawMudHouse(16, 12, 165, cy - 92, '#4a3222');
-        drawMudHouse(cx - 115, 6, 230, cy - 88, '#5c3a21');
-        drawMudHouse(w - 190, 14, 170, cy - 94, '#453021');
-
-        // Pressing crowd avatars
-        for (const c of s3Crowd) {
-          const sway = Math.sin(state.time * 2 + c.x) * 2;
-          drawAvatar(c.x + sway, c.y, c.robe, null, { headcloth: '#e7e0d0' });
+        // Courtyard tile grid
+        ctx.strokeStyle = 'rgba(120, 113, 108, 0.22)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 48) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 48) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
 
-        // Healing golden pulse
+        // Festive striped canopy
+        const cw = Math.min(w - 40, 420);
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#9333ea' : '#fef3c7';
+          ctx.fillRect(cx - cw / 2 + i * (cw / 8), 0, cw / 8, 56);
+        }
+        drawOliveTree(58, cy + 50, 0.85);
+        drawOliveTree(w - 58, cy + 60, 0.85);
+      } else if (state.scene === 3) {
+        // Capernaum street
+        ctx.fillStyle = '#d6c5ae';
+        ctx.fillRect(0, 0, w, h);
+        // Mudbrick houses along the top
+        ctx.fillStyle = '#c2a888';
+        ctx.fillRect(0, 0, w, Math.max(70, cy * 0.42));
+        for (let x = 20; x < w; x += 130) {
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x, 22, 42, Math.max(48, cy * 0.42 - 22));
+        }
+        // Crowd
+        for (const c of s3Crowd) {
+          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
+        }
         if (state.s3.healPulse > 0) {
           const jesus = s3Entities.find((e) => e.id === 'jesus');
           if (jesus) {
-            ctx.strokeStyle = `rgba(250, 204, 21, ${state.s3.healPulse})`;
-            ctx.lineWidth = 7;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${state.s3.healPulse})`;
+            ctx.lineWidth = 6;
             ctx.beginPath();
-            ctx.arc(jesus.x, jesus.y, (1.1 - state.s3.healPulse) * 145, 0, Math.PI * 2);
+            ctx.arc(jesus.x, jesus.y, (1 - state.s3.healPulse) * 140 + 20, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
       } else if (state.scene === 4) {
-        // Sermon on the Mount — Sunlit Galilean hillside overlooking the sea
-        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.72);
-        sky.addColorStop(0, '#60a5fa');
+        // Sermon on the Mount
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.68);
+        sky.addColorStop(0, '#38bdf8');
         sky.addColorStop(1, '#fef3c7');
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.72);
+        ctx.fillRect(0, 0, w, cy * 0.68);
 
-        // Distant Sea of Galilee shimmer
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(0, cy * 0.56, w, cy * 0.16);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(0, cy * 0.5, w, cy * 0.16);
 
-        // Rolling green grassy hills
         ctx.fillStyle = '#65a30d';
         ctx.beginPath();
-        ctx.moveTo(0, cy * 0.65);
-        ctx.quadraticCurveTo(cx, cy * 0.42, w, cy * 0.68);
+        ctx.moveTo(0, cy * 0.6);
+        ctx.quadraticCurveTo(cx, cy * 0.36, w, cy * 0.62);
         ctx.lineTo(w, h);
         ctx.lineTo(0, h);
         ctx.closePath();
@@ -1675,74 +1802,115 @@
         ctx.closePath();
         ctx.fill();
 
-        // Olive trees framing the hillside
-        drawOliveTree(75, cy - 10, 0.95);
-        drawOliveTree(w - 80, cy - 5, 0.9);
+        drawOliveTree(68, cy - 20, 0.9);
+        drawOliveTree(w - 68, cy - 12, 0.9);
 
-        // Flat stone teaching boulder where Jesus sits
-        ctx.fillStyle = '#78716c';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy - 15, 38, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#44403c';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Scattered wildflowers
-        const flowerColors = ['#fef08a', '#fda4af', '#fffbeb'];
-        for (let i = 0; i < 18; i++) {
-          const fx = (i * 97 + 40) % w;
-          const fy = cy + 25 + ((i * 53) % Math.max(40, h - cy - 80));
-          ctx.fillStyle = flowerColors[i % flowerColors.length];
-          ctx.beginPath();
-          ctx.arc(fx, fy, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Gathered hillside crowd
         for (const c of s4Crowd) {
           drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth || '#e7e0d0' });
+        }
+      } else if (state.scene === 5) {
+        // Feeding the 5,000
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.65);
+        sky.addColorStop(0, '#38bdf8');
+        sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, cy * 0.65);
+
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(0, cy * 0.52, w, cy * 0.14);
+
+        ctx.fillStyle = '#65a30d';
+        ctx.beginPath();
+        ctx.moveTo(0, cy * 0.62);
+        ctx.quadraticCurveTo(cx, cy * 0.4, w, cy * 0.64);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath();
+        ctx.moveTo(0, cy * 0.84);
+        ctx.quadraticCurveTo(cx, cy * 0.66, w, cy * 0.86);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        drawOliveTree(72, cy - 15, 0.9);
+        drawOliveTree(w - 76, cy - 10, 0.9);
+
+        for (const c of s5Crowd) {
+          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
+        }
+
+        // Hungry thought bubbles -> Happy speech bubbles (😊❤️)
+        for (const g of s5Groups) {
+          const bx = g.x;
+          const by = g.y - 46 + Math.sin(state.time * 3 + g.x) * 2;
+          if (!g.fed) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.strokeStyle = '#78716c';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(bx - 22, by - 14, 44, 24, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(bx - 4, by + 13, 3.5, 0, Math.PI * 2);
+            ctx.arc(bx - 8, by + 19, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('😟🍞', bx, by + 2);
+          } else {
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(bx - 24, by - 14, 48, 25, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(bx - 4, by + 11);
+            ctx.lineTo(bx + 2, by + 18);
+            ctx.lineTo(bx + 6, by + 11);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('😊❤️', bx, by + 3);
+          }
+        }
+
+        // Flying bread & fish animation
+        if (state.s5.distributing) {
+          ctx.font = '20px sans-serif';
+          ctx.textAlign = 'center';
+          for (const f of state.s5.flyers) {
+            if (f.t > 0 && f.t < 1) {
+              const px = f.sx + (f.tx - f.sx) * f.t;
+              const py = f.sy + (f.ty - f.sy) * f.t - Math.sin(f.t * Math.PI) * 58;
+              ctx.fillText(f.icon, px, py);
+            }
+          }
         }
       }
 
       // Draw scene entities
       for (const ent of getCurrentEntities()) {
         if (ent.type === 'prop') {
-          if (ent.id === 'nets') {
-            ctx.fillStyle = '#8b7355';
+          if (ent.id === 'well') {
+            ctx.fillStyle = '#78716c';
             ctx.beginPath();
-            ctx.ellipse(ent.x, ent.y, 28, 15, 0.15, 0, Math.PI * 2);
+            ctx.arc(ent.x, ent.y, 22, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#4a3728';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-            // Crosshatch net lines
+            ctx.fillStyle = '#0ea5e9';
             ctx.beginPath();
-            ctx.moveTo(ent.x - 18, ent.y - 6);
-            ctx.lineTo(ent.x + 18, ent.y + 8);
-            ctx.moveTo(ent.x - 16, ent.y + 8);
-            ctx.lineTo(ent.x + 18, ent.y - 6);
-            ctx.stroke();
-          } else if (ent.id === 'well') {
-            ctx.fillStyle = 'rgba(0,0,0,0.25)';
-            ctx.beginPath();
-            ctx.ellipse(ent.x, ent.y + 18, 30, 12, 0, 0, Math.PI * 2);
+            ctx.arc(ent.x, ent.y, 15, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#8c7e6a';
-            ctx.beginPath();
-            ctx.arc(ent.x, ent.y, 27, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#57534e';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = '#0369a1';
-            ctx.beginPath();
-            ctx.arc(ent.x, ent.y, 17, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-            ctx.beginPath();
-            ctx.arc(ent.x - 3, ent.y - 3, 9, 0.3, 1.8);
-            ctx.stroke();
           } else if (ent.id === 'jars') {
             const fillMode = state.s2.wineReady ? 'wine' : state.s2.jarsFilled ? 'water' : 'empty';
             for (let i = 0; i < 6; i++) {
@@ -1750,59 +1918,67 @@
               const jy = ent.y - 12 + Math.floor(i / 3) * 30;
               drawStoneJar(jx, jy, fillMode);
             }
+          } else if (ent.id === 'basket') {
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.ellipse(ent.x, ent.y + 4, 18, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            if (state.s5.talkedBoy) {
+              ctx.font = '14px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('🍞🐟', ent.x, ent.y + 2);
+            }
           }
           ctx.font = 'bold 11px Inter, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(28,25,23,0.75)';
-          const lw = ctx.measureText(ent.name).width + 10;
-          ctx.beginPath();
-          ctx.roundRect(ent.x - lw / 2, ent.y - 44, lw, 16, 5);
-          ctx.fill();
-          ctx.fillStyle = '#fef3c7';
-          ctx.fillText(ent.name, ent.x, ent.y - 32);
+          ctx.fillStyle = 'rgba(28,25,23,0.72)';
+          ctx.fillText(ent.name, ent.x, ent.y + 34);
         } else {
-          const showAlert =
+          const isMarker =
             (state.scene === 1 && ent.id === 'jesus') ||
-            (state.scene === 2 && !state.s2.jarsFilled && ent.id === 'well') ||
+            (state.scene === 2 && !state.s2.jarsFilled && ent.id === 'well' && !state.s2.hasWater) ||
             (state.scene === 2 && state.s2.jarsFilled && !state.s2.wineReady && ent.id === 'jesus') ||
             (state.scene === 2 && state.s2.wineReady && ent.id === 'master') ||
             (state.scene === 3 && !state.s3.talkedWoman && ent.id === 'woman') ||
             (state.scene === 3 && state.s3.womanAtJesus && !state.s3.healed && ent.id === 'jesus') ||
-            (state.scene === 4 && ent.id === 'jesus');
-          const opts = {
+            (state.scene === 4 && ent.id === 'jesus') ||
+            (state.scene === 5 && !state.s5.talkedBoy && ent.id === 'boy') ||
+            (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus');
+          drawAvatar(ent.x, ent.y, ent.robe, ent.name, {
             halo: ent.halo,
-            alert: showAlert,
-            walking: state.scene === 3 && ent.id === 'woman' && state.s3.womanWalking,
-            headcloth: ent.id === 'mary' ? '#bfdbfe' : ent.id === 'woman' ? '#fef08a' : undefined,
-            sash: ent.id === 'jesus' ? 'rgba(14, 165, 233, 0.35)' : undefined,
-          };
-          drawAvatar(ent.x, ent.y, ent.robe, ent.name, opts);
+            headcloth: ent.headcloth,
+            marker: isMarker,
+          });
         }
       }
 
-      // Draw John (Player)
-      const isMoving = state.inGame && !state.modalOpen && (state.keys.up || state.keys.down || state.keys.left || state.keys.right);
-      drawAvatar(state.player.x, state.player.y, '#0f766e', 'John', {
-        walking: isMoving,
-        sash: 'rgba(251, 191, 36, 0.45)',
-      });
+      // Draw Player (John)
+      if (state.inGame) {
+        const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right;
+        drawAvatar(state.player.x, state.player.y, '#0369a1', 'John (You)', { bob: moving });
+      }
     }
 
     let lastTime = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       update(dt);
       render();
       requestAnimationFrame(loop);
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener('resize', resize);
+    window.onload = () => {
       loadProgress();
-      resizeCanvas();
-      initSceneEntities(1);
+      updateTitleBadges();
+      updateHudBadges();
+      resize();
       requestAnimationFrame(loop);
-    });
+    };
   </script>
 </body>
 </html>

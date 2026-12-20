@@ -1188,9 +1188,15 @@
         openDialogue([
           { speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#0f766e', text: '“Look, there is a boy here with five small barley loaves and two fish—though how far can they go among so many?”' },
         ]);
-      } else if (t.id === 'basket') {
+     } else if (t.id === 'basket') {
+        let basketText = 'An empty basket ready for the bread and fish.';
+        if (state.s5.distributed) {
+          basketText = 'Twelve baskets full of leftovers were gathered after everyone had eaten!';
+        } else if (state.s5.talkedBoy) {
+          basketText = 'The basket is now filled with the boy’s five small barley loaves and two fish!';
+        }
         openDialogue([
-          { speaker: 'Wicker Basket', subtitle: 'John 6:13', avatarBg: '#92400e', text: state.s5.distributed ? 'Twelve baskets full of leftovers were gathered after everyone had eaten!' : 'An empty basket ready for the bread and fish.' },
+          { speaker: 'Wicker Basket', subtitle: state.s5.distributed ? 'John 6:13' : 'John 6:9', avatarBg: '#92400e', text: basketText },
         ]);
       } else if (t.id === 'boy') {
         state.s5.talkedBoy = true;

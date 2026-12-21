@@ -57,7 +57,7 @@
         Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–7</p>
+      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–8</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -114,6 +114,14 @@
             <div class="text-xs text-stone-600">Glory on the Mountain — Matthew 17:1–9</div>
           </div>
           <span id="badgeS7" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
+
+        <button data-scene="8" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 8: Raising of Lazarus</div>
+            <div class="text-xs text-stone-600">Resurrection &amp; Life — John 11:1–44</div>
+          </div>
+          <span id="badgeS8" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
       </div>
 
@@ -335,7 +343,7 @@
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false },
       journal: [],
       score: 0,
     });
@@ -361,6 +369,8 @@
       s6: { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 },
       // Scene 7 flags (The Transfiguration)
       s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false },
+      // Scene 8 flags (Raising of Lazarus)
+      s8: { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
     };
 
     function showToast(msg) {
@@ -383,7 +393,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.progress = {
-            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false }, parsed.completed || {}),
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false }, parsed.completed || {}),
             journal: Array.isArray(parsed.journal) ? parsed.journal : [],
             score: Number(parsed.score) || 0,
           };
@@ -738,6 +748,54 @@
           },
         },
       ],
+      8: [
+        {
+          question: 'How many days had Lazarus already been in the tomb when Jesus arrived in Bethany?',
+          options: ['One day', 'Two days', 'Three days', 'Four days'],
+          correctIndex: 3,
+          explanation: 'When Jesus arrived, he found that Lazarus had already been in the tomb for four days (John 11:17).',
+          journal: {
+            id: 's8_q1',
+            scene: 'Scene 8: Raising of Lazarus',
+            ref: 'John 11:17',
+            note: 'Even after four days when hope seemed lost, Jesus arrived with compassion and power.',
+          },
+        },
+        {
+          question: 'What did Jesus tell Martha about himself before raising Lazarus?',
+          options: [
+            '“I am the resurrection and the life.”',
+            '“Wait until the harvest.”',
+            '“Build a new house in Bethany.”',
+            '“Go back to Galilee.”',
+          ],
+          correctIndex: 0,
+          explanation: 'Jesus said, “I am the resurrection and the life. The one who believes in me will live” (John 11:25).',
+          journal: {
+            id: 's8_q2',
+            scene: 'Scene 8: Raising of Lazarus',
+            ref: 'John 11:25',
+            note: 'Jesus declared himself to be the resurrection and the life, offering eternal hope.',
+          },
+        },
+        {
+          question: 'What did Jesus do at the tomb before calling Lazarus out?',
+          options: [
+            'He walked away silently',
+            'He wept with Mary and the mourners, then prayed to the Father',
+            'He asked the crowd to leave immediately',
+            'He went to sleep by the road',
+          ],
+          correctIndex: 1,
+          explanation: 'Jesus wept in deep compassion (John 11:35), prayed aloud to the Father, and called “Lazarus, come out!”',
+          journal: {
+            id: 's8_q3',
+            scene: 'Scene 8: Raising of Lazarus',
+            ref: 'John 11:35, 43',
+            note: 'Jesus shares our grief—he wept before speaking life and calling Lazarus out of the tomb.',
+          },
+        },
+      ],
     };
 
     // ============================================================
@@ -755,6 +813,7 @@
     let s6Entities = [];
     let s6Disciples = [];
     let s7Entities = [];
+    let s8Entities = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -947,6 +1006,18 @@
           { id: 'james', name: 'James', x: cx + 95 * sx, y: cy + 55 * sy, r: 16, robe: '#7c2d12' },
           { id: 'moses', name: 'Moses', x: cx - 68 * sx, y: cy - 32 * sy, r: 17, robe: '#fef3c7', headcloth: '#fde68a', prophet: true },
           { id: 'elijah', name: 'Elijah', x: cx + 68 * sx, y: cy - 32 * sy, r: 17, robe: '#fde68a', headcloth: '#fef08a', prophet: true },
+        ];
+      }
+      } else if (sceneNum === 8) {
+        state.s8 = { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
+        state.player.x = cx - 155 * sx;
+        state.player.y = cy + 90 * sy;
+        s8Entities = [
+          { id: 'jesus', name: 'Jesus', x: cx - 35 * sx, y: cy + 10 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'martha', name: 'Martha', x: cx - 115 * sx, y: cy + 32 * sy, r: 16, robe: '#6b21a8', headcloth: '#f3e8ff' },
+          { id: 'mary8', name: 'Mary', x: cx - 90 * sx, y: cy + 78 * sy, r: 16, robe: '#1d4ed8', headcloth: '#dbeafe' },
+          { id: 'tomb', name: 'Tomb Stone', x: cx + 110 * sx, y: cy - 30 * sy, r: 28, type: 'prop' },
+          { id: 'lazarus', name: 'Lazarus', x: cx + 110 * sx, y: cy - 28 * sy, r: 16, robe: '#e7e5e4', headcloth: '#d6d3d1', lazarus: true },
         ];
       }
     }
@@ -1612,7 +1683,7 @@
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
         state.progress = {
-          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false }, parsed.completed || {}),
+          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false }, parsed.completed || {}),
           journal: Array.isArray(parsed.journal) ? parsed.journal : [],
           score: Number(parsed.score) || 0,
         };
@@ -2658,6 +2729,24 @@
               ctx.fillText('🍞🐟', ent.x, ent.y + 2);
             }
           }
+          } else if (ent.id === 'tomb') {
+            const offset = state.s8.stoneRolled ? 44 : 0;
+            ctx.fillStyle = '#a8a29e';
+            ctx.strokeStyle = '#57534e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ent.x + offset, ent.y + 8, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          if (state.scene === 8 && ent.lazarus) {
+          if (!state.s8.lazarusRaised) continue;
+          const p = state.s8.lazarusWalk;
+          const lx = ent.x - p * 42;
+          const ly = ent.y + p * 48;
+          drawAvatar(lx, ly, ent.robe, ent.name, { headcloth: ent.headcloth });
+          continue;
+        }
+          }
           ctx.font = 'bold 11px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = 'rgba(28,25,23,0.72)';
@@ -2674,7 +2763,9 @@
             (state.scene === 5 && !state.s5.talkedBoy && ent.id === 'boy') ||
             (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus') ||
             (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus') ||
-            (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus');
+            (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus')
+            (state.scene === 8 && !state.s8.talkedSisters && ent.id === 'martha') ||
+            (state.scene === 8 && state.s8.talkedSisters && !state.s8.stoneRolled && ent.id === 'jesus');
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, {
             halo: ent.halo,
             headcloth: ent.headcloth,

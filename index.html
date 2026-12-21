@@ -128,9 +128,9 @@
           <div>
             <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 9: The Triumphal Entry</div>
             <div class="text-xs text-stone-600">Palm Sunday — Matthew 21:1–11</div>
-  </div>
-  <span id="badgeS9" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
-</button>
+          </div>
+          <span id="badgeS9" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -346,7 +346,7 @@
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false},
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false },
       journal: [],
       score: 0,
     });
@@ -597,33 +597,33 @@
         },
       ],
       9: [
-  {
-    question: 'What animal did Jesus ride as he entered Jerusalem?',
-    options: ['A white war horse', 'A young donkey (colt)', 'A camel', 'A chariot'],
-    correctIndex: 1,
-    explanation: 'Jesus rode a young donkey in humility, fulfilling Zechariah’s prophecy (Matthew 21:5–7).',
-    journal: { id: 's9_q1', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:5–7', note: 'Instead of riding a war horse, Jesus entered Jerusalem on a humble donkey—a King of peace.' },
-  },
-  {
-    question: 'What did the crowds spread on the road ahead of Jesus?',
-    options: ['Gold coins', 'Cloaks and palm branches', 'Fishing nets', 'Stone jars'],
-    correctIndex: 1,
-    explanation: 'A very large crowd spread their cloaks and branches from the trees on the road (Matthew 21:8).',
-    journal: { id: 's9_q2', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:8', note: 'The people welcomed Jesus joyfully, laying their cloaks and palm branches along the path.' },
-  },
-  {
-    question: 'What joyful word did the crowds shout to welcome Jesus?',
-    options: ['“Hosanna!”', '“Farewell!”', '“Silence!”', '“Return!”'],
-    correctIndex: 0,
-    explanation: '“Hosanna to the Son of David! Blessed is he who comes in the name of the Lord!” (Matthew 21:9).',
-    journal: { id: 's9_q3', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:9', note: '“Hosanna” means “Save us!”—the crowds praised Jesus as God’s promised King.' },
-  },
-  ],
-};
+        {
+          question: 'What animal did Jesus ride as he entered Jerusalem?',
+          options: ['A white war horse', 'A young donkey (colt)', 'A camel', 'A chariot'],
+          correctIndex: 1,
+          explanation: 'Jesus rode a young donkey in humility, fulfilling Zechariah’s prophecy (Matthew 21:5–7).',
+          journal: { id: 's9_q1', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:5–7', note: 'Instead of riding a war horse, Jesus entered Jerusalem on a humble donkey—a King of peace.' },
+        },
+        {
+          question: 'What did the crowds spread on the road ahead of Jesus?',
+          options: ['Gold coins', 'Cloaks and palm branches', 'Fishing nets', 'Stone jars'],
+          correctIndex: 1,
+          explanation: 'A very large crowd spread their cloaks and branches from the trees on the road (Matthew 21:8).',
+          journal: { id: 's9_q2', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:8', note: 'The people welcomed Jesus joyfully, laying their cloaks and palm branches along the path.' },
+        },
+        {
+          question: 'What joyful word did the crowds shout to welcome Jesus?',
+          options: ['“Hosanna!”', '“Farewell!”', '“Silence!”', '“Return!”'],
+          correctIndex: 0,
+          explanation: '“Hosanna to the Son of David! Blessed is he who comes in the name of the Lord!” (Matthew 21:9).',
+          journal: { id: 's9_q3', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:9', note: '“Hosanna” means “Save us!”—the crowds praised Jesus as God’s promised King.' },
+        },
+      ],
+    };
 
     let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
-    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [];
+    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -769,18 +769,17 @@
           { id: 'tomb', name: 'Tomb Stone', x: cx + 110 * sx, y: cy - 30 * sy, r: 28, type: 'prop' },
           { id: 'lazarus', name: 'Lazarus', x: cx + 110 * sx, y: cy - 28 * sy, r: 16, robe: '#e7e5e4', headcloth: '#d6d3d1', lazarus: true },
         ];
-      }
       } else if (sceneNum === 9) {
-  state.s9 = { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 };
-  state.player.x = cx - 150 * sx;
-  state.player.y = cy + 85 * sy;
-  s9Entities = [
-    { id: 'jesus', name: 'Jesus', x: cx - 110 * sx, y: cy + 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
-    { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e' },
-    { id: 'palm', name: 'Palm Branches', x: cx + 10 * sx, y: cy + 62 * sy, r: 22, type: 'prop' },
-    { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy + 12 * sy, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
-  ];
-}
+        state.s9 = { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 };
+        state.player.x = cx - 150 * sx;
+        state.player.y = cy + 85 * sy;
+        s9Entities = [
+          { id: 'jesus', name: 'Jesus', x: cx - 110 * sx, y: cy + 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e' },
+          { id: 'palm', name: 'Palm Branches', x: cx + 10 * sx, y: cy + 62 * sy, r: 22, type: 'prop' },
+          { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy + 12 * sy, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
+        ];
+      }
     }
 
     function getCurrentEntities() {
@@ -848,13 +847,12 @@
         else if (!state.s8.stoneRolled) el.textContent = 'Walk to the Tomb Stone and interact to roll it away!';
         else if (!state.s8.lazarusRaised) el.textContent = 'Listen as Jesus calls Lazarus out of the tomb!';
         else el.textContent = 'Lazarus has walked out alive!';
-      }
       } else if (state.scene === 9) {
-  if (!state.s9.talkedDisciples) el.textContent = 'Speak to Peter or the Jerusalem Crowd welcoming Jesus.';
-  else if (!state.s9.palmLaid) el.textContent = 'Interact with the Palm Branches to lay them on the road.';
-  else if (!state.s9.riding) el.textContent = 'Speak to Jesus to begin the entry into Jerusalem.';
-  else el.textContent = 'Hosanna! Jesus enters Jerusalem in peace!';
-}
+        if (!state.s9.talkedDisciples) el.textContent = 'Speak to Peter or the Jerusalem Crowd welcoming Jesus.';
+        else if (!state.s9.palmLaid) el.textContent = 'Interact with the Palm Branches to lay them on the road.';
+        else if (!state.s9.riding) el.textContent = 'Speak to Jesus to begin the entry into Jerusalem.';
+        else el.textContent = 'Hosanna! Jesus enters Jerusalem in peace!';
+      }
     }
 
     function updateTitleBadges() {
@@ -913,7 +911,6 @@
         openDialogue([{ speaker: 'Prologue: The Transfiguration', subtitle: 'Matthew 17:1–2', avatarBg: '#b45309', text: 'Six days later, Jesus took Peter, James, and John up a high mountain by themselves. There, above the clouds, his followers were about to see a breathtaking glimpse of his heavenly glory.' }], () => updateObjectiveText(), true);
       } else if (num === 8) {
         openDialogue([{ speaker: 'Prologue: Raising of Lazarus', subtitle: 'John 11:1–17', avatarBg: '#6b21a8', text: 'In the village of Bethany, Mary and Martha were grieving deeply—their brother Lazarus had died and been in the tomb for four days. When Jesus arrived, he came carrying both deep compassion and resurrection power.' }], () => updateObjectiveText(), true);
-      }
       } else if (num === 9) {
         openDialogue([{ speaker: 'Prologue: The Triumphal Entry', subtitle: 'Matthew 21:1–9', avatarBg: '#15803d', text: 'As Jesus approached Jerusalem, crowds gathered along the dusty road from the Mount of Olives. Two disciples brought a young donkey—and the people prepared to welcome their King.' }], () => updateObjectiveText(), true);
       }
@@ -1150,31 +1147,32 @@
         }
       }
     }
+
     function handleScene9Interaction(t) {
-    if (t.id === 'peter9') {
-      state.s9.talkedDisciples = true;
-      updateObjectiveText();
-      openDialogue([{ speaker: 'Peter', subtitle: 'Matthew 21:6–7', avatarBg: '#0f766e', text: '“We brought the colt just as Jesus asked and laid our cloaks on it. Let’s welcome him!”' }]);
-    } else if (t.id === 'crowd9') {
-      state.s9.talkedDisciples = true;
-      updateObjectiveText();
-      openDialogue([{ speaker: 'Jerusalem Crowd', subtitle: 'Matthew 21:9', avatarBg: '#9a3412', text: '“Hosanna to the Son of David! Blessed is he who comes in the name of the Lord!”' }]);
-    } else if (t.id === 'palm') {
-      if (!state.s9.palmLaid) {
-        state.s9.palmLaid = true;
+      if (t.id === 'peter9') {
+        state.s9.talkedDisciples = true;
         updateObjectiveText();
-        openDialogue([{ speaker: 'Palm Branches', subtitle: 'Matthew 21:8', avatarBg: '#15803d', text: 'You spread bright green palm branches across the road ahead of Jesus!' }]);
-      }
-    } else if (t.id === 'jesus') {
-      if (!state.s9.palmLaid) {
-        openDialogue([{ speaker: 'Jesus', subtitle: 'Matthew 21:8', avatarBg: '#d97706', text: '“Speak with Peter and lay the palm branches on the road ahead.”' }]);
-      } else if (!state.s9.riding) {
-        state.s9.riding = true;
-        state.s9.rideAnim = 0;
+        openDialogue([{ speaker: 'Peter', subtitle: 'Matthew 21:6–7', avatarBg: '#0f766e', text: '“We brought the colt just as Jesus asked and laid our cloaks on it. Let’s welcome him!”' }]);
+      } else if (t.id === 'crowd9') {
+        state.s9.talkedDisciples = true;
         updateObjectiveText();
+        openDialogue([{ speaker: 'Jerusalem Crowd', subtitle: 'Matthew 21:9', avatarBg: '#9a3412', text: '“Hosanna to the Son of David! Blessed is he who comes in the name of the Lord!”' }]);
+      } else if (t.id === 'palm') {
+        if (!state.s9.palmLaid) {
+          state.s9.palmLaid = true;
+          updateObjectiveText();
+          openDialogue([{ speaker: 'Palm Branches', subtitle: 'Matthew 21:8', avatarBg: '#15803d', text: 'You spread bright green palm branches across the road ahead of Jesus!' }]);
+        }
+      } else if (t.id === 'jesus') {
+        if (!state.s9.palmLaid) {
+          openDialogue([{ speaker: 'Jesus', subtitle: 'Matthew 21:8', avatarBg: '#d97706', text: '“Speak with Peter and lay the palm branches on the road ahead.”' }]);
+        } else if (!state.s9.riding) {
+          state.s9.riding = true;
+          state.s9.rideAnim = 0;
+          updateObjectiveText();
+        }
       }
     }
-  }
 
     let activeQuiz = [];
     let quizIdx = 0;
@@ -1467,6 +1465,7 @@
           openDialogue([{ speaker: 'Narrator', subtitle: 'John 11:44', avatarBg: '#6b21a8', text: 'The dead man came out, his hands and feet wrapped with strips of linen! Jesus said to them, “Take off the grave clothes and let him go.”' }], () => startQuiz(8));
         }
       }
+
       if (state.scene === 9 && state.s9.riding && state.s9.rideAnim < 1) {
         state.s9.rideAnim = Math.min(1, state.s9.rideAnim + dt * 0.35);
         const jesus = s9Entities.find((e) => e.id === 'jesus');
@@ -1826,7 +1825,6 @@
         ctx.fillStyle = '#1c1917';
         ctx.beginPath(); ctx.arc(tx, ty + 6, 30, Math.PI, 0); ctx.lineTo(tx + 30, ty + 32); ctx.lineTo(tx - 30, ty + 32); ctx.closePath(); ctx.fill();
         drawOliveTree(68, cy - 8, 0.85); drawOliveTree(w - 64, cy + 40, 0.85);
-      }
       } else if (state.scene === 9) {
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.62);
         sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#fef3c7');
@@ -1839,11 +1837,11 @@
         ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, cy + 2, w, 44);
         if (state.s9.palmLaid) {
           for (let x = cx - 90; x <= cx + 100; x += 28) {
-          ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌿', x, cy + 30);
+            ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌿', x, cy + 30);
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
-    }
+      }
 
       for (const ent of getCurrentEntities()) {
         if (state.scene === 7 && ent.prophet) {
@@ -1899,11 +1897,10 @@
               ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
               ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
             }
-          }
           } else if (ent.id === 'palm') {
-              ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-              ctx.fillText(state.s9.palmLaid ? '✨🌿' : '🌿', ent.x, ent.y + 8);
-            }
+            ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(state.s9.palmLaid ? '✨🌿' : '🌿', ent.x, ent.y + 8);
+          }
           ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,25,23,0.72)';
           ctx.fillText(ent.name, ent.x, ent.id === 'tomb' ? ent.y + 46 : ent.y + 34);
         } else {
@@ -1920,9 +1917,9 @@
             (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus') ||
             (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus') ||
             (state.scene === 8 && !state.s8.talkedSisters && ent.id === 'martha') ||
-            (state.scene === 8 && state.s8.talkedSisters && !state.s8.commandedStone && ent.id === 'jesus');
+            (state.scene === 8 && state.s8.talkedSisters && !state.s8.commandedStone && ent.id === 'jesus') ||
             (state.scene === 9 && !state.s9.talkedDisciples && ent.id === 'peter9') ||
-            (state.scene === 9 && state.s9.talkedDisciples && state.s9.palmLaid && !state.s9.riding && ent.id === 'jesus')    
+            (state.scene === 9 && state.s9.talkedDisciples && state.s9.palmLaid && !state.s9.riding && ent.id === 'jesus');
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker });
         }
       }

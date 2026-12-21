@@ -623,7 +623,7 @@
 
     let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
-    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [];
+    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [], s9Disciples = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -777,20 +777,42 @@
           { id: 'jesus', name: 'Jesus', x: cx - 110 * sx, y: cy + 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
           { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e' },
           { id: 'palm', name: 'Palm Branches', x: cx + 10 * sx, y: cy + 62 * sy, r: 22, type: 'prop' },
-          { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy + 12 * sy, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
+          { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy - 18, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
         ];
         const crowdPalette9 = ['#9a3412', '#6d28d9', '#3f6212', '#1e3a8a', '#7c2d12', '#475569', '#78350f', '#0f766e'];
         s9Crowd = [
-          // Top side of the dusty road
+          // Top side of the dusty road (from near Jesus right up to the Jerusalem gate)
           { x: cx - 55 * sx, y: cy - 18, robe: crowdPalette9[0], headcloth: '#fef3c7', phase: 0.2 },
-          { x: cx + 0 * sx, y: cy - 22, robe: crowdPalette9[1], headcloth: '#e7e0d0', phase: 1.1 },
-          { x: cx + 52 * sx, y: cy - 16, robe: crowdPalette9[2], headcloth: '#fde68a', phase: 2.0 },
-          { x: cx + 105 * sx, y: cy - 20, robe: crowdPalette9[3], headcloth: '#d6c5ae', phase: 2.8 },
-          // Bottom side of the dusty road
-          { x: cx + 65 * sx, y: cy + 68, robe: crowdPalette9[4], headcloth: '#fef3c7', phase: 0.6 },
-          { x: cx + 118 * sx, y: cy + 72, robe: crowdPalette9[5], headcloth: '#e7e0d0', phase: 1.7 },
-          { x: cx + 168 * sx, y: cy + 64, robe: crowdPalette9[6], headcloth: '#fde68a', phase: 2.4 },
-          { x: cx + 150 * sx, y: cy + 20, robe: crowdPalette9[7], headcloth: '#d6c5ae', phase: 3.1 },
+          { x: cx - 18 * sx, y: cy - 22, robe: crowdPalette9[1], headcloth: '#e7e0d0', phase: 0.7 },
+          { x: cx + 18 * sx, y: cy - 16, robe: crowdPalette9[2], headcloth: '#fde68a', phase: 1.1 },
+          { x: cx + 52 * sx, y: cy - 20, robe: crowdPalette9[3], headcloth: '#d6c5ae', phase: 1.6 },
+          { x: cx + 86 * sx, y: cy - 17, robe: crowdPalette9[4], headcloth: '#fef3c7', phase: 2.0 },
+          { x: cx + 154 * sx, y: cy - 16, robe: crowdPalette9[6], headcloth: '#fde68a', phase: 2.9 },
+          { x: cx + 186 * sx, y: cy - 20, robe: crowdPalette9[5], headcloth: '#e7e0d0', phase: 2.5 },
+          // Bottom side of the dusty road (from near Jesus right up to the Jerusalem gate)
+          { x: cx + 48 * sx, y: cy + 68, robe: crowdPalette9[7], headcloth: '#fef3c7', phase: 0.4 },
+          { x: cx + 82 * sx, y: cy + 72, robe: crowdPalette9[0], headcloth: '#e7e0d0', phase: 0.9 },
+          { x: cx + 116 * sx, y: cy + 66, robe: crowdPalette9[1], headcloth: '#fde68a', phase: 1.4 },
+          { x: cx + 150 * sx, y: cy + 72, robe: crowdPalette9[2], headcloth: '#d6c5ae', phase: 1.9 },
+          { x: cx + 184 * sx, y: cy + 66, robe: crowdPalette9[3], headcloth: '#fef3c7', phase: 2.3 },
+          { x: cx + 216 * sx, y: cy + 70, robe: crowdPalette9[4], headcloth: '#e7e0d0', phase: 2.7 },
+        ];
+        // The other 10 disciples behind Jesus (total of 12 including John & Peter)
+        const dPalette9 = ['#7c2d12', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412', '#52525b', '#0e7490'];
+        s9Disciples = [
+          // Top edge behind Jesus
+          { x: cx - 150 * sx, y: cy - 16, robe: dPalette9[0], headcloth: '#e7e0d0' },
+          { x: cx - 182 * sx, y: cy - 14, robe: dPalette9[1], headcloth: '#d6c5ae' },
+          { x: cx - 214 * sx, y: cy - 18, robe: dPalette9[2], headcloth: '#fef3c7' },
+          // On the road behind Jesus
+          { x: cx - 158 * sx, y: cy + 12, robe: dPalette9[3], headcloth: '#e7e0d0' },
+          { x: cx - 190 * sx, y: cy + 24, robe: dPalette9[4], headcloth: '#d6c5ae' },
+          { x: cx - 222 * sx, y: cy + 14, robe: dPalette9[5], headcloth: '#fef3c7' },
+          { x: cx - 246 * sx, y: cy + 28, robe: dPalette9[6], headcloth: '#e7e0d0' },
+          // Bottom edge behind Jesus
+          { x: cx - 192 * sx, y: cy + 62, robe: dPalette9[7], headcloth: '#d6c5ae' },
+          { x: cx - 224 * sx, y: cy + 66, robe: dPalette9[8], headcloth: '#fef3c7' },
+          { x: cx - 252 * sx, y: cy + 58, robe: dPalette9[9], headcloth: '#e7e0d0' },
         ];
       }
     }
@@ -1881,17 +1903,21 @@
         sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#fef3c7');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.62);
         ctx.fillStyle = '#d6c5ae'; ctx.fillRect(0, cy * 0.55, w, h - cy * 0.55);
+        // Dusty road (drawn first so the Jerusalem gate entrance sits in front)
+        ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, cy + 2, w, 44);
         // Jerusalem stone gate on the right
         ctx.fillStyle = '#c2a888'; ctx.fillRect(w - 110, cy * 0.32, 110, cy * 0.68);
         ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(w - 58, cy + 12, 26, Math.PI, 0); ctx.lineTo(w - 32, cy + 48); ctx.lineTo(w - 84, cy + 48); ctx.closePath(); ctx.fill();
-        // Dusty road
-        ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, cy + 2, w, 44);
         if (state.s9.palmLaid) {
           for (let x = cx - 90; x <= cx + 100; x += 28) {
             ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌿', x, cy + 30);
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
+        // Draw the other 10 disciples behind Jesus (total 12 with John & Peter)
+        for (const d of s9Disciples) {
+          drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
+        }
         // Draw larger Jerusalem crowd waving palm leaves
         for (const c of s9Crowd) {
           drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });

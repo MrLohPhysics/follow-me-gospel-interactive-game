@@ -140,7 +140,7 @@
     </div>
   </div>
 
-  <!-- Welcome / Introduction Pop-Up (Appears on launch before Scene Select) -->
+  <!-- Welcome / Introduction Pop-Up -->
   <div id="welcomeModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/85 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-5 sm:p-7 text-center">
       <div class="inline-block px-3 py-1 mb-2 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold tracking-wider uppercase">
@@ -164,7 +164,7 @@
     </div>
   </div>
 
-  <!-- How to Play Pop-Up (Opened from Scene Select Menu) -->
+  <!-- How to Play Pop-Up -->
   <div id="howToPlayModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/80 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-lg my-auto rounded-2xl bg-amber-50 border-4 border-amber-800/75 shadow-2xl p-5 sm:p-6 text-left">
       <div class="flex items-center justify-between mb-3">
@@ -215,9 +215,8 @@
     </div>
   </div>
 
-  <!-- On-Screen Touch Controls (Visible on mobile/touch or compact screens) -->
+  <!-- On-Screen Touch Controls -->
   <div id="touchControls" class="hidden absolute inset-x-0 bottom-0 z-10 pointer-events-none p-3 sm:p-5 flex items-end justify-between">
-    <!-- D-Pad -->
     <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 h-32">
       <div></div>
       <button id="btnUp" class="touch-btn rounded-xl flex items-center justify-center text-lg font-bold">▲</button>
@@ -230,7 +229,6 @@
       <div></div>
     </div>
 
-    <!-- Interact Button -->
     <div class="pointer-events-auto flex flex-col items-end gap-1.5">
       <div id="interactHint" class="hidden px-2.5 py-1 rounded-full bg-stone-900/80 text-amber-200 text-[11px] font-semibold shadow">
         Tap Interact
@@ -331,13 +329,10 @@
     </div>
   </div>
 
-  <!-- Toast Message Box (Replaces alert) -->
+  <!-- Toast Message Box -->
   <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-stone-900 text-amber-100 text-xs font-semibold shadow-xl border border-amber-400/40"></div>
 
   <script>
-    // ============================================================
-    // 1. CANVAS & GAME STATE
-    // ============================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
@@ -359,17 +354,11 @@
       player: { x: 240, y: 310, r: 16, speed: 195, dir: 1 },
       nearestTarget: null,
       progress: defaultProgress(),
-      // Scene 2 flags
       s2: { hasWater: false, jarsFilled: false, wineReady: false, talkedMaster: false },
-      // Scene 3 flags
       s3: { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 },
-      // Scene 5 flags (Feeding the 5,000)
       s5: { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 },
-      // Scene 6 flags (Jesus Walks on Water)
       s6: { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 },
-      // Scene 7 flags (The Transfiguration)
-      s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false },
-      // Scene 8 flags (Raising of Lazarus)
+      s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 },
       s8: { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
     };
 
@@ -413,61 +402,28 @@
       }
     }
 
-    // ============================================================
-    // 2. QUIZ DATA (SCENES 1–7)
-    // ============================================================
     const QUIZZES = {
       1: [
         {
           question: 'What were Simon (Peter) and Andrew doing when Jesus called them by the Sea of Galilee?',
-          options: [
-            'Collecting taxes at the gate',
-            'Casting a fishing net into the lake',
-            'Building a stone house',
-            'Selling bread in the market',
-          ],
+          options: ['Collecting taxes at the gate', 'Casting a fishing net into the lake', 'Building a stone house', 'Selling bread in the market'],
           correctIndex: 1,
           explanation: 'Simon and Andrew were fishermen casting a net into the lake when Jesus called them (Mark 1:16).',
-          journal: {
-            id: 's1_q1',
-            scene: 'Scene 1: Sea of Galilee',
-            ref: 'Mark 1:16',
-            note: 'Jesus met ordinary fishermen at work by the Sea of Galilee and invited them to follow him.',
-          },
+          journal: { id: 's1_q1', scene: 'Scene 1: Sea of Galilee', ref: 'Mark 1:16', note: 'Jesus met ordinary fishermen at work by the Sea of Galilee and invited them to follow him.' },
         },
         {
           question: 'What did Jesus promise to make the fishermen if they followed him?',
-          options: [
-            'Kings of Galilee',
-            'Wealthy merchants',
-            'Fishers of people',
-            'Soldiers in Rome',
-          ],
+          options: ['Kings of Galilee', 'Wealthy merchants', 'Fishers of people', 'Soldiers in Rome'],
           correctIndex: 2,
           explanation: 'Jesus said, “Come, follow me, and I will send you out to fish for people” (Mark 1:17).',
-          journal: {
-            id: 's1_q2',
-            scene: 'Scene 1: Sea of Galilee',
-            ref: 'Mark 1:17',
-            note: 'Jesus called his disciples to share God’s love and gather people into his kingdom.',
-          },
+          journal: { id: 's1_q2', scene: 'Scene 1: Sea of Galilee', ref: 'Mark 1:17', note: 'Jesus called his disciples to share God’s love and gather people into his kingdom.' },
         },
         {
           question: 'How did James and John respond when Jesus called them?',
-          options: [
-            'They left their father Zebedee in the boat and followed him',
-            'They asked to wait until next year',
-            'They refused because the catch was too big',
-            'They sailed away immediately',
-          ],
+          options: ['They left their father Zebedee in the boat and followed him', 'They asked to wait until next year', 'They refused because the catch was too big', 'They sailed away immediately'],
           correctIndex: 0,
           explanation: 'Without delay, James and John left their father Zebedee in the boat and followed Jesus (Mark 1:20).',
-          journal: {
-            id: 's1_q3',
-            scene: 'Scene 1: Sea of Galilee',
-            ref: 'Mark 1:20',
-            note: 'James and John responded immediately, trusting Jesus with their whole lives.',
-          },
+          journal: { id: 's1_q3', scene: 'Scene 1: Sea of Galilee', ref: 'Mark 1:20', note: 'James and John responded immediately, trusting Jesus with their whole lives.' },
         },
       ],
       2: [
@@ -476,41 +432,21 @@
           options: ['The Master of the Banquet', 'Mary, the mother of Jesus', 'Zebedee', 'Peter'],
           correctIndex: 1,
           explanation: 'Mary noticed the shortage and came to Jesus, telling the servants to do whatever he said (John 2:3–5).',
-          journal: {
-            id: 's2_q1',
-            scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:3–5',
-            note: 'Mary trusted Jesus completely and urged the servants: “Do whatever he tells you.”',
-          },
+          journal: { id: 's2_q1', scene: 'Scene 2: Wedding at Cana', ref: 'John 2:3–5', note: 'Mary trusted Jesus completely and urged the servants: “Do whatever he tells you.”' },
         },
         {
           question: 'How many stone water jars did Jesus tell the servants to fill with water?',
           options: ['Two', 'Four', 'Six', 'Twelve'],
           correctIndex: 2,
           explanation: 'Six stone water jars stood nearby for ceremonial washing, and the servants filled them to the brim (John 2:6–7).',
-          journal: {
-            id: 's2_q2',
-            scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:6–7',
-            note: 'Ordinary obedience—filling six stone water jars—opened the door to Jesus’ first miracle.',
-          },
+          journal: { id: 's2_q2', scene: 'Scene 2: Wedding at Cana', ref: 'John 2:6–7', note: 'Ordinary obedience—filling six stone water jars—opened the door to Jesus’ first miracle.' },
         },
         {
           question: 'What surprised the Master of the Banquet when he tasted the water turned into wine?',
-          options: [
-            'It was served cold',
-            'The best wine had been saved until last',
-            'It tasted like rainwater',
-            'There was not enough left',
-          ],
+          options: ['It was served cold', 'The best wine had been saved until last', 'It tasted like rainwater', 'There was not enough left'],
           correctIndex: 1,
           explanation: 'He remarked that most hosts serve the best wine first, yet here the finest wine was saved until the end (John 2:10).',
-          journal: {
-            id: 's2_q3',
-            scene: 'Scene 2: Wedding at Cana',
-            ref: 'John 2:10–11',
-            note: 'Jesus’ first sign at Cana revealed his glory and brought unexpected joy.',
-          },
+          journal: { id: 's2_q3', scene: 'Scene 2: Wedding at Cana', ref: 'John 2:10–11', note: 'Jesus’ first sign at Cana revealed his glory and brought unexpected joy.' },
         },
       ],
       3: [
@@ -519,46 +455,21 @@
           options: ['Three years', 'Seven years', 'Twelve years', 'Twenty years'],
           correctIndex: 2,
           explanation: 'She had suffered for twelve long years and spent all she had seeking help (Mark 5:25–26).',
-          journal: {
-            id: 's3_q1',
-            scene: 'Scene 3: The Healing Touch',
-            ref: 'Mark 5:25',
-            note: 'After twelve painful years, the woman heard about Jesus and pushed through the crowd in hope.',
-          },
+          journal: { id: 's3_q1', scene: 'Scene 3: The Healing Touch', ref: 'Mark 5:25', note: 'After twelve painful years, the woman heard about Jesus and pushed through the crowd in hope.' },
         },
         {
           question: 'What did the woman believe would happen if she touched Jesus’ cloak?',
-          options: [
-            'She would become invisible',
-            'She would be healed immediately',
-            'The crowd would leave',
-            'She would find gold',
-          ],
+          options: ['She would become invisible', 'She would be healed immediately', 'The crowd would leave', 'She would find gold'],
           correctIndex: 1,
           explanation: 'She thought, “If I just touch his clothes, I will be healed” (Mark 5:28).',
-          journal: {
-            id: 's3_q2',
-            scene: 'Scene 3: The Healing Touch',
-            ref: 'Mark 5:28',
-            note: 'Her quiet act of faith reached straight to Jesus, even in the middle of a pressing crowd.',
-          },
+          journal: { id: 's3_q2', scene: 'Scene 3: The Healing Touch', ref: 'Mark 5:28', note: 'Her quiet act of faith reached straight to Jesus, even in the middle of a pressing crowd.' },
         },
         {
           question: 'What did Jesus say had healed the woman?',
-          options: [
-            'Her money',
-            'Her faith',
-            'The warm weather',
-            'The crowd’s cheering',
-          ],
+          options: ['Her money', 'Her faith', 'The warm weather', 'The crowd’s cheering'],
           correctIndex: 1,
           explanation: 'Jesus gently called her “Daughter” and told her, “Your faith has healed you. Go in peace” (Mark 5:34).',
-          journal: {
-            id: 's3_q3',
-            scene: 'Scene 3: The Healing Touch',
-            ref: 'Mark 5:34',
-            note: 'Jesus restored both her body and her dignity, calling her “Daughter” and sending her in peace.',
-          },
+          journal: { id: 's3_q3', scene: 'Scene 3: The Healing Touch', ref: 'Mark 5:34', note: 'Jesus restored both her body and her dignity, calling her “Daughter” and sending her in peace.' },
         },
       ],
       4: [
@@ -567,185 +478,90 @@
           options: ['Those who mourn', 'Those who seek fame', 'Those who argue loudly', 'Those who store up wealth'],
           correctIndex: 0,
           explanation: '“Blessed are those who mourn, for they will be comforted” (Matthew 5:4).',
-          journal: {
-            id: 's4_q1',
-            scene: 'Scene 4: Sermon on the Mount',
-            ref: 'Matthew 5:4',
-            note: 'In God’s kingdom, the humble, the peacemakers, and those who mourn are deeply blessed.',
-          },
+          journal: { id: 's4_q1', scene: 'Scene 4: Sermon on the Mount', ref: 'Matthew 5:4', note: 'In God’s kingdom, the humble, the peacemakers, and those who mourn are deeply blessed.' },
         },
         {
           question: 'Jesus called his followers the salt of the earth and the ______ of the world.',
           options: ['Kings', 'Light', 'Architects', 'Treasures'],
           correctIndex: 1,
           explanation: '“You are the light of the world. A town built on a hill cannot be hidden” (Matthew 5:14).',
-          journal: {
-            id: 's4_q2',
-            scene: 'Scene 4: Sermon on the Mount',
-            ref: 'Matthew 5:14',
-            note: 'Followers of Jesus are called to shine with kindness and truth.',
-          },
+          journal: { id: 's4_q2', scene: 'Scene 4: Sermon on the Mount', ref: 'Matthew 5:14', note: 'Followers of Jesus are called to shine with kindness and truth.' },
         },
         {
           question: 'In Jesus’ closing story, what did the wise builder construct a house upon?',
           options: ['Soft sand', 'Deep water', 'Solid rock', 'Dry grass'],
           correctIndex: 2,
           explanation: 'Those who hear Jesus’ words and put them into practice are like a wise builder on solid rock (Matthew 7:24).',
-          journal: {
-            id: 's4_q3',
-            scene: 'Scene 4: Sermon on the Mount',
-            ref: 'Matthew 7:24',
-            note: 'Hearing and obeying Jesus’ words is like building your life on solid rock.',
-          },
+          journal: { id: 's4_q3', scene: 'Scene 4: Sermon on the Mount', ref: 'Matthew 7:24', note: 'Hearing and obeying Jesus’ words is like building your life on solid rock.' },
         },
       ],
       5: [
         {
           question: 'How many loaves of bread and fish did the boy share with Jesus?',
-          options: [
-            'Two loaves and five fish',
-            'Five barley loaves and two small fish',
-            'Twelve loaves and one fish',
-            'Seven baskets of fruit',
-          ],
+          options: ['Two loaves and five fish', 'Five barley loaves and two small fish', 'Twelve loaves and one fish', 'Seven baskets of fruit'],
           correctIndex: 1,
           explanation: 'Andrew brought a boy who had five small barley loaves and two small fish (John 6:9).',
-          journal: {
-            id: 's5_q1',
-            scene: 'Scene 5: Feeding the 5,000',
-            ref: 'John 6:9',
-            note: 'A young boy offered his small lunch—five barley loaves and two fish—and Jesus used it to feed thousands.',
-          },
+          journal: { id: 's5_q1', scene: 'Scene 5: Feeding the 5,000', ref: 'John 6:9', note: 'A young boy offered his small lunch—five barley loaves and two fish—and Jesus used it to feed thousands.' },
         },
         {
           question: 'What did Jesus do with the loaves and fish before distributing them to the crowd?',
-          options: [
-            'He gave thanks to God',
-            'He asked the disciples to sell them',
-            'He hid them in a basket',
-            'He waited until the next morning',
-          ],
+          options: ['He gave thanks to God', 'He asked the disciples to sell them', 'He hid them in a basket', 'He waited until the next morning'],
           correctIndex: 0,
           explanation: 'Jesus took the loaves, gave thanks, and distributed them to everyone seated (John 6:11).',
-          journal: {
-            id: 's5_q2',
-            scene: 'Scene 5: Feeding the 5,000',
-            ref: 'John 6:11',
-            note: 'Jesus gave thanks before distributing the bread and fish—everyone ate as much as they wanted.',
-          },
+          journal: { id: 's5_q2', scene: 'Scene 5: Feeding the 5,000', ref: 'John 6:11', note: 'Jesus gave thanks before distributing the bread and fish—everyone ate as much as they wanted.' },
         },
         {
           question: 'How many basketfuls of leftovers were gathered after everyone had eaten?',
           options: ['Two', 'Five', 'Seven', 'Twelve'],
           correctIndex: 3,
           explanation: 'The disciples filled twelve baskets with the pieces left over by those who had eaten (John 6:13).',
-          journal: {
-            id: 's5_q3',
-            scene: 'Scene 5: Feeding the 5,000',
-            ref: 'John 6:13',
-            note: 'Twelve full baskets were left over, showing God’s abundant provision.',
-          },
+          journal: { id: 's5_q3', scene: 'Scene 5: Feeding the 5,000', ref: 'John 6:13', note: 'Twelve full baskets were left over, showing God’s abundant provision.' },
         },
       ],
       6: [
         {
           question: 'When the disciples first saw Jesus walking on the lake at night, what did they think he was?',
-          options: [
-            'A fisherman in another boat',
-            'A ghost',
-            'A Roman soldier',
-            'A lighthouse keeper',
-          ],
+          options: ['A fisherman in another boat', 'A ghost', 'A Roman soldier', 'A lighthouse keeper'],
           correctIndex: 1,
           explanation: 'Terrified by the storm and the dark, they cried out, “It’s a ghost!” (Matthew 14:26).',
-          journal: {
-            id: 's6_q1',
-            scene: 'Scene 6: Jesus Walks on Water',
-            ref: 'Matthew 14:26–27',
-            note: 'In the middle of the storm, Jesus spoke gently: “Take courage! It is I. Don’t be afraid.”',
-          },
+          journal: { id: 's6_q1', scene: 'Scene 6: Jesus Walks on Water', ref: 'Matthew 14:26–27', note: 'In the middle of the storm, Jesus spoke gently: “Take courage! It is I. Don’t be afraid.”' },
         },
         {
           question: 'Which disciple asked to walk out on the water toward Jesus?',
           options: ['Andrew', 'Philip', 'Peter', 'James'],
           correctIndex: 2,
           explanation: 'Peter called out, “Lord, if it’s you, tell me to come to you on the water” (Matthew 14:28).',
-          journal: {
-            id: 's6_q2',
-            scene: 'Scene 6: Jesus Walks on Water',
-            ref: 'Matthew 14:28–29',
-            note: 'Peter stepped out in faith toward Jesus even while the wind and waves raged around him.',
-          },
+          journal: { id: 's6_q2', scene: 'Scene 6: Jesus Walks on Water', ref: 'Matthew 14:28–29', note: 'Peter stepped out in faith toward Jesus even while the wind and waves raged around him.' },
         },
         {
           question: 'What happened when Peter began to sink and cried, “Lord, save me!”?',
-          options: [
-            'Jesus waited until morning',
-            'Jesus immediately reached out his hand and caught him',
-            'The boat sailed away',
-            'The waves carried him to shore alone',
-          ],
+          options: ['Jesus waited until morning', 'Jesus immediately reached out his hand and caught him', 'The boat sailed away', 'The waves carried him to shore alone'],
           correctIndex: 1,
           explanation: 'Jesus immediately reached out his hand and caught Peter, and when they climbed into the boat, the wind died down (Matthew 14:31–32).',
-          journal: {
-            id: 's6_q3',
-            scene: 'Scene 6: Jesus Walks on Water',
-            ref: 'Matthew 14:31–32',
-            note: 'Whenever fear threatens to sink us, Jesus immediately reaches out his hand to lift us up.',
-          },
+          journal: { id: 's6_q3', scene: 'Scene 6: Jesus Walks on Water', ref: 'Matthew 14:31–32', note: 'Whenever fear threatens to sink us, Jesus immediately reaches out his hand to lift us up.' },
         },
       ],
       7: [
         {
           question: 'Which three disciples did Jesus take up the high mountain?',
-          options: [
-            'Peter, James, and John',
-            'Andrew, Philip, and Thomas',
-            'Matthew, Judas, and Simon',
-            'Peter, Andrew, and Philip',
-          ],
+          options: ['Peter, James, and John', 'Andrew, Philip, and Thomas', 'Matthew, Judas, and Simon', 'Peter, Andrew, and Philip'],
           correctIndex: 0,
           explanation: 'Jesus led Peter, James, and John up a high mountain by themselves (Matthew 17:1).',
-          journal: {
-            id: 's7_q1',
-            scene: 'Scene 7: The Transfiguration',
-            ref: 'Matthew 17:1–2',
-            note: 'Jesus invited Peter, James, and John to witness his divine glory shining like the sun.',
-          },
+          journal: { id: 's7_q1', scene: 'Scene 7: The Transfiguration', ref: 'Matthew 17:1–2', note: 'Jesus invited Peter, James, and John to witness his divine glory shining like the sun.' },
         },
         {
           question: 'Which two Old Testament figures appeared talking with Jesus on the mountain?',
-          options: [
-            'Abraham and David',
-            'Moses and Elijah',
-            'Noah and Jonah',
-            'Samuel and Daniel',
-          ],
+          options: ['Abraham and David', 'Moses and Elijah', 'Noah and Jonah', 'Samuel and Daniel'],
           correctIndex: 1,
           explanation: 'Moses (the Law) and Elijah (the Prophets) appeared beside Jesus in radiant glory (Matthew 17:3).',
-          journal: {
-            id: 's7_q2',
-            scene: 'Scene 7: The Transfiguration',
-            ref: 'Matthew 17:3',
-            note: 'Moses and Elijah appeared with Jesus, showing that all of Scripture points to him.',
-          },
+          journal: { id: 's7_q2', scene: 'Scene 7: The Transfiguration', ref: 'Matthew 17:3', note: 'Moses and Elijah appeared with Jesus, showing that all of Scripture points to him.' },
         },
         {
           question: 'What did the voice from the bright cloud say about Jesus?',
-          options: [
-            '“Build three shelters here immediately.”',
-            '“This is my Son, whom I love; with him I am well pleased. Listen to him!”',
-            '“Return to the boat right away.”',
-            '“Tell everyone you meet tonight.”',
-          ],
+          options: ['“Build three shelters here immediately.”', '“This is my Son, whom I love; with him I am well pleased. Listen to him!”', '“Return to the boat right away.”', '“Tell everyone you meet tonight.”'],
           correctIndex: 1,
           explanation: 'A bright cloud covered them and God’s voice said, “This is my Son, whom I love; with him I am well pleased. Listen to him!” (Matthew 17:5).',
-          journal: {
-            id: 's7_q3',
-            scene: 'Scene 7: The Transfiguration',
-            ref: 'Matthew 17:5',
-            note: 'From the bright cloud, God affirmed Jesus as his beloved Son and urged us: “Listen to him!”',
-          },
+          journal: { id: 's7_q3', scene: 'Scene 7: The Transfiguration', ref: 'Matthew 17:5', note: 'From the bright cloud, God affirmed Jesus as his beloved Son and urged us: “Listen to him!”' },
         },
       ],
       8: [
@@ -754,66 +570,28 @@
           options: ['One day', 'Two days', 'Three days', 'Four days'],
           correctIndex: 3,
           explanation: 'When Jesus arrived, he found that Lazarus had already been in the tomb for four days (John 11:17).',
-          journal: {
-            id: 's8_q1',
-            scene: 'Scene 8: Raising of Lazarus',
-            ref: 'John 11:17',
-            note: 'Even after four days when hope seemed lost, Jesus arrived with compassion and power.',
-          },
+          journal: { id: 's8_q1', scene: 'Scene 8: Raising of Lazarus', ref: 'John 11:17', note: 'Even after four days when hope seemed lost, Jesus arrived with compassion and power.' },
         },
         {
           question: 'What did Jesus tell Martha about himself before raising Lazarus?',
-          options: [
-            '“I am the resurrection and the life.”',
-            '“Wait until the harvest.”',
-            '“Build a new house in Bethany.”',
-            '“Go back to Galilee.”',
-          ],
+          options: ['“I am the resurrection and the life.”', '“Wait until the harvest.”', '“Build a new house in Bethany.”', '“Go back to Galilee.”'],
           correctIndex: 0,
           explanation: 'Jesus said, “I am the resurrection and the life. The one who believes in me will live” (John 11:25).',
-          journal: {
-            id: 's8_q2',
-            scene: 'Scene 8: Raising of Lazarus',
-            ref: 'John 11:25',
-            note: 'Jesus declared himself to be the resurrection and the life, offering eternal hope.',
-          },
+          journal: { id: 's8_q2', scene: 'Scene 8: Raising of Lazarus', ref: 'John 11:25', note: 'Jesus declared himself to be the resurrection and the life, offering eternal hope.' },
         },
         {
           question: 'What did Jesus do at the tomb before calling Lazarus out?',
-          options: [
-            'He walked away silently',
-            'He wept with Mary and the mourners, then prayed to the Father',
-            'He asked the crowd to leave immediately',
-            'He went to sleep by the road',
-          ],
+          options: ['He walked away silently', 'He wept with Mary and the mourners, then prayed to the Father', 'He asked the crowd to leave immediately', 'He went to sleep by the road'],
           correctIndex: 1,
           explanation: 'Jesus wept in deep compassion (John 11:35), prayed aloud to the Father, and called “Lazarus, come out!”',
-          journal: {
-            id: 's8_q3',
-            scene: 'Scene 8: Raising of Lazarus',
-            ref: 'John 11:35, 43',
-            note: 'Jesus shares our grief—he wept before speaking life and calling Lazarus out of the tomb.',
-          },
+          journal: { id: 's8_q3', scene: 'Scene 8: Raising of Lazarus', ref: 'John 11:35, 43', note: 'Jesus shares our grief—he wept before speaking life and calling Lazarus out of the tomb.' },
         },
       ],
     };
 
-    // ============================================================
-    // 3. ENTITIES PER SCENE
-    // ============================================================
-    let s1Entities = [];
-    let s2Entities = [];
-    let s3Entities = [];
-    let s3Crowd = [];
-    let s4Entities = [];
-    let s4Crowd = [];
-    let s5Entities = [];
-    let s5Crowd = [];
-    let s5Groups = [];
-    let s6Entities = [];
-    let s6Disciples = [];
-    let s7Entities = [];
-    let s8Entities = [];
+    let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
+    let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
+    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -851,31 +629,14 @@
           { id: 'woman', name: 'Suffering Woman', x: cx - 110 * sx, y: cy + 68 * sy, r: 15, robe: '#9a3412', headcloth: '#e7e0d0' },
         ];
         const crowdCoords = [
-          { dx: -15, dy: -62, robe: '#57534e' },
-          { dx: 35, dy: -70, robe: '#475569' },
-          { dx: 85, dy: -72, robe: '#6d28d9' },
-          { dx: 135, dy: -55, robe: '#3f6212' },
-          { dx: 155, dy: -5, robe: '#7c2d12' },
-          { dx: 145, dy: 55, robe: '#1e3a8a' },
-          { dx: 92, dy: 78, robe: '#78350f' },
-          { dx: 32, dy: 72, robe: '#475569' },
-          { dx: -25, dy: 52, robe: '#57534e' },
-          { dx: -52, dy: -18, robe: '#3f6212' },
-          { dx: -85, dy: -55, robe: '#78350f' },
-          { dx: -115, dy: -32, robe: '#475569' },
-          { dx: 175, dy: -35, robe: '#57534e' },
-          { dx: 185, dy: 28, robe: '#6d28d9' },
-          { dx: 120, dy: 82, robe: '#3f6212' },
-          { dx: -75, dy: 88, robe: '#1e3a8a' },
-          { dx: -155, dy: 10, robe: '#9a3412' },
-          { dx: 10, dy: 88, robe: '#57534e' },
+          { dx: -15, dy: -62, robe: '#57534e' }, { dx: 35, dy: -70, robe: '#475569' }, { dx: 85, dy: -72, robe: '#6d28d9' },
+          { dx: 135, dy: -55, robe: '#3f6212' }, { dx: 155, dy: -5, robe: '#7c2d12' }, { dx: 145, dy: 55, robe: '#1e3a8a' },
+          { dx: 92, dy: 78, robe: '#78350f' }, { dx: 32, dy: 72, robe: '#475569' }, { dx: -25, dy: 52, robe: '#57534e' },
+          { dx: -52, dy: -18, robe: '#3f6212' }, { dx: -85, dy: -55, robe: '#78350f' }, { dx: -115, dy: -32, robe: '#475569' },
+          { dx: 175, dy: -35, robe: '#57534e' }, { dx: 185, dy: 28, robe: '#6d28d9' }, { dx: 120, dy: 82, robe: '#3f6212' },
+          { dx: -75, dy: 88, robe: '#1e3a8a' }, { dx: -155, dy: 10, robe: '#9a3412' }, { dx: 10, dy: 88, robe: '#57534e' },
         ];
-        s3Crowd = crowdCoords.map((c, i) => ({
-          x: cx + c.dx * sx,
-          y: cy + c.dy * sy,
-          robe: c.robe,
-          headcloth: i % 2 === 0 ? '#e7e0d0' : '#d6c5ae',
-        }));
+        s3Crowd = crowdCoords.map((c, i) => ({ x: cx + c.dx * sx, y: cy + c.dy * sy, robe: c.robe, headcloth: i % 2 === 0 ? '#e7e0d0' : '#d6c5ae' }));
       } else if (sceneNum === 4) {
         state.player.x = cx - 150 * sx;
         state.player.y = cy + 95 * sy;
@@ -887,12 +648,7 @@
         const crowdPalette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412'];
         s4Crowd = [];
         let colorIdx = 0;
-        const rows = [
-          { yOff: 28, count: 10, spread: 195 },
-          { yOff: 62, count: 12, spread: 230 },
-          { yOff: 96, count: 14, spread: 260 },
-          { yOff: 128, count: 12, spread: 245 },
-        ];
+        const rows = [{ yOff: 28, count: 10, spread: 195 }, { yOff: 62, count: 12, spread: 230 }, { yOff: 96, count: 14, spread: 260 }, { yOff: 128, count: 12, spread: 245 }];
         rows.forEach((row) => {
           for (let i = 0; i < row.count; i++) {
             const t = i / (row.count - 1) - 0.5;
@@ -900,12 +656,7 @@
             const py = cy + row.yOff * sy + Math.sin(t * Math.PI) * 14 * sy;
             if (Math.hypot(px - s4Entities[1].x, py - s4Entities[1].y) < 34) continue;
             if (Math.hypot(px - s4Entities[2].x, py - s4Entities[2].y) < 34) continue;
-            s4Crowd.push({
-              x: Math.max(24, Math.min(state.width - 24, px)),
-              y: py,
-              robe: crowdPalette[colorIdx % crowdPalette.length],
-              headcloth: colorIdx % 3 === 0 ? '#e7e0d0' : colorIdx % 3 === 1 ? '#d6c5ae' : '#fef3c7',
-            });
+            s4Crowd.push({ x: Math.max(24, Math.min(state.width - 24, px)), y: py, robe: crowdPalette[colorIdx % crowdPalette.length], headcloth: colorIdx % 3 === 0 ? '#e7e0d0' : colorIdx % 3 === 1 ? '#d6c5ae' : '#fef3c7' });
             colorIdx++;
           }
         });
@@ -923,12 +674,7 @@
         const palette = ['#57534e', '#7c2d12', '#3f6212', '#475569', '#6d28d9', '#1e3a8a', '#78350f', '#9a3412'];
         s5Crowd = [];
         let ci = 0;
-        const rows = [
-          { yOff: 28, count: 10, spread: 195 },
-          { yOff: 62, count: 12, spread: 230 },
-          { yOff: 96, count: 14, spread: 260 },
-          { yOff: 128, count: 12, spread: 245 },
-        ];
+        const rows = [{ yOff: 28, count: 10, spread: 195 }, { yOff: 62, count: 12, spread: 230 }, { yOff: 96, count: 14, spread: 260 }, { yOff: 128, count: 12, spread: 245 }];
         rows.forEach((row) => {
           for (let i = 0; i < row.count; i++) {
             const t = i / (row.count - 1) - 0.5;
@@ -938,22 +684,14 @@
             if (Math.hypot(px - s5Entities[2].x, py - s5Entities[2].y) < 32) continue;
             if (Math.hypot(px - s5Entities[3].x, py - s5Entities[3].y) < 32) continue;
             if (Math.hypot(px - s5Entities[4].x, py - s5Entities[4].y) < 32) continue;
-            s5Crowd.push({
-              x: Math.max(24, Math.min(state.width - 24, px)),
-              y: py,
-              robe: palette[ci % palette.length],
-              headcloth: ci % 3 === 0 ? '#e7e0d0' : ci % 3 === 1 ? '#d6c5ae' : '#fef3c7',
-            });
+            s5Crowd.push({ x: Math.max(24, Math.min(state.width - 24, px)), y: py, robe: palette[ci % palette.length], headcloth: ci % 3 === 0 ? '#e7e0d0' : ci % 3 === 1 ? '#d6c5ae' : '#fef3c7' });
             ci++;
           }
         });
         s5Groups = [
-          { x: cx - 185 * sx, y: cy + 48 * sy, fed: false },
-          { x: cx - 165 * sx, y: cy + 112 * sy, fed: false },
-          { x: cx - 65 * sx, y: cy + 128 * sy, fed: false },
-          { x: cx + 65 * sx, y: cy + 128 * sy, fed: false },
-          { x: cx + 165 * sx, y: cy + 112 * sy, fed: false },
-          { x: cx + 185 * sx, y: cy + 48 * sy, fed: false },
+          { x: cx - 185 * sx, y: cy + 48 * sy, fed: false }, { x: cx - 165 * sx, y: cy + 112 * sy, fed: false },
+          { x: cx - 65 * sx, y: cy + 128 * sy, fed: false }, { x: cx + 65 * sx, y: cy + 128 * sy, fed: false },
+          { x: cx + 165 * sx, y: cy + 112 * sy, fed: false }, { x: cx + 185 * sx, y: cy + 48 * sy, fed: false },
         ];
       } else if (sceneNum === 6) {
         const boatCenterX = cx - 95 * sx;
@@ -965,37 +703,18 @@
         const boatBottom = boatCenterY + 18 * sy;
         const jesusX = cx + 170 * sx;
         const jesusY = boatCenterY - 4 * sy;
-
-        state.s6 = {
-          canWalkWater: false,
-          reachedJesus: false,
-          boatLeft,
-          boatRight,
-          boatTop,
-          boatBottom,
-          jesusX,
-          jesusY,
-        };
-
-        // Player plays as Peter on the boat
+        state.s6 = { canWalkWater: false, reachedJesus: false, boatLeft, boatRight, boatTop, boatBottom, jesusX, jesusY };
         state.player.x = boatCenterX + 20 * sx;
         state.player.y = boatCenterY;
-
-        // 11 other disciples inside the boat (Peter is the 12th!)
         const names = ['Andrew', 'James', 'John', 'Philip', 'Bartholomew', 'Matthew', 'Thomas', 'James (Alphaeus)', 'Thaddaeus', 'Simon', 'Judas'];
         const robes = ['#0f766e', '#7c2d12', '#0369a1', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412', '#52525b'];
         s6Disciples = names.map((name, i) => {
           const row = i < 6 ? 0 : 1;
           const col = i < 6 ? i : i - 6;
           const count = row === 0 ? 6 : 5;
-          const tx = boatLeft + 10 + (col / (count - 1)) * (boatRight - boatLeft - 42);
-          const ty = row === 0 ? boatTop + 4 : boatBottom - 4;
-          return { x: tx, y: ty, robe: robes[i], name };
+          return { x: boatLeft + 10 + (col / (count - 1)) * (boatRight - boatLeft - 42), y: row === 0 ? boatTop + 4 : boatBottom - 4, robe: robes[i], name };
         });
-
-        s6Entities = [
-          { id: 'jesus', name: 'Jesus', x: jesusX, y: jesusY, r: 22, robe: '#f5f5f4', halo: true },
-        ];
+        s6Entities = [{ id: 'jesus', name: 'Jesus', x: jesusX, y: jesusY, r: 22, robe: '#f5f5f4', halo: true }];
       } else if (sceneNum === 7) {
         state.s7 = { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 };
         state.player.x = cx - 140 * sx;
@@ -1007,7 +726,6 @@
           { id: 'moses', name: 'Moses', x: cx - 68 * sx, y: cy - 32 * sy, r: 17, robe: '#fef3c7', headcloth: '#fde68a', prophet: true },
           { id: 'elijah', name: 'Elijah', x: cx + 68 * sx, y: cy - 32 * sy, r: 17, robe: '#fde68a', headcloth: '#fef08a', prophet: true },
         ];
-      }
       } else if (sceneNum === 8) {
         state.s8 = { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
         state.player.x = cx - 155 * sx;
@@ -1029,13 +747,11 @@
       if (state.scene === 4) return s4Entities;
       if (state.scene === 5) return s5Entities;
       if (state.scene === 6) return s6Entities;
-      if (state.scene === 7) return s7Entities.filter((e) => !e.hiddenUntilTransfigured || state.s7.transfigured);
+      if (state.scene === 7) return s7Entities;
+      if (state.scene === 8) return s8Entities;
       return [];
     }
 
-    // ============================================================
-    // 4. UI HELPERS & SCENE FLOW
-    // ============================================================
     function setSceneTitle() {
       const titles = {
         1: 'Sea of Galilee',
@@ -1045,6 +761,7 @@
         5: 'Feeding the 5,000',
         6: 'Jesus Walks on Water',
         7: 'The Transfiguration',
+        8: 'Raising of Lazarus',
       };
       document.getElementById('hudSceneBadge').textContent = `Scene ${state.scene}`;
       document.getElementById('hudSceneTitle').textContent = titles[state.scene] || '';
@@ -1078,11 +795,16 @@
       } else if (state.scene === 7) {
         if (!state.s7.transfigured) el.textContent = 'Speak to Peter or James, then approach Jesus on the mountain peak.';
         else el.textContent = 'Moses and Elijah appeared with Jesus in radiant light!';
+      } else if (state.scene === 8) {
+        if (!state.s8.talkedSisters) el.textContent = 'Speak to Martha or Mary near the tomb in Bethany.';
+        else if (!state.s8.stoneRolled) el.textContent = 'Speak to Jesus to roll away the stone from the tomb.';
+        else if (!state.s8.lazarusRaised) el.textContent = 'Approach Jesus as he calls Lazarus out of the tomb!';
+        else el.textContent = 'Lazarus has walked out alive!';
       }
     }
 
     function updateTitleBadges() {
-      [1, 2, 3, 4, 5, 6, 7].forEach((n) => {
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
         if (!badge) return;
         if (state.progress.completed[n]) {
@@ -1107,7 +829,8 @@
       state.s3 = { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 };
       state.s5 = { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 };
       state.s6 = { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 };
-      state.s7 = { transfigured: false, glow: 0 };
+      state.s7 = { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 };
+      state.s8 = { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
 
       document.getElementById('titleScreen').classList.add('hidden');
       document.getElementById('sceneCompleteModal').classList.add('hidden');
@@ -1120,105 +843,24 @@
       updateObjectiveText();
 
       if (num === 1) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: Sea of Galilee',
-              subtitle: 'Mark 1:16–18',
-              avatarBg: '#0369a1',
-              text: 'Along the sunlit shores of the Sea of Galilee, fishermen worked hard mending and casting their nets. Jesus walked beside the water, ready to call ordinary people into an extraordinary journey.',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: Sea of Galilee', subtitle: 'Mark 1:16–18', avatarBg: '#0369a1', text: 'Along the sunlit shores of the Sea of Galilee, fishermen worked hard mending and casting their nets. Jesus walked beside the water, ready to call ordinary people into an extraordinary journey.' }], () => updateObjectiveText(), true);
       } else if (num === 2) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: Wedding at Cana',
-              subtitle: 'John 2:1–3',
-              avatarBg: '#7e22ce',
-              text: 'In the Galilean town of Cana, a joyful wedding feast was underway. When the wine suddenly ran out, Jesus’ mother turned to him in quiet trust—about to witness his very first miracle.',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: Wedding at Cana', subtitle: 'John 2:1–3', avatarBg: '#7e22ce', text: 'In the Galilean town of Cana, a joyful wedding feast was underway. When the wine suddenly ran out, Jesus’ mother turned to him in quiet trust—about to witness his very first miracle.' }], () => updateObjectiveText(), true);
       } else if (num === 3) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: The Healing Touch',
-              subtitle: 'Mark 5:25–27',
-              avatarBg: '#9a3412',
-              text: 'A woman had been suffering from bleeding for twelve long years and spent all she had seeking help. When she heard Jesus was passing through Capernaum, she stepped out into the crowded street with quiet faith.',
-            },
-          ],
-          () => {
-            state.s3.introDone = true;
-            updateObjectiveText();
-          },
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: The Healing Touch', subtitle: 'Mark 5:25–27', avatarBg: '#9a3412', text: 'A woman had been suffering from bleeding for twelve long years and spent all she had seeking help. When she heard Jesus was passing through Capernaum, she stepped out into the crowded street with quiet faith.' }], () => { state.s3.introDone = true; updateObjectiveText(); }, true);
       } else if (num === 4) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: Sermon on the Mount',
-              subtitle: 'Matthew 5:1–2',
-              avatarBg: '#65a30d',
-              text: 'News of Jesus’ compassion and wisdom had spread throughout Galilee. Large crowds followed him up a sunlit hillside overlooking the sea, eager to hear him speak about God’s kingdom, true blessing, and how to live with love and purpose.',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: Sermon on the Mount', subtitle: 'Matthew 5:1–2', avatarBg: '#65a30d', text: 'News of Jesus’ compassion and wisdom had spread throughout Galilee. Large crowds followed him up a sunlit hillside overlooking the sea, eager to hear him speak about God’s kingdom, true blessing, and how to live with love and purpose.' }], () => updateObjectiveText(), true);
       } else if (num === 5) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: Feeding the 5,000',
-              subtitle: 'John 6:1–5',
-              avatarBg: '#b45309',
-              text: 'A huge crowd had followed Jesus across the green hills by the Sea of Galilee. As evening approached, everyone grew hungry—yet there was no market nearby. Only a young boy stepped forward with five small barley loaves and two fish.',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: Feeding the 5,000', subtitle: 'John 6:1–5', avatarBg: '#b45309', text: 'A huge crowd had followed Jesus across the green hills by the Sea of Galilee. As evening approached, everyone grew hungry—yet there was no market nearby. Only a young boy stepped forward with five small barley loaves and two fish.' }], () => updateObjectiveText(), true);
       } else if (num === 6) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: Jesus Walks on Water',
-              subtitle: 'Matthew 14:22–26',
-              avatarBg: '#1e3a8a',
-              text: 'That night, the 12 disciples were far from shore as strong winds tossed their wooden boat across the dark Sea of Galilee. Just before dawn, they saw Jesus walking toward them on the water!',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: Jesus Walks on Water', subtitle: 'Matthew 14:22–26', avatarBg: '#1e3a8a', text: 'That night, the 12 disciples were far from shore as strong winds tossed their wooden boat across the dark Sea of Galilee. Just before dawn, they saw Jesus walking toward them on the water!' }], () => updateObjectiveText(), true);
       } else if (num === 7) {
-        openDialogue(
-          [
-            {
-              speaker: 'Prologue: The Transfiguration',
-              subtitle: 'Matthew 17:1–2',
-              avatarBg: '#b45309',
-              text: 'Six days later, Jesus took Peter, James, and John up a high mountain by themselves. There, above the clouds, his followers were about to see a breathtaking glimpse of his heavenly glory.',
-            },
-          ],
-          () => updateObjectiveText(),
-          true
-        );
+        openDialogue([{ speaker: 'Prologue: The Transfiguration', subtitle: 'Matthew 17:1–2', avatarBg: '#b45309', text: 'Six days later, Jesus took Peter, James, and John up a high mountain by themselves. There, above the clouds, his followers were about to see a breathtaking glimpse of his heavenly glory.' }], () => updateObjectiveText(), true);
+      } else if (num === 8) {
+        openDialogue([{ speaker: 'Prologue: Raising of Lazarus', subtitle: 'John 11:1–17', avatarBg: '#6b21a8', text: 'In the village of Bethany, Mary and Martha were grieving deeply—their brother Lazarus had died and been in the tomb for four days. When Jesus arrived, he came carrying both deep compassion and resurrection power.' }], () => updateObjectiveText(), true);
       }
     }
 
-    // ============================================================
-    // 5. DIALOGUE SYSTEM
-    // ============================================================
     let activeDialogue = [];
     let dialogueIdx = 0;
     let dialogueCallback = null;
@@ -1248,8 +890,7 @@
       const av = document.getElementById('dialogueAvatar');
       av.textContent = (line.speaker || 'J')[0].toUpperCase();
       av.style.backgroundColor = line.avatarBg || '#d97706';
-      document.getElementById('dialogueNextBtn').textContent =
-        dialogueIdx < activeDialogue.length - 1 ? 'Next →' : 'Continue →';
+      document.getElementById('dialogueNextBtn').textContent = dialogueIdx < activeDialogue.length - 1 ? 'Next →' : 'Continue →';
     }
 
     document.getElementById('dialogueNextBtn').addEventListener('click', () => {
@@ -1265,9 +906,6 @@
       }
     });
 
-    // ============================================================
-    // 6. INTERACTIONS
-    // ============================================================
     function triggerInteraction() {
       if (!state.inGame || state.modalOpen) return;
       const t = state.nearestTarget;
@@ -1279,164 +917,87 @@
       else if (state.scene === 5) handleScene5Interaction(t);
       else if (state.scene === 6) handleScene6Interaction(t);
       else if (state.scene === 7) handleScene7Interaction(t);
+      else if (state.scene === 8) handleScene8Interaction(t);
     }
 
     function handleScene1Interaction(t) {
       if (t.id === 'james') {
-        openDialogue([
-          { speaker: 'James', subtitle: 'Mark 1:19', avatarBg: '#0f766e', text: '“My brother John and I are mending our nets here with our father Zebedee.”' },
-        ]);
+        openDialogue([{ speaker: 'James', subtitle: 'Mark 1:19', avatarBg: '#0f766e', text: '“My brother John and I are mending our nets here with our father Zebedee.”' }]);
       } else if (t.id === 'zebedee') {
-        openDialogue([
-          { speaker: 'Zebedee', subtitle: 'Mark 1:20', avatarBg: '#7c2d12', text: '“It’s a calm morning on the Sea of Galilee. A teacher named Jesus just stopped by the shore.”' },
-        ]);
+        openDialogue([{ speaker: 'Zebedee', subtitle: 'Mark 1:20', avatarBg: '#7c2d12', text: '“It’s a calm morning on the Sea of Galilee. A teacher named Jesus just stopped by the shore.”' }]);
       } else if (t.id === 'jesus') {
-        openDialogue(
-          [
-            { speaker: 'Jesus', subtitle: 'Mark 1:17', avatarBg: '#d97706', text: '“Come, follow me, and I will send you out to fish for people.”' },
-            { speaker: 'Narrator', subtitle: 'Mark 1:18–20', avatarBg: '#78716c', text: 'At once, Simon, Andrew, James, and John left their nets behind and followed Jesus.' },
-          ],
-          () => startQuiz(1)
-        );
+        openDialogue([
+          { speaker: 'Jesus', subtitle: 'Mark 1:17', avatarBg: '#d97706', text: '“Come, follow me, and I will send you out to fish for people.”' },
+          { speaker: 'Narrator', subtitle: 'Mark 1:18–20', avatarBg: '#78716c', text: 'At once, Simon, Andrew, James, and John left their nets behind and followed Jesus.' },
+        ], () => startQuiz(1));
       }
     }
 
     function handleScene2Interaction(t) {
       if (t.id === 'mary') {
-        openDialogue([
-          { speaker: 'Mary', subtitle: 'John 2:3–5', avatarBg: '#1d4ed8', text: '“They have no more wine. Do whatever Jesus tells you.”' },
-        ]);
+        openDialogue([{ speaker: 'Mary', subtitle: 'John 2:3–5', avatarBg: '#1d4ed8', text: '“They have no more wine. Do whatever Jesus tells you.”' }]);
       } else if (t.id === 'servant') {
-        openDialogue([
-          { speaker: 'Servant', subtitle: 'John 2:6', avatarBg: '#78716c', text: '“Six large stone water jars stand here for ceremonial washing. Draw water from the well to fill them!”' },
-        ]);
+        openDialogue([{ speaker: 'Servant', subtitle: 'John 2:6', avatarBg: '#78716c', text: '“Six large stone water jars stand here for ceremonial washing. Draw water from the well to fill them!”' }]);
       } else if (t.id === 'well') {
         if (!state.s2.hasWater) {
           state.s2.hasWater = true;
           updateObjectiveText();
-          openDialogue([
-            { speaker: 'Stone Well', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You draw cool, fresh water from the well. Now bring it to the six stone water jars!' },
-          ]);
+          openDialogue([{ speaker: 'Stone Well', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You draw cool, fresh water from the well. Now bring it to the six stone water jars!' }]);
         } else {
-          openDialogue([
-            { speaker: 'Stone Well', subtitle: 'Cana Courtyard', avatarBg: '#0284c7', text: 'You already have water ready for the jars.' },
-          ]);
+          openDialogue([{ speaker: 'Stone Well', subtitle: 'Cana Courtyard', avatarBg: '#0284c7', text: 'You already have water ready for the jars.' }]);
         }
       } else if (t.id === 'jars') {
-        if (state.s2.wineReady) {
-          openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:9', avatarBg: '#7e22ce', text: 'The water in the six stone jars has miraculously turned into the finest wine!' },
-          ]);
-        } else if (state.s2.jarsFilled) {
-          openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'The six stone jars are now filled to the brim with fresh water. Go speak to Jesus!' },
-          ]);
-        } else if (state.s2.hasWater) {
+        if (state.s2.wineReady) openDialogue([{ speaker: '6 Stone Jars', subtitle: 'John 2:9', avatarBg: '#7e22ce', text: 'The water in the six stone jars has miraculously turned into the finest wine!' }]);
+        else if (state.s2.jarsFilled) openDialogue([{ speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'The six stone jars are now filled to the brim with fresh water. Go speak to Jesus!' }]);
+        else if (state.s2.hasWater) {
           state.s2.jarsFilled = true;
           updateObjectiveText();
-          openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You pour the water in and fill all six stone jars right to the brim!' },
-          ]);
-        } else {
-          openDialogue([
-            { speaker: '6 Stone Jars', subtitle: 'John 2:6', avatarBg: '#78716c', text: 'These six large stone jars are empty. Draw water from the Stone Well first.' },
-          ]);
-        }
+          openDialogue([{ speaker: '6 Stone Jars', subtitle: 'John 2:7', avatarBg: '#0284c7', text: 'You pour the water in and fill all six stone jars right to the brim!' }]);
+        } else openDialogue([{ speaker: '6 Stone Jars', subtitle: 'John 2:6', avatarBg: '#78716c', text: 'These six large stone jars are empty. Draw water from the Stone Well first.' }]);
       } else if (t.id === 'jesus') {
-        if (!state.s2.jarsFilled) {
-          openDialogue([
-            { speaker: 'Jesus', subtitle: 'John 2:7', avatarBg: '#d97706', text: '“Fill the jars with water.”' },
-          ]);
-        } else if (!state.s2.wineReady) {
+        if (!state.s2.jarsFilled) openDialogue([{ speaker: 'Jesus', subtitle: 'John 2:7', avatarBg: '#d97706', text: '“Fill the jars with water.”' }]);
+        else if (!state.s2.wineReady) {
           state.s2.wineReady = true;
           updateObjectiveText();
-          openDialogue([
-            { speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Thanks for filling up the water jugs for me. Now please go speak to the Master of the Banquet.”' },
-          ]);
-        } else {
-          openDialogue([
-            { speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Go speak to the Master of the Banquet.”' },
-          ]);
-        }
+          openDialogue([{ speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Thanks for filling up the water jugs for me. Now please go speak to the Master of the Banquet.”' }]);
+        } else openDialogue([{ speaker: 'Jesus', subtitle: 'John 2:8', avatarBg: '#d97706', text: '“Go speak to the Master of the Banquet.”' }]);
       } else if (t.id === 'master') {
-        if (!state.s2.wineReady) {
-          openDialogue([
-            { speaker: 'Master of Banquet', subtitle: 'John 2:9', avatarBg: '#6b21a8', text: '“We are hoping for more wine soon... keep helping the servants!”' },
-          ]);
-        } else {
-          openDialogue(
-            [
-              { speaker: 'Master of Banquet', subtitle: 'John 2:10', avatarBg: '#6b21a8', text: '“Everyone brings out the choice wine first, then the cheaper wine later—but you have saved the best till now!”' },
-            ],
-            () => startQuiz(2)
-          );
-        }
+        if (!state.s2.wineReady) openDialogue([{ speaker: 'Master of Banquet', subtitle: 'John 2:9', avatarBg: '#6b21a8', text: '“We are hoping for more wine soon... keep helping the servants!”' }]);
+        else openDialogue([{ speaker: 'Master of Banquet', subtitle: 'John 2:10', avatarBg: '#6b21a8', text: '“Everyone brings out the choice wine first, then the cheaper wine later—but you have saved the best till now!”' }], () => startQuiz(2));
       }
     }
 
     function handleScene3Interaction(t) {
-      if (t.id === 'peter') {
-        openDialogue([
-          { speaker: 'Peter', subtitle: 'Mark 5:31', avatarBg: '#0f766e', text: '“This crowd is pressing in on Jesus from every side!”' },
-        ]);
-      } else if (t.id === 'jairus') {
-        openDialogue([
-          { speaker: 'Jairus', subtitle: 'Mark 5:22–23', avatarBg: '#7c2d12', text: '“I pleaded with Jesus to come to my house and heal my daughter.”' },
-        ]);
-      } else if (t.id === 'woman') {
+      if (t.id === 'peter') openDialogue([{ speaker: 'Peter', subtitle: 'Mark 5:31', avatarBg: '#0f766e', text: '“This crowd is pressing in on Jesus from every side!”' }]);
+      else if (t.id === 'jairus') openDialogue([{ speaker: 'Jairus', subtitle: 'Mark 5:22–23', avatarBg: '#7c2d12', text: '“I pleaded with Jesus to come to my house and heal my daughter.”' }]);
+      else if (t.id === 'woman') {
         if (!state.s3.talkedWoman) {
-          openDialogue(
-            [
-              { speaker: 'Suffering Woman', subtitle: 'Mark 5:28', avatarBg: '#9a3412', text: '“If I just touch his clothes, I know I will be healed!”' },
-            ],
-            () => {
-              state.s3.talkedWoman = true;
-              state.s3.womanWalking = true;
-              updateObjectiveText();
-            }
-          );
-        } else {
-          openDialogue([
-            { speaker: 'Suffering Woman', subtitle: 'Mark 5:29', avatarBg: '#9a3412', text: '“I believe Jesus can heal me. Let’s speak with him!”' },
-          ]);
-        }
+          openDialogue([{ speaker: 'Suffering Woman', subtitle: 'Mark 5:28', avatarBg: '#9a3412', text: '“If I just touch his clothes, I know I will be healed!”' }], () => {
+            state.s3.talkedWoman = true;
+            state.s3.womanWalking = true;
+            updateObjectiveText();
+          });
+        } else openDialogue([{ speaker: 'Suffering Woman', subtitle: 'Mark 5:29', avatarBg: '#9a3412', text: '“I believe Jesus can heal me. Let’s speak with him!”' }]);
       } else if (t.id === 'jesus') {
-        if (!state.s3.womanAtJesus) {
-          openDialogue([
-            { speaker: 'Narrator', subtitle: 'Mark 5:27', avatarBg: '#78716c', text: 'Speak to the Suffering Woman in the crowd first.' },
-          ]);
-        } else if (!state.s3.healed) {
+        if (!state.s3.womanAtJesus) openDialogue([{ speaker: 'Narrator', subtitle: 'Mark 5:27', avatarBg: '#78716c', text: 'Speak to the Suffering Woman in the crowd first.' }]);
+        else if (!state.s3.healed) {
           state.s3.healed = true;
           state.s3.healPulse = 1.0;
           updateObjectiveText();
-          openDialogue(
-            [
-              { speaker: 'Jesus', subtitle: 'Mark 5:30–34', avatarBg: '#d97706', text: '“Who touched my clothes? ... Daughter, your faith has healed you. Go in peace and be freed from your suffering.”' },
-            ],
-            () => startQuiz(3)
-          );
+          openDialogue([{ speaker: 'Jesus', subtitle: 'Mark 5:30–34', avatarBg: '#d97706', text: '“Who touched my clothes? ... Daughter, your faith has healed you. Go in peace and be freed from your suffering.”' }], () => startQuiz(3));
         }
       }
     }
 
     function handleScene4Interaction(t) {
-      if (t.id === 'andrew') {
+      if (t.id === 'andrew') openDialogue([{ speaker: 'Andrew', subtitle: 'Matthew 5:1', avatarBg: '#0f766e', text: '“Look how many people have climbed the hillside to hear Jesus teach today!”' }]);
+      else if (t.id === 'listener') openDialogue([{ speaker: 'Listener', subtitle: 'Matthew 7:28–29', avatarBg: '#6d28d9', text: '“He speaks with such warmth and authority—not like the usual teachers.”' }]);
+      else if (t.id === 'jesus') {
         openDialogue([
-          { speaker: 'Andrew', subtitle: 'Matthew 5:1', avatarBg: '#0f766e', text: '“Look how many people have climbed the hillside to hear Jesus teach today!”' },
-        ]);
-      } else if (t.id === 'listener') {
-        openDialogue([
-          { speaker: 'Listener', subtitle: 'Matthew 7:28–29', avatarBg: '#6d28d9', text: '“He speaks with such warmth and authority—not like the usual teachers.”' },
-        ]);
-      } else if (t.id === 'jesus') {
-        openDialogue(
-          [
-            { speaker: 'Jesus', subtitle: 'Matthew 5:3–10', avatarBg: '#d97706', text: 'He sits on the hillside overlooking the sea and teaches that God’s blessings belong to the humble, the peacemakers, and those who mourn.' },
-            { speaker: 'Jesus', subtitle: 'Matthew 5:13–16', avatarBg: '#d97706', text: 'He invites his followers to be the salt of the earth and the light of the world—shining with kindness and truth so others praise our Father in heaven.' },
-            { speaker: 'Jesus', subtitle: 'Matthew 7:24–25', avatarBg: '#d97706', text: 'He closes with a story: anyone who listens to his words and puts them into practice is like a wise builder whose house stands firm on solid rock.' },
-          ],
-          () => startQuiz(4)
-        );
+          { speaker: 'Jesus', subtitle: 'Matthew 5:3–10', avatarBg: '#d97706', text: 'He sits on the hillside overlooking the sea and teaches that God’s blessings belong to the humble, the peacemakers, and those who mourn.' },
+          { speaker: 'Jesus', subtitle: 'Matthew 5:13–16', avatarBg: '#d97706', text: 'He invites his followers to be the salt of the earth and the light of the world—shining with kindness and truth so others praise our Father in heaven.' },
+          { speaker: 'Jesus', subtitle: 'Matthew 7:24–25', avatarBg: '#d97706', text: 'He closes with a story: anyone who listens to his words and puts them into practice is like a wise builder whose house stands firm on solid rock.' },
+        ], () => startQuiz(4));
       }
     }
 
@@ -1447,90 +1008,48 @@
       state.s5.quizPending = true;
       state.s5.flyers = [];
       s5Groups.forEach((g, idx) => {
-        state.s5.flyers.push({
-          icon: '🍞',
-          sx: jesus.x, sy: jesus.y - 12,
-          tx: g.x - 6, ty: g.y - 18,
-          t: -idx * 0.2,
-          groupIdx: idx,
-        });
-        state.s5.flyers.push({
-          icon: '🐟',
-          sx: jesus.x, sy: jesus.y - 12,
-          tx: g.x + 8, ty: g.y - 14,
-          t: -idx * 0.2 - 0.12,
-          groupIdx: idx,
-        });
+        state.s5.flyers.push({ icon: '🍞', sx: jesus.x, sy: jesus.y - 12, tx: g.x - 6, ty: g.y - 18, t: -idx * 0.2, groupIdx: idx });
+        state.s5.flyers.push({ icon: '🐟', sx: jesus.x, sy: jesus.y - 12, tx: g.x + 8, ty: g.y - 14, t: -idx * 0.2 - 0.12, groupIdx: idx });
       });
       updateObjectiveText();
     }
 
     function handleScene5Interaction(t) {
-      if (t.id === 'philip') {
-        openDialogue([
-          { speaker: 'Philip', subtitle: 'John 6:7', avatarBg: '#57534e', text: '“It would take more than half a year’s wages to buy enough bread for each person to have even a single bite!”' },
-        ]);
-      } else if (t.id === 'andrew') {
-        openDialogue([
-          { speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#0f766e', text: '“Look, there is a boy here with five small barley loaves and two fish—though how far can they go among so many?”' },
-        ]);
-      } else if (t.id === 'basket') {
+      if (t.id === 'philip') openDialogue([{ speaker: 'Philip', subtitle: 'John 6:7', avatarBg: '#57534e', text: '“It would take more than half a year’s wages to buy enough bread for each person to have even a single bite!”' }]);
+      else if (t.id === 'andrew') openDialogue([{ speaker: 'Andrew', subtitle: 'John 6:8–9', avatarBg: '#0f766e', text: '“Look, there is a boy here with five small barley loaves and two fish—though how far can they go among so many?”' }]);
+      else if (t.id === 'basket') {
         let basketText = 'An empty basket ready for the bread and fish.';
-        if (state.s5.distributed) {
-          basketText = 'Twelve baskets full of leftovers were gathered after everyone had eaten!';
-        } else if (state.s5.talkedBoy) {
-          basketText = 'The basket is now filled with the boy’s five small barley loaves and two fish!';
-        }
-        openDialogue([
-          { speaker: 'Wicker Basket', subtitle: state.s5.distributed ? 'John 6:13' : 'John 6:9', avatarBg: '#92400e', text: basketText },
-        ]);
+        if (state.s5.distributed) basketText = 'Twelve baskets full of leftovers were gathered after everyone had eaten!';
+        else if (state.s5.talkedBoy) basketText = 'The basket is now filled with the boy’s five small barley loaves and two fish!';
+        openDialogue([{ speaker: 'Wicker Basket', subtitle: state.s5.distributed ? 'John 6:13' : 'John 6:9', avatarBg: '#92400e', text: basketText }]);
       } else if (t.id === 'boy') {
         state.s5.talkedBoy = true;
         updateObjectiveText();
-        openDialogue([
-          { speaker: 'Boy with Lunch', subtitle: 'John 6:9', avatarBg: '#d97706', text: '“Here, you can share my five barley loaves and two small fish with Jesus!”' },
-        ]);
+        openDialogue([{ speaker: 'Boy with Lunch', subtitle: 'John 6:9', avatarBg: '#d97706', text: '“Here, you can share my five barley loaves and two small fish with Jesus!”' }]);
       } else if (t.id === 'jesus') {
-        if (!state.s5.talkedBoy) {
-          openDialogue([
-            { speaker: 'Jesus', subtitle: 'John 6:5', avatarBg: '#d97706', text: '“Speak to the boy who brought his lunch—bring what we have here.”' },
-          ]);
-        } else if (!state.s5.distributing && !state.s5.distributed) {
-          openDialogue(
-            [
-              { speaker: 'Jesus', subtitle: 'John 6:11', avatarBg: '#d97706', text: 'Jesus takes the five loaves and two fish, gives thanks to God, and distributes them to everyone seated on the grass!' },
-            ],
-            () => launchFoodDistribution()
-          );
+        if (!state.s5.talkedBoy) openDialogue([{ speaker: 'Jesus', subtitle: 'John 6:5', avatarBg: '#d97706', text: '“Speak to the boy who brought his lunch—bring what we have here.”' }]);
+        else if (!state.s5.distributing && !state.s5.distributed) {
+          openDialogue([{ speaker: 'Jesus', subtitle: 'John 6:11', avatarBg: '#d97706', text: 'Jesus takes the five loaves and two fish, gives thanks to God, and distributes them to everyone seated on the grass!' }], () => launchFoodDistribution());
         }
       }
     }
 
     function handleScene6Interaction(t) {
       if (t.id === 'jesus' && !state.s6.canWalkWater) {
-        openDialogue(
-          [
-            { speaker: 'Peter', subtitle: 'Matthew 14:28', avatarBg: '#0e7490', text: '“Lord, if it’s you, tell me to come to you on the water!”' },
-            { speaker: 'Jesus', subtitle: 'Matthew 14:29', avatarBg: '#d97706', text: '“Come.”' },
-          ],
-          () => {
-            state.s6.canWalkWater = true;
-            updateObjectiveText();
-          }
-        );
+        openDialogue([
+          { speaker: 'Peter', subtitle: 'Matthew 14:28', avatarBg: '#0e7490', text: '“Lord, if it’s you, tell me to come to you on the water!”' },
+          { speaker: 'Jesus', subtitle: 'Matthew 14:29', avatarBg: '#d97706', text: '“Come.”' },
+        ], () => {
+          state.s6.canWalkWater = true;
+          updateObjectiveText();
+        });
       }
     }
 
     function handleScene7Interaction(t) {
-      if (t.id === 'peter') {
-        openDialogue([
-          { speaker: 'Peter', subtitle: 'Matthew 17:4', avatarBg: '#0f766e', text: '“Lord, it is good for us to be here! Look how bright this mountaintop feels.”' },
-        ]);
-      } else if (t.id === 'james') {
-        openDialogue([
-          { speaker: 'James', subtitle: 'Matthew 17:1–2', avatarBg: '#7c2d12', text: '“Jesus led us up this high mountain to pray. Something extraordinary is about to happen.”' },
-        ]);
-      } else if (t.id === 'jesus' && !state.s7.transfigured) {
+      if (t.id === 'peter') openDialogue([{ speaker: 'Peter', subtitle: 'Matthew 17:4', avatarBg: '#0f766e', text: '“Lord, it is good for us to be here! Look how bright this mountaintop feels.”' }]);
+      else if (t.id === 'james') openDialogue([{ speaker: 'James', subtitle: 'Matthew 17:1–2', avatarBg: '#7c2d12', text: '“Jesus led us up this high mountain to pray. Something extraordinary is about to happen.”' }]);
+      else if (t.id === 'jesus' && !state.s7.transfigured) {
         state.s7.transfigured = true;
         state.s7.prophetAnim = 0;
         state.s7.dialogueStarted = false;
@@ -1538,9 +1057,33 @@
       }
     }
 
-    // ============================================================
-    // 7. QUIZ SYSTEM
-    // ============================================================
+    function handleScene8Interaction(t) {
+      if (t.id === 'martha') {
+        state.s8.talkedSisters = true;
+        updateObjectiveText();
+        openDialogue([{ speaker: 'Martha', subtitle: 'John 11:21–25', avatarBg: '#6b21a8', text: '“Lord, if you had been here, my brother would not have died. ... Yes, I believe that you are the Messiah, the Son of God!”' }]);
+      } else if (t.id === 'mary8') {
+        state.s8.talkedSisters = true;
+        updateObjectiveText();
+        openDialogue([{ speaker: 'Mary', subtitle: 'John 11:32–35', avatarBg: '#1d4ed8', text: 'Mary weeps at Jesus’ feet—and Jesus, deeply moved, weeps with her.' }]);
+      } else if (t.id === 'tomb') {
+        openDialogue([{ speaker: 'Tomb Stone', subtitle: 'John 11:39', avatarBg: '#57534e', text: state.s8.stoneRolled ? 'The heavy stone has been rolled aside!' : 'A heavy limestone seal blocks the cave entrance. Speak with Jesus first.' }]);
+      } else if (t.id === 'jesus') {
+        if (!state.s8.talkedSisters) openDialogue([{ speaker: 'Jesus', subtitle: 'John 11:25', avatarBg: '#d97706', text: '“Speak with Martha and Mary—I am the resurrection and the life.”' }]);
+        else if (!state.s8.stoneRolled) {
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'John 11:39', avatarBg: '#d97706', text: '“Take away the stone.”' },
+            { speaker: 'Narrator', subtitle: 'John 11:41–43', avatarBg: '#78716c', text: 'Jesus looked up, thanked the Father, and called out in a loud voice: “Lazarus, come out!”' },
+          ], () => {
+            state.s8.stoneRolled = true;
+            state.s8.lazarusRaised = true;
+            state.s8.lazarusWalk = 0;
+            updateObjectiveText();
+          });
+        }
+      }
+    }
+
     let activeQuiz = [];
     let quizIdx = 0;
 
@@ -1562,7 +1105,6 @@
       optBox.innerHTML = '';
       fb.classList.add('hidden');
       nextBtn.classList.add('hidden');
-
       q.options.forEach((optText, i) => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left p-3 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-800/25 text-stone-900 text-xs sm:text-sm font-medium transition';
@@ -1576,10 +1118,8 @@
       const q = activeQuiz[quizIdx];
       const buttons = document.getElementById('quizOptions').querySelectorAll('button');
       buttons.forEach((b) => (b.disabled = true));
-
       const fb = document.getElementById('quizFeedback');
       fb.classList.remove('hidden');
-
       if (idx === q.correctIndex) {
         clickedBtn.className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs sm:text-sm font-bold';
         fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-medium mb-4 bg-emerald-100 text-emerald-900 border border-emerald-400';
@@ -1591,13 +1131,11 @@
         fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-medium mb-4 bg-amber-100 text-amber-950 border border-amber-400';
         fb.textContent = `Not quite. ${q.explanation}`;
       }
-
       if (q.journal && !state.progress.journal.some((entry) => entry.id === q.journal.id)) {
         state.progress.journal.push(q.journal);
         updateHudBadges();
         saveProgress();
       }
-
       const nextBtn = document.getElementById('quizNextBtn');
       nextBtn.textContent = quizIdx < activeQuiz.length - 1 ? 'Next Question →' : 'Finish Scene →';
       nextBtn.classList.remove('hidden');
@@ -1620,7 +1158,7 @@
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
       document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 7) {
+      if (state.scene < 8) {
         nextBtn.classList.remove('hidden');
         nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
       } else {
@@ -1628,9 +1166,6 @@
       }
     }
 
-    // ============================================================
-    // 8. JOURNAL & SAVE CODE
-    // ============================================================
     function openJournal() {
       state.modalOpen = true;
       const box = document.getElementById('journalEntries');
@@ -1641,13 +1176,7 @@
         state.progress.journal.forEach((j) => {
           const card = document.createElement('div');
           card.className = 'p-3 rounded-xl bg-white border border-amber-800/20 shadow-xs';
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[11px] font-bold text-amber-800">${j.scene}</span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${j.ref}</span>
-            </div>
-            <p class="text-xs text-stone-700 leading-relaxed">${j.note}</p>
-          `;
+          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-1"><span class="text-[11px] font-bold text-amber-800">${j.scene}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${j.ref}</span></div><p class="text-xs text-stone-700 leading-relaxed">${j.note}</p>`;
           box.appendChild(card);
         });
       }
@@ -1699,15 +1228,11 @@
       }
     });
 
-    // ============================================================
-    // 9. BUTTON & INPUT LISTENERS
-    // ============================================================
     document.querySelectorAll('.scene-select-btn').forEach((btn) => {
       btn.addEventListener('click', () => startScene(Number(btn.dataset.scene)));
     });
     document.getElementById('hudMenuBtn').addEventListener('click', () => {
-      state.inGame = false;
-      state.modalOpen = false;
+      state.inGame = false; state.modalOpen = false;
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touchControls').classList.add('hidden');
       document.getElementById('titleScreen').classList.remove('hidden');
@@ -1715,15 +1240,14 @@
     });
     document.getElementById('btnBackToMenu').addEventListener('click', () => {
       document.getElementById('sceneCompleteModal').classList.add('hidden');
-      state.inGame = false;
-      state.modalOpen = false;
+      state.inGame = false; state.modalOpen = false;
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touchControls').classList.add('hidden');
       document.getElementById('titleScreen').classList.remove('hidden');
       updateTitleBadges();
     });
     document.getElementById('btnNextScene').addEventListener('click', () => {
-      if (state.scene < 7) startScene(state.scene + 1);
+      if (state.scene < 8) startScene(state.scene + 1);
     });
     document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
     document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
@@ -1731,15 +1255,9 @@
       document.getElementById('welcomeModal').classList.add('hidden');
       document.getElementById('titleScreen').classList.remove('hidden');
     });
-    document.getElementById('titleHowToBtn').addEventListener('click', () => {
-      document.getElementById('howToPlayModal').classList.remove('hidden');
-    });
-    document.getElementById('closeHowToBtn').addEventListener('click', () => {
-      document.getElementById('howToPlayModal').classList.add('hidden');
-    });
-    document.getElementById('howToOkBtn').addEventListener('click', () => {
-      document.getElementById('howToPlayModal').classList.add('hidden');
-    });
+    document.getElementById('titleHowToBtn').addEventListener('click', () => document.getElementById('howToPlayModal').classList.remove('hidden'));
+    document.getElementById('closeHowToBtn').addEventListener('click', () => document.getElementById('howToPlayModal').classList.add('hidden'));
+    document.getElementById('howToOkBtn').addEventListener('click', () => document.getElementById('howToPlayModal').classList.add('hidden'));
     document.getElementById('titleResetBtn').addEventListener('click', () => {
       state.progress = defaultProgress();
       saveProgress();
@@ -1786,100 +1304,72 @@
     bindHoldButton('btnRight', 'right');
     document.getElementById('btnInteract').addEventListener('click', triggerInteraction);
 
-    // ============================================================
-    // 10. UPDATE LOOP
-    // ============================================================
     function update(dt) {
       state.time += dt;
       if (!state.inGame) return;
 
-      if (state.s3.healPulse > 0) {
-        state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
-      }
+      if (state.s3.healPulse > 0) state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
+      if (state.scene === 7 && state.s7.transfigured && state.s7.glow < 1) state.s7.glow = Math.min(1, state.s7.glow + dt * 1.4);
 
-      if (state.scene === 7 && state.s7.transfigured && state.s7.glow < 1) {
-        state.s7.glow = Math.min(1, state.s7.glow + dt * 1.4);
-      }
-
-      // Animate woman walking to Jesus in Scene 3
       if (state.scene === 3 && state.s3.womanWalking) {
         const woman = s3Entities.find((e) => e.id === 'woman');
         const jesus = s3Entities.find((e) => e.id === 'jesus');
         if (woman && jesus) {
-          const tx = jesus.x - 36;
-          const ty = jesus.y + 12;
-          const dx = tx - woman.x;
-          const dy = ty - woman.y;
+          const tx = jesus.x - 36, ty = jesus.y + 12;
+          const dx = tx - woman.x, dy = ty - woman.y;
           const d = Math.hypot(dx, dy);
           if (d < 4) {
-            woman.x = tx;
-            woman.y = ty;
-            state.s3.womanWalking = false;
-            state.s3.womanAtJesus = true;
+            woman.x = tx; woman.y = ty;
+            state.s3.womanWalking = false; state.s3.womanAtJesus = true;
             updateObjectiveText();
           } else {
-            woman.x += (dx / d) * 110 * dt;
-            woman.y += (dy / d) * 110 * dt;
+            woman.x += (dx / d) * 110 * dt; woman.y += (dy / d) * 110 * dt;
           }
         }
       }
 
-      // Animate bread & fish flying out to the crowd in Scene 5
       if (state.scene === 5 && state.s5.distributing) {
         let allDone = true;
         for (const f of state.s5.flyers) {
           if (f.t < 1) {
             f.t += dt * 1.15;
-            if (f.t >= 1) {
-              f.t = 1;
-              s5Groups[f.groupIdx].fed = true;
-            } else {
-              allDone = false;
-            }
+            if (f.t >= 1) { f.t = 1; s5Groups[f.groupIdx].fed = true; }
+            else allDone = false;
           }
         }
-        if (allDone) {
-          state.s5.distributing = false;
-          state.s5.distributed = true;
-          state.s5.finishTimer = 1.1;
-          updateObjectiveText();
-        }
+        if (allDone) { state.s5.distributing = false; state.s5.distributed = true; state.s5.finishTimer = 1.1; updateObjectiveText(); }
       } else if (state.scene === 5 && state.s5.quizPending && state.s5.distributed) {
         state.s5.finishTimer -= dt;
-        if (state.s5.finishTimer <= 0) {
-          state.s5.quizPending = false;
-          startQuiz(5);
-        }
+        if (state.s5.finishTimer <= 0) { state.s5.quizPending = false; startQuiz(5); }
       }
 
-      // Animate Moses & Elijah descending in radiant light in Scene 7
       if (state.scene === 7 && state.s7.transfigured && !state.s7.dialogueStarted) {
         state.s7.prophetAnim = Math.min(1, state.s7.prophetAnim + dt * 0.55);
         if (state.s7.prophetAnim >= 1) {
           state.s7.dialogueStarted = true;
-          openDialogue(
-            [
-              { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then, Moses and Elijah appeared in glory, talking with him!' },
-              { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
-            ],
-            () => startQuiz(7)
-          );
+          openDialogue([
+            { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then, Moses and Elijah appeared in glory, talking with him!' },
+            { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
+          ], () => startQuiz(7));
+        }
+      }
+
+      if (state.scene === 8 && state.s8.lazarusRaised && state.s8.lazarusWalk < 1) {
+        state.s8.lazarusWalk = Math.min(1, state.s8.lazarusWalk + dt * 0.45);
+        if (state.s8.lazarusWalk >= 1) {
+          openDialogue([{ speaker: 'Narrator', subtitle: 'John 11:44', avatarBg: '#6b21a8', text: 'The dead man came out, his hands and feet wrapped with strips of linen! Jesus said to them, “Take off the grave clothes and let him go.”' }], () => startQuiz(8));
         }
       }
 
       if (!state.modalOpen) {
-        let mx = 0;
-        let my = 0;
+        let mx = 0, my = 0;
         if (state.keys.left) mx -= 1;
         if (state.keys.right) mx += 1;
         if (state.keys.up) my -= 1;
         if (state.keys.down) my += 1;
 
         let moveSpeed = state.player.speed;
-        // Scene 6: Slow walking speed when Peter steps out onto the water
-        if (state.scene === 6 && state.s6.canWalkWater && state.player.x > state.s6.boatRight) {
-          moveSpeed = 48;
-        }
+        if (state.scene === 6 && state.s6.canWalkWater && state.player.x > state.s6.boatRight) moveSpeed = 48;
 
         if (mx !== 0 || my !== 0) {
           const len = Math.hypot(mx, my);
@@ -1888,7 +1378,6 @@
           state.player.dir = mx < 0 ? -1 : mx > 0 ? 1 : state.player.dir;
         }
 
-        // Scene-specific walkable boundaries
         if (state.scene === 6) {
           if (!state.s6.canWalkWater) {
             state.player.x = Math.max(state.s6.boatLeft, Math.min(state.s6.boatRight, state.player.x));
@@ -1901,54 +1390,39 @@
               state.player.y = Math.max(state.s6.boatTop, Math.min(state.s6.boatBottom, state.player.y));
             }
           }
-
-          // Auto-trigger sinking & rescue story when Peter reaches Jesus on the water
           if (state.s6.canWalkWater && !state.s6.reachedJesus && Math.hypot(state.player.x - state.s6.jesusX, state.player.y - state.s6.jesusY) < 28) {
             state.s6.reachedJesus = true;
             updateObjectiveText();
-            openDialogue(
-              [
-                { speaker: 'Narrator', subtitle: 'Matthew 14:30', avatarBg: '#0284c7', text: 'Peter stepped out on the water and walked toward Jesus. But when he saw the wind, he was afraid and, beginning to sink, cried out, “Lord, save me!”' },
-                { speaker: 'Jesus', subtitle: 'Matthew 14:31', avatarBg: '#d97706', text: 'Immediately Jesus reached out his hand and caught him. “You of little faith,” he said, “why did you doubt?”' },
-                { speaker: 'Narrator', subtitle: 'Matthew 14:32–33', avatarBg: '#475569', text: 'And when they climbed into the boat, the wind died down. Then those who were in the boat worshiped him, saying, “Truly you are the Son of God.”' },
-              ],
-              () => startQuiz(6)
-            );
+            openDialogue([
+              { speaker: 'Narrator', subtitle: 'Matthew 14:30', avatarBg: '#0284c7', text: 'Peter stepped out on the water and walked toward Jesus. But when he saw the wind, he was afraid and, beginning to sink, cried out, “Lord, save me!”' },
+              { speaker: 'Jesus', subtitle: 'Matthew 14:31', avatarBg: '#d97706', text: 'Immediately Jesus reached out his hand and caught him. “You of little faith,” he said, “why did you doubt?”' },
+              { speaker: 'Narrator', subtitle: 'Matthew 14:32–33', avatarBg: '#475569', text: 'And when they climbed into the boat, the wind died down. Then those who were in the boat worshiped him, saying, “Truly you are the Son of God.”' },
+            ], () => startQuiz(6));
           }
         } else {
           const cy = state.height / 2;
           let topBound = state.height < 430 ? 58 : 76;
-          if (state.scene === 1) {
-            topBound = cy + 6;
-          } else if (state.scene === 2) {
-            topBound = 78;
-          } else if (state.scene === 3) {
-            topBound = Math.max(70, cy * 0.42) + 16;
-          } else if (state.scene === 4 || state.scene === 5) {
-            topBound = cy - 12;
-          } else if (state.scene === 7) {
-            topBound = cy - 42;
-          }
+          if (state.scene === 1) topBound = cy + 6;
+          else if (state.scene === 2) topBound = 78;
+          else if (state.scene === 3) topBound = Math.max(70, cy * 0.42) + 16;
+          else if (state.scene === 4 || state.scene === 5) topBound = cy - 12;
+          else if (state.scene === 7) topBound = cy - 42;
+          else if (state.scene === 8) topBound = cy - 18;
           const bottomBound = state.height < 430 ? 34 : 52;
           state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
           state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
         }
 
-        // Find nearest interactable
         let best = null;
         let bestD = state.scene === 6 ? 190 : 72;
         for (const ent of getCurrentEntities()) {
-          // Scene 6: Peter must be standing at the right-most edge of the boat to interact with Jesus
           if (state.scene === 6 && ent.id === 'jesus' && !state.s6.canWalkWater) {
             if (state.player.x < state.s6.boatRight - 22) continue;
             best = ent;
             break;
           }
           const d = Math.hypot(ent.x - state.player.x, ent.y - state.player.y);
-          if (d < bestD) {
-            bestD = d;
-            best = ent;
-          }
+          if (d < bestD) { bestD = d; best = ent; }
         }
         state.nearestTarget = best;
 
@@ -1965,30 +1439,17 @@
       }
     }
 
-    // ============================================================
-    // 11. DRAWING HELPERS (RICH 1ST-CENTURY PROCEDURAL ART)
-    // ============================================================
     function drawOliveTree(x, y, scale = 1) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
       ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.beginPath();
-      ctx.ellipse(0, 26, 30, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#5c4033';
-      ctx.fillRect(-6, -4, 12, 30);
+      ctx.beginPath(); ctx.ellipse(0, 26, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5c4033'; ctx.fillRect(-6, -4, 12, 30);
       ctx.fillStyle = '#3f6212';
-      ctx.beginPath();
-      ctx.arc(-16, -12, 18, 0, Math.PI * 2);
-      ctx.arc(16, -10, 17, 0, Math.PI * 2);
-      ctx.arc(0, -24, 22, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(-16, -12, 18, 0, Math.PI * 2); ctx.arc(16, -10, 17, 0, Math.PI * 2); ctx.arc(0, -24, 22, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#65a30d';
-      ctx.beginPath();
-      ctx.arc(-6, -25, 13, 0, Math.PI * 2);
-      ctx.arc(9, -16, 10, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(-6, -25, 13, 0, Math.PI * 2); ctx.arc(9, -16, 10, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1996,36 +1457,14 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.beginPath();
-      ctx.ellipse(0, 12, 11, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Handles
-      ctx.strokeStyle = '#57534e';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(-9, -3, 4.5, Math.PI * 0.6, Math.PI * 1.4);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(9, -3, 4.5, -Math.PI * 0.4, Math.PI * 0.4);
-      ctx.stroke();
-
-      ctx.fillStyle = '#a8a29e';
-      ctx.strokeStyle = '#57534e';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-7, -10);
-      ctx.quadraticCurveTo(-13, 0, -8, 11);
-      ctx.lineTo(8, 11);
-      ctx.quadraticCurveTo(13, 0, 7, -10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.ellipse(0, 12, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-9, -3, 4.5, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(9, -3, 4.5, -Math.PI * 0.4, Math.PI * 0.4); ctx.stroke();
+      ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#57534e'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-7, -10); ctx.quadraticCurveTo(-13, 0, -8, 11); ctx.lineTo(8, 11); ctx.quadraticCurveTo(13, 0, 7, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = mode === 'wine' ? '#7e22ce' : mode === 'water' ? '#0ea5e9' : '#44403c';
-      ctx.beginPath();
-      ctx.ellipse(0, -10, 6.5, 2.8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -10, 6.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -2033,471 +1472,171 @@
       const bob = opts.bob ? Math.sin(state.time * 7) * 2 : 0;
       ctx.save();
       ctx.translate(x, y + bob);
-
-      // Soft shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-      ctx.beginPath();
-      ctx.ellipse(0, 15, 13, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Golden halo for Jesus
+      ctx.beginPath(); ctx.ellipse(0, 15, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
       if (opts.halo) {
         ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
-        ctx.beginPath();
-        ctx.arc(0, -14, 18, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -14, 18, 0, Math.PI * 2); ctx.fill();
       }
-
-      // Tunic / Robe
-      ctx.fillStyle = robeColor || '#78716c';
-      ctx.strokeStyle = '#292524';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-9, -6);
-      ctx.lineTo(9, -6);
-      ctx.lineTo(12, 14);
-      ctx.lineTo(-12, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Waist sash
+      ctx.fillStyle = robeColor || '#78716c'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(9, -6); ctx.lineTo(12, 14); ctx.lineTo(-12, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = opts.halo ? '#d97706' : 'rgba(255,255,255,0.22)';
       ctx.fillRect(-10, 2, 20, 3.5);
-
-      // Headcloth BEHIND head so face is never covered
       if (opts.headcloth) {
         ctx.fillStyle = opts.headcloth;
-        ctx.beginPath();
-        ctx.arc(0, -13, 10.5, Math.PI * 0.9, Math.PI * 2.1);
-        ctx.lineTo(10, -4);
-        ctx.lineTo(-10, -4);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -13, 10.5, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(10, -4); ctx.lineTo(-10, -4); ctx.closePath(); ctx.fill();
       }
-
-      // Face
-      ctx.fillStyle = '#f1c27d';
-      ctx.strokeStyle = '#5c4033';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.arc(0, -12, 8.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Top hair or forehead band
+      ctx.fillStyle = '#f1c27d'; ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(0, -12, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = opts.headcloth ? opts.headcloth : '#3b2f2f';
-      ctx.beginPath();
-      ctx.arc(0, -14, 8, Math.PI * 1.08, Math.PI * 1.92);
-      ctx.fill();
-
-      // Eyes
+      ctx.beginPath(); ctx.arc(0, -14, 8, Math.PI * 1.08, Math.PI * 1.92); ctx.fill();
       ctx.fillStyle = '#1c1917';
-      ctx.beginPath();
-      ctx.arc(-2.6, -11.8, 1.15, 0, Math.PI * 2);
-      ctx.arc(2.6, -11.8, 1.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Highlighted ! marker
+      ctx.beginPath(); ctx.arc(-2.6, -11.8, 1.15, 0, Math.PI * 2); ctx.arc(2.6, -11.8, 1.15, 0, Math.PI * 2); ctx.fill();
       if (opts.marker) {
         const my = -32 + Math.sin(state.time * 5) * 3;
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        ctx.arc(0, my, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = '#fffbeb';
-        ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('!', 0, my + 4);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, my, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', 0, my + 4);
       }
-
       if (label) {
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.textAlign = 'center';
+        ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
         const tw = ctx.measureText(label).width;
         ctx.fillStyle = 'rgba(28, 25, 23, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(-tw / 2 - 5, 19, tw + 10, 15, 6);
-        ctx.fill();
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillText(label, 0, 30);
+        ctx.beginPath(); ctx.roundRect(-tw / 2 - 5, 19, tw + 10, 15, 6); ctx.fill();
+        ctx.fillStyle = '#fef3c7'; ctx.fillText(label, 0, 30);
       }
-
       ctx.restore();
     }
 
-    // ============================================================
-    // 12. RENDER LOOP
-    // ============================================================
     function render() {
-      const w = state.width;
-      const h = state.height;
-      const cx = w / 2;
-      const cy = h / 2;
+      const w = state.width, h = state.height, cx = w / 2, cy = h / 2;
       ctx.clearRect(0, 0, w, h);
 
       if (state.scene === 1) {
-        // Sea of Galilee with warm morning sun glow
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.72);
-        sky.addColorStop(0, '#0284c7');
-        sky.addColorStop(0.55, '#38bdf8');
-        sky.addColorStop(1, '#fef3c7');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.72);
-
-        // Morning sun
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.72);
         const sunGrad = ctx.createRadialGradient(w * 0.22, cy * 0.34, 8, w * 0.22, cy * 0.34, 72);
-        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-        sunGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(w * 0.22, cy * 0.34, 72, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Distant layered hills
-        ctx.fillStyle = '#4d7c0f';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.6);
-        ctx.quadraticCurveTo(w * 0.25, cy * 0.28, w * 0.55, cy * 0.55);
-        ctx.quadraticCurveTo(w * 0.82, cy * 0.34, w, cy * 0.54);
-        ctx.lineTo(w, cy * 0.72);
-        ctx.lineTo(0, cy * 0.72);
-        ctx.closePath();
-        ctx.fill();
-
-        // Water with gentle gradient
+        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)'); sunGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(w * 0.22, cy * 0.34, 72, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.moveTo(0, cy * 0.6); ctx.quadraticCurveTo(w * 0.25, cy * 0.28, w * 0.55, cy * 0.55); ctx.quadraticCurveTo(w * 0.82, cy * 0.34, w, cy * 0.54); ctx.lineTo(w, cy * 0.72); ctx.lineTo(0, cy * 0.72); ctx.closePath(); ctx.fill();
         const water = ctx.createLinearGradient(0, cy * 0.56, 0, cy + 12);
-        water.addColorStop(0, '#0369a1');
-        water.addColorStop(1, '#0284c7');
-        ctx.fillStyle = water;
-        ctx.fillRect(0, cy * 0.56, w, cy * 0.55);
-
-        // Shimmering ripples
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.4)';
-        ctx.lineWidth = 2;
+        water.addColorStop(0, '#0369a1'); water.addColorStop(1, '#0284c7');
+        ctx.fillStyle = water; ctx.fillRect(0, cy * 0.56, w, cy * 0.55);
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.4)'; ctx.lineWidth = 2;
         for (let i = 0; i < 7; i++) {
-          const rx = ((state.time * 22 + i * 150) % (w + 120)) - 60;
-          const ry = cy * 0.62 + i * 15;
-          ctx.beginPath();
-          ctx.moveTo(rx, ry);
-          ctx.lineTo(rx + 46, ry);
-          ctx.stroke();
+          const rx = ((state.time * 22 + i * 150) % (w + 120)) - 60, ry = cy * 0.62 + i * 15;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 46, ry); ctx.stroke();
         }
-
-        // Sandy shore
-        ctx.fillStyle = '#e7d5a8';
-        ctx.beginPath();
-        ctx.moveTo(0, cy + 5);
-        ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        // Soft foam edge along shoreline
-        ctx.strokeStyle = 'rgba(240, 249, 255, 0.65)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, cy + 5);
-        ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12);
-        ctx.stroke();
-
-        // Wooden fishing boat with planks & mast
-        const bx = cx + 135 * Math.min(1, w / 560);
-        const by = cy - 16;
-        ctx.save();
-        ctx.translate(bx, by + Math.sin(state.time * 2.2) * 2.5);
-        ctx.fillStyle = '#78350f';
-        ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-48, 0);
-        ctx.quadraticCurveTo(0, 26, 48, 0);
-        ctx.lineTo(38, -10);
-        ctx.lineTo(-38, -10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Hull plank lines
-        ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-42, -2);
-        ctx.quadraticCurveTo(0, 14, 42, -2);
-        ctx.stroke();
-        // Mast & furled sail
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(-3, -52, 6, 44);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(-26, -42, 52, 10);
+        ctx.fillStyle = '#e7d5a8'; ctx.beginPath(); ctx.moveTo(0, cy + 5); ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(240, 249, 255, 0.65)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, cy + 5); ctx.quadraticCurveTo(cx, cy - 22, w, cy + 12); ctx.stroke();
+        const bx = cx + 135 * Math.min(1, w / 560), by = cy - 16;
+        ctx.save(); ctx.translate(bx, by + Math.sin(state.time * 2.2) * 2.5);
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-48, 0); ctx.quadraticCurveTo(0, 26, 48, 0); ctx.lineTo(38, -10); ctx.lineTo(-38, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-42, -2); ctx.quadraticCurveTo(0, 14, 42, -2); ctx.stroke();
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-3, -52, 6, 44);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(-26, -42, 52, 10);
         ctx.restore();
-
-        // Draped fishing net on the shore
-        const nx = cx - 80 * Math.min(1, w / 560);
-        const ny = cy + 92;
-        ctx.save();
-        ctx.translate(nx, ny);
-        ctx.fillStyle = 'rgba(120, 113, 108, 0.25)';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 34, 15, -0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.1;
+        const nx = cx - 80 * Math.min(1, w / 560), ny = cy + 92;
+        ctx.save(); ctx.translate(nx, ny);
+        ctx.fillStyle = 'rgba(120, 113, 108, 0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 34, 15, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.1;
         for (let i = -24; i <= 24; i += 8) {
-          ctx.beginPath();
-          ctx.moveTo(i, -12);
-          ctx.lineTo(i + 8, 12);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(i + 8, -12);
-          ctx.lineTo(i, 12);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(i, -12); ctx.lineTo(i + 8, 12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(i + 8, -12); ctx.lineTo(i, 12); ctx.stroke();
         }
         ctx.restore();
-
-        // Fish baskets near the boat
         for (const offset of [-32, 4]) {
-          const fx = bx + offset;
-          const fy = cy + 48;
-          ctx.fillStyle = 'rgba(0,0,0,0.16)';
-          ctx.beginPath();
-          ctx.ellipse(fx, fy + 8, 13, 4, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#92400e';
-          ctx.strokeStyle = '#451a03';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(fx - 11, fy - 7, 22, 15, 5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.font = '12px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🐟', fx, fy - 2);
+          const fx = bx + offset, fy = cy + 48;
+          ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(fx, fy + 8, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(fx - 11, fy - 7, 22, 15, 5); ctx.fill(); ctx.stroke();
+          ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐟', fx, fy - 2);
         }
-
         drawOliveTree(62, cy + 15, 0.9);
       } else if (state.scene === 2) {
-        // Wedding at Cana courtyard with stone archway
-        ctx.fillStyle = '#e7e0d0';
-        ctx.fillRect(0, 0, w, h);
-
-        // Courtyard tile grid
-        ctx.strokeStyle = 'rgba(120, 113, 108, 0.22)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 48) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-        }
-        for (let y = 0; y < h; y += 48) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
-
-        // Back stone wall & archway
-        ctx.fillStyle = '#d6c5ae';
-        ctx.fillRect(0, 0, w, 62);
-
-        // Background houses & small festive wedding tents
-        ctx.fillStyle = '#c2a888';
-        ctx.fillRect(18, 12, 68, 50);
-        ctx.fillRect(w - 92, 14, 72, 48);
-        ctx.fillStyle = '#5c4033';
-        ctx.fillRect(18, 12, 68, 6);
-        ctx.fillRect(w - 92, 14, 72, 6);
-        // Side wedding tents
+        ctx.fillStyle = '#e7e0d0'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(120, 113, 108, 0.22)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.fillStyle = '#d6c5ae'; ctx.fillRect(0, 0, w, 62);
+        ctx.fillStyle = '#c2a888'; ctx.fillRect(18, 12, 68, 50); ctx.fillRect(w - 92, 14, 72, 48);
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(18, 12, 68, 6); ctx.fillRect(w - 92, 14, 72, 6);
         for (const tx of [108, w - 160]) {
-          ctx.fillStyle = '#fef3c7';
-          ctx.strokeStyle = '#9333ea';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(tx, 58);
-          ctx.lineTo(tx + 24, 24);
-          ctx.lineTo(tx + 48, 58);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#9333ea'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(tx, 58); ctx.lineTo(tx + 24, 24); ctx.lineTo(tx + 48, 58); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-
-        ctx.fillStyle = '#78716c';
-        ctx.beginPath();
-        ctx.arc(cx, 62, 46, Math.PI, 0);
-        ctx.fill();
-
-        // Festive striped canopy
+        ctx.fillStyle = '#78716c'; ctx.beginPath(); ctx.arc(cx, 62, 46, Math.PI, 0); ctx.fill();
         const cw = Math.min(w - 40, 420);
         for (let i = 0; i < 8; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#9333ea' : '#fef3c7';
           ctx.fillRect(cx - cw / 2 + i * (cw / 8), 0, cw / 8, 52);
         }
-        drawOliveTree(58, cy + 50, 0.85);
-        drawOliveTree(w - 58, cy + 60, 0.85);
+        drawOliveTree(58, cy + 50, 0.85); drawOliveTree(w - 58, cy + 60, 0.85);
       } else if (state.scene === 3) {
-        // Capernaum street with mudbrick houses & timber beams
-        ctx.fillStyle = '#d6c5ae';
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#d6c5ae'; ctx.fillRect(0, 0, w, h);
         const wallH = Math.max(70, cy * 0.42);
-        ctx.fillStyle = '#c2a888';
-        ctx.fillRect(0, 0, w, wallH);
-        // Timber roof beams
-        ctx.fillStyle = '#5c4033';
-        ctx.fillRect(0, 0, w, 10);
+        ctx.fillStyle = '#c2a888'; ctx.fillRect(0, 0, w, wallH);
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(0, 0, w, 10);
         for (let x = 20; x < w; x += 130) {
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(x, 22, 42, Math.max(48, wallH - 22));
-          ctx.fillStyle = '#451a03';
-          ctx.fillRect(x + 6, 28, 30, Math.max(42, wallH - 28));
-          // Market shop awning next to doorway
+          ctx.fillStyle = '#78350f'; ctx.fillRect(x, 22, 42, Math.max(48, wallH - 22));
+          ctx.fillStyle = '#451a03'; ctx.fillRect(x + 6, 28, 30, Math.max(42, wallH - 28));
           const awX = x + 48;
           if (awX + 52 < w) {
-            ctx.fillStyle = '#b45309';
-            ctx.fillRect(awX, 34, 52, 14);
-            ctx.fillStyle = '#fef3c7';
-            ctx.fillRect(awX + 10, 34, 10, 14);
-            ctx.fillRect(awX + 32, 34, 10, 14);
-            // Small spice/pottery counter
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(awX + 4, wallH - 18, 44, 18);
+            ctx.fillStyle = '#b45309'; ctx.fillRect(awX, 34, 52, 14);
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(awX + 10, 34, 10, 14); ctx.fillRect(awX + 32, 34, 10, 14);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(awX + 4, wallH - 18, 44, 18);
           }
         }
-        // Crowd
-        for (const c of s3Crowd) {
-          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
-        }
+        for (const c of s3Crowd) drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
         if (state.s3.healPulse > 0) {
           const jesus = s3Entities.find((e) => e.id === 'jesus');
           if (jesus) {
-            ctx.strokeStyle = `rgba(251, 191, 36, ${state.s3.healPulse})`;
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(jesus.x, jesus.y, (1 - state.s3.healPulse) * 140 + 20, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.strokeStyle = `rgba(251, 191, 36, ${state.s3.healPulse})`; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.arc(jesus.x, jesus.y, (1 - state.s3.healPulse) * 140 + 20, 0, Math.PI * 2); ctx.stroke();
           }
         }
       } else if (state.scene === 4) {
-        // Sermon on the Mount
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.68);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(1, '#fef3c7');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.68);
-
-        ctx.fillStyle = '#0ea5e9';
-        ctx.fillRect(0, cy * 0.5, w, cy * 0.16);
-
-        ctx.fillStyle = '#65a30d';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.6);
-        ctx.quadraticCurveTo(cx, cy * 0.36, w, cy * 0.62);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#84cc16';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.85);
-        ctx.quadraticCurveTo(cx, cy * 0.65, w, cy * 0.88);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        drawOliveTree(68, cy - 20, 0.9);
-        drawOliveTree(w - 68, cy - 12, 0.9);
-        drawOliveTree(cx - 190, cy - 35, 0.65);
-        drawOliveTree(cx + 185, cy - 30, 0.65);
-        drawOliveTree(125, cy - 42, 0.58);
-        drawOliveTree(w - 130, cy - 40, 0.58);
-
-        for (const c of s4Crowd) {
-          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth || '#e7e0d0' });
-        }
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.68);
+        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, cy * 0.5, w, cy * 0.16);
+        ctx.fillStyle = '#65a30d'; ctx.beginPath(); ctx.moveTo(0, cy * 0.6); ctx.quadraticCurveTo(cx, cy * 0.36, w, cy * 0.62); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#84cc16'; ctx.beginPath(); ctx.moveTo(0, cy * 0.85); ctx.quadraticCurveTo(cx, cy * 0.65, w, cy * 0.88); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        drawOliveTree(68, cy - 20, 0.9); drawOliveTree(w - 68, cy - 12, 0.9);
+        drawOliveTree(cx - 190, cy - 35, 0.65); drawOliveTree(cx + 185, cy - 30, 0.65);
+        drawOliveTree(125, cy - 42, 0.58); drawOliveTree(w - 130, cy - 40, 0.58);
+        for (const c of s4Crowd) drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth || '#e7e0d0' });
       } else if (state.scene === 5) {
-        // Feeding the 5,000
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.65);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(1, '#fef3c7');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.65);
-
-        ctx.fillStyle = '#0ea5e9';
-        ctx.fillRect(0, cy * 0.52, w, cy * 0.14);
-
-        ctx.fillStyle = '#65a30d';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.62);
-        ctx.quadraticCurveTo(cx, cy * 0.4, w, cy * 0.64);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#84cc16';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.84);
-        ctx.quadraticCurveTo(cx, cy * 0.66, w, cy * 0.86);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        drawOliveTree(72, cy - 15, 0.9);
-        drawOliveTree(w - 76, cy - 10, 0.9);
-        drawOliveTree(cx - 195, cy - 32, 0.62);
-        drawOliveTree(cx + 190, cy - 28, 0.62);
-        drawOliveTree(130, cy - 38, 0.55);
-        drawOliveTree(w - 135, cy - 36, 0.55);
-
-        for (const c of s5Crowd) {
-          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
-        }
-
-        // Hungry thought bubbles -> Happy speech bubbles (😊❤️)
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.65);
+        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, cy * 0.52, w, cy * 0.14);
+        ctx.fillStyle = '#65a30d'; ctx.beginPath(); ctx.moveTo(0, cy * 0.62); ctx.quadraticCurveTo(cx, cy * 0.4, w, cy * 0.64); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#84cc16'; ctx.beginPath(); ctx.moveTo(0, cy * 0.84); ctx.quadraticCurveTo(cx, cy * 0.66, w, cy * 0.86); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        drawOliveTree(72, cy - 15, 0.9); drawOliveTree(w - 76, cy - 10, 0.9);
+        drawOliveTree(cx - 195, cy - 32, 0.62); drawOliveTree(cx + 190, cy - 28, 0.62);
+        drawOliveTree(130, cy - 38, 0.55); drawOliveTree(w - 135, cy - 36, 0.55);
+        for (const c of s5Crowd) drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
         for (const g of s5Groups) {
-          const bx = g.x;
-          const by = g.y - 46 + Math.sin(state.time * 3 + g.x) * 2;
+          const bx = g.x, by = g.y - 46 + Math.sin(state.time * 3 + g.x) * 2;
           if (!g.fed) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-            ctx.strokeStyle = '#78716c';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.roundRect(bx - 22, by - 14, 44, 24, 12);
-            ctx.fill();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(bx - 4, by + 13, 3.5, 0, Math.PI * 2);
-            ctx.arc(bx - 8, by + 19, 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.font = '13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('😟🍞', bx, by + 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)'; ctx.strokeStyle = '#78716c'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(bx - 22, by - 14, 44, 24, 12); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(bx - 4, by + 13, 3.5, 0, Math.PI * 2); ctx.arc(bx - 8, by + 19, 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('😟🍞', bx, by + 2);
           } else {
-            ctx.fillStyle = '#fef3c7';
-            ctx.strokeStyle = '#d97706';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(bx - 24, by - 14, 48, 25, 10);
-            ctx.fill();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(bx - 4, by + 11);
-            ctx.lineTo(bx + 2, by + 18);
-            ctx.lineTo(bx + 6, by + 11);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.font = '13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('😊❤️', bx, by + 3);
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(bx - 24, by - 14, 48, 25, 10); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(bx - 4, by + 11); ctx.lineTo(bx + 2, by + 18); ctx.lineTo(bx + 6, by + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('😊❤️', bx, by + 3);
           }
         }
-
-        // Flying bread & fish animation
         if (state.s5.distributing) {
-          ctx.font = '20px sans-serif';
-          ctx.textAlign = 'center';
+          ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
           for (const f of state.s5.flyers) {
             if (f.t > 0 && f.t < 1) {
               const px = f.sx + (f.tx - f.sx) * f.t;
@@ -2507,238 +1646,91 @@
           }
         }
       } else if (state.scene === 6) {
-        const sx = Math.min(1, w / 560);
-        const sy = Math.min(1, h / 440);
-        // Stormy night sky
+        const sx = Math.min(1, w / 560), sy = Math.min(1, h / 440);
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.8);
-        sky.addColorStop(0, '#0f172a');
-        sky.addColorStop(1, '#1e3a8a');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.8);
-
-        // Glowing moon
-        const mx = w * 0.78;
-        const my = cy * 0.28;
+        sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.8);
+        const mx = w * 0.78, my = cy * 0.28;
         const mGlow = ctx.createRadialGradient(mx, my, 8, mx, my, 80);
-        mGlow.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
-        mGlow.addColorStop(0.4, 'rgba(254, 249, 195, 0.2)');
-        mGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
-        ctx.fillStyle = mGlow;
-        ctx.beginPath();
-        ctx.arc(mx, my, 80, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Dark rolling sea
+        mGlow.addColorStop(0, 'rgba(254, 249, 195, 0.95)'); mGlow.addColorStop(0.4, 'rgba(254, 249, 195, 0.2)'); mGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = mGlow; ctx.beginPath(); ctx.arc(mx, my, 80, 0, Math.PI * 2); ctx.fill();
         const sea = ctx.createLinearGradient(0, cy * 0.72, 0, h);
-        sea.addColorStop(0, '#1e3a8a');
-        sea.addColorStop(0.5, '#0c4a6e');
-        sea.addColorStop(1, '#082f49');
-        ctx.fillStyle = sea;
-        ctx.fillRect(0, cy * 0.72, w, h - cy * 0.72);
-
-        // Animated waves
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.34)';
-        ctx.lineWidth = 2.4;
+        sea.addColorStop(0, '#1e3a8a'); sea.addColorStop(0.5, '#0c4a6e'); sea.addColorStop(1, '#082f49');
+        ctx.fillStyle = sea; ctx.fillRect(0, cy * 0.72, w, h - cy * 0.72);
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.34)'; ctx.lineWidth = 2.4;
         for (let i = 0; i < 8; i++) {
-          const wy = cy * 0.82 + i * 24;
-          const wx = ((state.time * (28 + (i % 3) * 8) + i * 110) % (w + 160)) - 80;
-          ctx.beginPath();
-          ctx.moveTo(wx, wy);
-          ctx.quadraticCurveTo(wx + 24, wy - 7, wx + 48, wy);
-          ctx.stroke();
+          const wy = cy * 0.82 + i * 24, wx = ((state.time * (28 + (i % 3) * 8) + i * 110) % (w + 160)) - 80;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 24, wy - 7, wx + 48, wy); ctx.stroke();
         }
-
-        // Subtle glowing path on water once unlocked
         if (state.s6.canWalkWater && !state.s6.reachedJesus) {
           ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
           ctx.fillRect(state.s6.boatRight, state.s6.jesusY - 14, state.s6.jesusX - state.s6.boatRight, 28);
         }
-
-        // Detailed wooden boat holding all 12 disciples
-        const boatCenterX = cx - 95 * sx;
-        const boatCenterY = cy + 62 * sy;
-        const bob = Math.sin(state.time * 2.6) * 2.5;
-        ctx.save();
-        ctx.translate(boatCenterX, boatCenterY + bob);
-
-        // Mast, rigging & rolled sail
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(-3, -86, 6, 78);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(-46, -74, 92, 12);
-        ctx.strokeStyle = 'rgba(254, 243, 199, 0.5)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, -82); ctx.lineTo(-105 * sx, -14);
-        ctx.moveTo(0, -82); ctx.lineTo(105 * sx, -14);
-        ctx.stroke();
-
-        // Hull shape
-        ctx.fillStyle = '#78350f';
-        ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-134 * sx, -14);
-        ctx.lineTo(134 * sx, -14);
-        ctx.quadraticCurveTo(122 * sx, 38 * sy, 92 * sx, 40 * sy);
-        ctx.lineTo(-92 * sx, 40 * sy);
-        ctx.quadraticCurveTo(-122 * sx, 38 * sy, -134 * sx, -14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Deck planks
-        ctx.strokeStyle = 'rgba(69, 26, 3, 0.48)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-124 * sx, 6 * sy); ctx.lineTo(124 * sx, 6 * sy);
-        ctx.moveTo(-112 * sx, 22 * sy); ctx.lineTo(112 * sx, 22 * sy);
-        ctx.stroke();
+        const boatCenterX = cx - 95 * sx, boatCenterY = cy + 62 * sy, bob = Math.sin(state.time * 2.6) * 2.5;
+        ctx.save(); ctx.translate(boatCenterX, boatCenterY + bob);
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-3, -86, 6, 78);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(-46, -74, 92, 12);
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.5)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, -82); ctx.lineTo(-105 * sx, -14); ctx.moveTo(0, -82); ctx.lineTo(105 * sx, -14); ctx.stroke();
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-134 * sx, -14); ctx.lineTo(134 * sx, -14); ctx.quadraticCurveTo(122 * sx, 38 * sy, 92 * sx, 40 * sy); ctx.lineTo(-92 * sx, 40 * sy); ctx.quadraticCurveTo(-122 * sx, 38 * sy, -134 * sx, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(69, 26, 3, 0.48)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-124 * sx, 6 * sy); ctx.lineTo(124 * sx, 6 * sy); ctx.moveTo(-112 * sx, 22 * sy); ctx.lineTo(112 * sx, 22 * sy); ctx.stroke();
         ctx.restore();
-
-        // Draw the 11 other disciples seated inside the boat
-        for (const d of s6Disciples) {
-          drawAvatar(d.x, d.y + bob, d.robe, null, { headcloth: '#e7e0d0' });
-        }
+        for (const d of s6Disciples) drawAvatar(d.x, d.y + bob, d.robe, null, { headcloth: '#e7e0d0' });
       } else if (state.scene === 7) {
-        // High mountain peak sky
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.85);
-        sky.addColorStop(0, '#0284c7');
-        sky.addColorStop(0.55, '#bae6fd');
-        sky.addColorStop(1, '#fef9c3');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, cy * 0.85);
-
-        // Drifting clouds
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.85);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
         for (let i = 0; i < 4; i++) {
-          const clx = ((state.time * (10 + i * 3) + i * 240) % (w + 180)) - 90;
-          const cly = cy * 0.24 + (i % 2) * 38;
-          ctx.beginPath();
-          ctx.arc(clx, cly, 24, 0, Math.PI * 2);
-          ctx.arc(clx + 22, cly - 8, 28, 0, Math.PI * 2);
-          ctx.arc(clx + 48, cly, 22, 0, Math.PI * 2);
-          ctx.fill();
+          const clx = ((state.time * (10 + i * 3) + i * 240) % (w + 180)) - 90, cly = cy * 0.24 + (i % 2) * 38;
+          ctx.beginPath(); ctx.arc(clx, cly, 24, 0, Math.PI * 2); ctx.arc(clx + 22, cly - 8, 28, 0, Math.PI * 2); ctx.arc(clx + 48, cly, 22, 0, Math.PI * 2); ctx.fill();
         }
-
-        // Distant mountain ridges
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.8);
-        ctx.lineTo(w * 0.22, cy * 0.48);
-        ctx.lineTo(w * 0.46, cy * 0.75);
-        ctx.lineTo(w * 0.74, cy * 0.44);
-        ctx.lineTo(w, cy * 0.72);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        // Sunlit rocky summit plateau
-        ctx.fillStyle = '#a8a29e';
-        ctx.beginPath();
-        ctx.moveTo(0, cy * 0.82);
-        ctx.quadraticCurveTo(cx, cy * 0.56, w, cy * 0.82);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#d6d3d1';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 40, Math.min(w * 0.45, 290), 88, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        drawOliveTree(62, cy + 28, 0.82);
-        drawOliveTree(w - 64, cy + 32, 0.82);
-
-        // Radiant Transfiguration light glow
+        ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(0, cy * 0.8); ctx.lineTo(w * 0.22, cy * 0.48); ctx.lineTo(w * 0.46, cy * 0.75); ctx.lineTo(w * 0.74, cy * 0.44); ctx.lineTo(w, cy * 0.72); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#a8a29e'; ctx.beginPath(); ctx.moveTo(0, cy * 0.82); ctx.quadraticCurveTo(cx, cy * 0.56, w, cy * 0.82); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#d6d3d1'; ctx.beginPath(); ctx.ellipse(cx, cy + 40, Math.min(w * 0.45, 290), 88, 0, 0, Math.PI * 2); ctx.fill();
+        drawOliveTree(62, cy + 28, 0.82); drawOliveTree(w - 64, cy + 32, 0.82);
         if (state.s7.transfigured) {
           const g = Number.isFinite(state.s7.glow) ? state.s7.glow : 0;
           const grad = ctx.createRadialGradient(cx, cy - 22, 10, cx, cy - 22, 190);
-          grad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * g})`);
-          grad.addColorStop(0.45, `rgba(253, 224, 71, ${0.42 * g})`);
-          grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy - 22, 190, 0, Math.PI * 2);
-          ctx.fill();
+          grad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * g})`); grad.addColorStop(0.45, `rgba(253, 224, 71, ${0.42 * g})`); grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy - 22, 190, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (state.scene === 8) {
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.65);
+        sky.addColorStop(0, '#475569'); sky.addColorStop(1, '#fed7aa');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.65);
+        ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, cy * 0.55, w, h - cy * 0.55);
+        const tx = cx + 110 * Math.min(1, w / 560), ty = cy - 30 * Math.min(1, h / 440);
+        ctx.fillStyle = '#78716c';
+        ctx.beginPath(); ctx.moveTo(tx - 95, cy * 0.55); ctx.quadraticCurveTo(tx, cy * 0.22, tx + 110, cy * 0.55); ctx.lineTo(tx + 110, ty + 32); ctx.lineTo(tx - 95, ty + 32); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath(); ctx.arc(tx, ty + 6, 30, Math.PI, 0); ctx.lineTo(tx + 30, ty + 32); ctx.lineTo(tx - 30, ty + 32); ctx.closePath(); ctx.fill();
+        drawOliveTree(68, cy - 8, 0.85); drawOliveTree(w - 64, cy + 40, 0.85);
       }
 
-      // Draw scene entities
       for (const ent of getCurrentEntities()) {
         if (state.scene === 7 && ent.prophet) {
           if (!state.s7.transfigured) continue;
           const p = state.s7.prophetAnim;
-          const ease = 1 - Math.pow(1 - p, 3); // smooth ease-out
+          const ease = 1 - Math.pow(1 - p, 3);
           const dropY = ent.y - (1 - ease) * 48;
-
           ctx.save();
-          // Golden descending light beam
           const beam = ctx.createLinearGradient(ent.x, dropY - 120, ent.x, dropY + 26);
           beam.addColorStop(0, 'rgba(254, 240, 138, 0)');
           beam.addColorStop(0.5, `rgba(254, 240, 138, ${0.32 * ease})`);
           beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
-          ctx.fillStyle = beam;
-          ctx.fillRect(ent.x - 26, dropY - 120, 52, 146);
-
-          // Radiant aura around each prophet
+          ctx.fillStyle = beam; ctx.fillRect(ent.x - 26, dropY - 120, 52, 146);
           ctx.globalAlpha = ease;
           ctx.fillStyle = 'rgba(254, 249, 195, 0.45)';
-          ctx.beginPath();
-          ctx.arc(ent.x, dropY - 6, 26, 0, Math.PI * 2);
-          ctx.fill();
-
-          drawAvatar(ent.x, dropY, ent.robe, ent.name, {
-            halo: true,
-            headcloth: ent.headcloth,
-          });
+          ctx.beginPath(); ctx.arc(ent.x, dropY - 6, 26, 0, Math.PI * 2); ctx.fill();
+          drawAvatar(ent.x, dropY, ent.robe, ent.name, { halo: true, headcloth: ent.headcloth });
           ctx.restore();
           continue;
         }
 
-        if (ent.type === 'prop') {
-          if (ent.id === 'well') {
-            ctx.fillStyle = '#78716c';
-            ctx.beginPath();
-            ctx.arc(ent.x, ent.y, 22, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#0ea5e9';
-            ctx.beginPath();
-            ctx.arc(ent.x, ent.y, 15, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (ent.id === 'jars') {
-            const fillMode = state.s2.wineReady ? 'wine' : state.s2.jarsFilled ? 'water' : 'empty';
-            for (let i = 0; i < 6; i++) {
-              const jx = ent.x - 42 + (i % 3) * 32;
-              const jy = ent.y - 12 + Math.floor(i / 3) * 30;
-              drawStoneJar(jx, jy, fillMode);
-            }
-          } else if (ent.id === 'basket') {
-            ctx.fillStyle = '#92400e';
-            ctx.beginPath();
-            ctx.ellipse(ent.x, ent.y + 4, 18, 12, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#451a03';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-            if (state.s5.talkedBoy) {
-              ctx.font = '14px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText('🍞🐟', ent.x, ent.y + 2);
-            }
-          }
-          } else if (ent.id === 'tomb') {
-            const offset = state.s8.stoneRolled ? 44 : 0;
-            ctx.fillStyle = '#a8a29e';
-            ctx.strokeStyle = '#57534e';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(ent.x + offset, ent.y + 8, 24, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          if (state.scene === 8 && ent.lazarus) {
+        if (state.scene === 8 && ent.lazarus) {
           if (!state.s8.lazarusRaised) continue;
           const p = state.s8.lazarusWalk;
           const lx = ent.x - p * 42;
@@ -2746,10 +1738,28 @@
           drawAvatar(lx, ly, ent.robe, ent.name, { headcloth: ent.headcloth });
           continue;
         }
+
+        if (ent.type === 'prop') {
+          if (ent.id === 'well') {
+            ctx.fillStyle = '#78716c'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 15, 0, Math.PI * 2); ctx.fill();
+          } else if (ent.id === 'jars') {
+            const fillMode = state.s2.wineReady ? 'wine' : state.s2.jarsFilled ? 'water' : 'empty';
+            for (let i = 0; i < 6; i++) {
+              drawStoneJar(ent.x - 42 + (i % 3) * 32, ent.y - 12 + Math.floor(i / 3) * 30, fillMode);
+            }
+          } else if (ent.id === 'basket') {
+            ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 4, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6; ctx.stroke();
+            if (state.s5.talkedBoy) {
+              ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍞🐟', ent.x, ent.y + 2);
+            }
+          } else if (ent.id === 'tomb') {
+            const offset = state.s8.stoneRolled ? 44 : 0;
+            ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ent.x + offset, ent.y + 8, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
-          ctx.font = 'bold 11px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(28,25,23,0.72)';
+          ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,25,23,0.72)';
           ctx.fillText(ent.name, ent.x, ent.y + 34);
         } else {
           const isMarker =
@@ -2763,18 +1773,13 @@
             (state.scene === 5 && !state.s5.talkedBoy && ent.id === 'boy') ||
             (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus') ||
             (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus') ||
-            (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus')
+            (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus') ||
             (state.scene === 8 && !state.s8.talkedSisters && ent.id === 'martha') ||
             (state.scene === 8 && state.s8.talkedSisters && !state.s8.stoneRolled && ent.id === 'jesus');
-          drawAvatar(ent.x, ent.y, ent.robe, ent.name, {
-            halo: ent.halo,
-            headcloth: ent.headcloth,
-            marker: isMarker,
-          });
+          drawAvatar(ent.x, ent.y, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker });
         }
       }
 
-      // Draw Player (John in Scenes 1–5 & 7, Peter in Scene 6)
       if (state.inGame) {
         const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right;
         const playerLabel = state.scene === 6 ? 'Peter (You)' : 'John (You)';

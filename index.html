@@ -623,7 +623,7 @@
 
     let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
-    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [];
+    let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -778,6 +778,19 @@
           { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e' },
           { id: 'palm', name: 'Palm Branches', x: cx + 10 * sx, y: cy + 62 * sy, r: 22, type: 'prop' },
           { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy + 12 * sy, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
+        ];
+        const crowdPalette9 = ['#9a3412', '#6d28d9', '#3f6212', '#1e3a8a', '#7c2d12', '#475569', '#78350f', '#0f766e'];
+        s9Crowd = [
+          // Top side of the dusty road
+          { x: cx - 55 * sx, y: cy - 18, robe: crowdPalette9[0], headcloth: '#fef3c7', phase: 0.2 },
+          { x: cx + 0 * sx, y: cy - 22, robe: crowdPalette9[1], headcloth: '#e7e0d0', phase: 1.1 },
+          { x: cx + 52 * sx, y: cy - 16, robe: crowdPalette9[2], headcloth: '#fde68a', phase: 2.0 },
+          { x: cx + 105 * sx, y: cy - 20, robe: crowdPalette9[3], headcloth: '#d6c5ae', phase: 2.8 },
+          // Bottom side of the dusty road
+          { x: cx + 65 * sx, y: cy + 68, robe: crowdPalette9[4], headcloth: '#fef3c7', phase: 0.6 },
+          { x: cx + 118 * sx, y: cy + 72, robe: crowdPalette9[5], headcloth: '#e7e0d0', phase: 1.7 },
+          { x: cx + 168 * sx, y: cy + 64, robe: crowdPalette9[6], headcloth: '#fde68a', phase: 2.4 },
+          { x: cx + 150 * sx, y: cy + 20, robe: crowdPalette9[7], headcloth: '#d6c5ae', phase: 3.1 },
         ];
       }
     }
@@ -1570,6 +1583,44 @@
       ctx.restore();
     }
 
+    function drawDonkey(x, y, trotting = false) {
+      const bob = trotting ? Math.abs(Math.sin(state.time * 10)) * 3.5 : 0;
+      const legSwing = trotting ? Math.sin(state.time * 10) * 5 : 0;
+      ctx.save();
+      ctx.translate(x, y - bob);
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 18 + bob, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+      // Legs
+      ctx.strokeStyle = '#57534e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, 6); ctx.lineTo(-11 - legSwing, 17);
+      ctx.moveTo(-5, 6); ctx.lineTo(-5 + legSwing, 17);
+      ctx.moveTo(8, 6); ctx.lineTo(8 + legSwing, 17);
+      ctx.moveTo(13, 6); ctx.lineTo(13 - legSwing, 17);
+      ctx.stroke();
+      // Tail
+      ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-18, -2); ctx.quadraticCurveTo(-26, 2, -25, 10); ctx.stroke();
+      // Body
+      ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Saddle blanket (cloaks laid on the colt)
+      ctx.fillStyle = '#b45309'; ctx.fillRect(-9, -9, 16, 11);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(-9, -2, 16, 2.5);
+      // Neck & Head
+      ctx.fillStyle = '#78716c';
+      ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(22, -16); ctx.lineTo(28, -11); ctx.lineTo(19, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(26, -13, 7, 5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Long ears
+      ctx.beginPath(); ctx.ellipse(21, -22, 2.4, 6.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(24.5, -22, 2.4, 6.5, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Eye
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath(); ctx.arc(26.5, -14.5, 1.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawStoneJar(x, y, mode = 'empty') {
       ctx.save();
       ctx.translate(x, y);
@@ -1841,94 +1892,78 @@
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
+        // Draw larger Jerusalem crowd waving palm leaves
+        for (const c of s9Crowd) {
+          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
+          const wave = Math.sin(state.time * 5 + c.phase) * 0.32;
+          ctx.save();
+          ctx.translate(c.x + 11, c.y - 4);
+          ctx.rotate(wave - 0.25);
+          ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🌿', 0, -4);
+          ctx.restore();
+        }
       }
 
-      for (const ent of getCurrentEntities()) {
-        if (state.scene === 7 && ent.prophet) {
-          if (!state.s7.transfigured) continue;
-          const p = state.s7.prophetAnim;
-          const ease = 1 - Math.pow(1 - p, 3);
-          const dropY = ent.y - (1 - ease) * 48;
-          ctx.save();
-          const beam = ctx.createLinearGradient(ent.x, dropY - 120, ent.x, dropY + 26);
-          beam.addColorStop(0, 'rgba(254, 240, 138, 0)');
-          beam.addColorStop(0.5, `rgba(254, 240, 138, ${0.32 * ease})`);
-          beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
-          ctx.fillStyle = beam; ctx.fillRect(ent.x - 26, dropY - 120, 52, 146);
-          ctx.globalAlpha = ease;
-          ctx.fillStyle = 'rgba(254, 249, 195, 0.45)';
-          ctx.beginPath(); ctx.arc(ent.x, dropY - 6, 26, 0, Math.PI * 2); ctx.fill();
-          drawAvatar(ent.x, dropY, ent.robe, ent.name, { halo: true, headcloth: ent.headcloth });
-          ctx.restore();
-          continue;
-        }
+      // Draw Player (John)
+      drawAvatar(state.player.x, state.player.y, '#0369a1', 'John', { bob: state.keys.up || state.keys.down || state.keys.left || state.keys.right });
 
-        if (state.scene === 8 && ent.lazarus) {
-          if (!state.s8.lazarusRaised) continue;
-          const p = state.s8.lazarusWalk;
-          const lx = ent.x - p * 42;
-          const ly = ent.y + p * 48;
-          drawAvatar(lx, ly, ent.robe, ent.name, { headcloth: ent.headcloth });
-          continue;
-        }
+      // Draw current scene entities
+      for (const ent of getCurrentEntities()) {
+        if (state.scene === 8 && ent.lazarus && !state.s8.lazarusRaised) continue;
+
+        const isMarker =
+          (state.scene === 1 && ent.id === 'jesus') ||
+          (state.scene === 2 && ((ent.id === 'well' && !state.s2.hasWater) || (ent.id === 'jars' && state.s2.hasWater && !state.s2.jarsFilled) || (ent.id === 'jesus' && state.s2.jarsFilled && !state.s2.wineReady) || (ent.id === 'master' && state.s2.wineReady))) ||
+          (state.scene === 3 && ((ent.id === 'woman' && !state.s3.talkedWoman) || (ent.id === 'jesus' && state.s3.womanAtJesus && !state.s3.healed))) ||
+          (state.scene === 4 && ent.id === 'jesus') ||
+          (state.scene === 5 && ((ent.id === 'boy' && !state.s5.talkedBoy) || (ent.id === 'jesus' && state.s5.talkedBoy && !state.s5.distributing && !state.s5.distributed))) ||
+          (state.scene === 6 && ent.id === 'jesus' && !state.s6.reachedJesus) ||
+          (state.scene === 7 && ent.id === 'jesus' && !state.s7.transfigured) ||
+          (state.scene === 8 && ((ent.id === 'martha' && !state.s8.talkedSisters) || (ent.id === 'jesus' && state.s8.talkedSisters && !state.s8.commandedStone) || (ent.id === 'tomb' && state.s8.commandedStone && !state.s8.stoneRolled))) ||
+          (state.scene === 9 && ((ent.id === 'peter9' && !state.s9.talkedDisciples) || (ent.id === 'palm' && state.s9.talkedDisciples && !state.s9.palmLaid) || (ent.id === 'jesus' && state.s9.palmLaid && !state.s9.riding)));
 
         if (ent.type === 'prop') {
-          if (ent.id === 'well') {
-            ctx.fillStyle = '#78716c'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 22, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 15, 0, Math.PI * 2); ctx.fill();
-          } else if (ent.id === 'jars') {
-            const fillMode = state.s2.wineReady ? 'wine' : state.s2.jarsFilled ? 'water' : 'empty';
-            for (let i = 0; i < 6; i++) {
-              drawStoneJar(ent.x - 42 + (i % 3) * 32, ent.y - 12 + Math.floor(i / 3) * 30, fillMode);
-            }
-          } else if (ent.id === 'basket') {
-            ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 4, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6; ctx.stroke();
-            if (state.s5.talkedBoy) {
-              ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍞🐟', ent.x, ent.y + 2);
-            }
-          } else if (ent.id === 'tomb') {
-            const offset = state.s8.stoneRolled ? 44 : state.s8.pushingStone ? state.s8.pushAnim * 44 : 0;
-            ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(ent.x + offset, ent.y + 8, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (state.scene === 8 && state.s8.commandedStone && !state.s8.stoneRolled && !state.s8.pushingStone) {
-              const my = ent.y - 26 + Math.sin(state.time * 5) * 3;
+          if (ent.id === 'palm') {
+            ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🌿', ent.x, ent.y + 6);
+            if (isMarker) {
+              const my = ent.y - 22 + Math.sin(state.time * 5) * 3;
               ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
               ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
             }
-          } else if (ent.id === 'palm') {
+          } else if (ent.id === 'well') {
+            ctx.fillStyle = '#78716c'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(ent.x, ent.y, 13, 0, Math.PI * 2); ctx.fill();
+          } else if (ent.id === 'jars') {
+            const mode = state.s2.wineReady ? 'wine' : state.s2.jarsFilled ? 'water' : 'empty';
+            for (let i = 0; i < 6; i++) {
+              drawStoneJar(ent.x - 36 + (i % 3) * 36, ent.y - 12 + Math.floor(i / 3) * 28, mode);
+            }
+          } else if (ent.id === 'basket') {
             ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(state.s9.palmLaid ? '✨🌿' : '🌿', ent.x, ent.y + 8);
+            ctx.fillText(state.s5.distributed ? '🧺' : state.s5.talkedBoy ? '🍞' : '🧺', ent.x, ent.y + 8);
+          } else if (ent.id === 'tomb') {
+            const ox = state.s8.stoneRolled ? 48 : state.s8.pushingStone ? state.s8.pushAnim * 48 : 0;
+            ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ent.x + ox, ent.y + 10, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
-          ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,25,23,0.72)';
-          ctx.fillText(ent.name, ent.x, ent.id === 'tomb' ? ent.y + 46 : ent.y + 34);
+        } else if (state.scene === 9 && ent.id === 'jesus') {
+          drawDonkey(ent.x, ent.y + 10, state.s9.riding);
+          drawAvatar(ent.x, ent.y - 10, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker, bob: state.s9.riding });
         } else {
-          const isMarker =
-            (state.scene === 1 && ent.id === 'jesus') ||
-            (state.scene === 2 && !state.s2.jarsFilled && ent.id === 'well' && !state.s2.hasWater) ||
-            (state.scene === 2 && state.s2.jarsFilled && !state.s2.wineReady && ent.id === 'jesus') ||
-            (state.scene === 2 && state.s2.wineReady && ent.id === 'master') ||
-            (state.scene === 3 && !state.s3.talkedWoman && ent.id === 'woman') ||
-            (state.scene === 3 && state.s3.womanAtJesus && !state.s3.healed && ent.id === 'jesus') ||
-            (state.scene === 4 && ent.id === 'jesus') ||
-            (state.scene === 5 && !state.s5.talkedBoy && ent.id === 'boy') ||
-            (state.scene === 5 && state.s5.talkedBoy && !state.s5.distributed && ent.id === 'jesus') ||
-            (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus') ||
-            (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus') ||
-            (state.scene === 8 && !state.s8.talkedSisters && ent.id === 'martha') ||
-            (state.scene === 8 && state.s8.talkedSisters && !state.s8.commandedStone && ent.id === 'jesus') ||
-            (state.scene === 9 && !state.s9.talkedDisciples && ent.id === 'peter9') ||
-            (state.scene === 9 && state.s9.talkedDisciples && state.s9.palmLaid && !state.s9.riding && ent.id === 'jesus');
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker });
+          if (state.scene === 9 && ent.id === 'crowd9') {
+            const wave = Math.sin(state.time * 5.2) * 0.32;
+            ctx.save();
+            ctx.translate(ent.x + 11, ent.y - 4);
+            ctx.rotate(wave - 0.25);
+            ctx.font = '16px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🌿', 0, -4);
+            ctx.restore();
+          }
         }
-      }
-
-      if (state.inGame) {
-        const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right || state.s8.pushingStone || state.s8.johnWalkingBack;
-        const playerLabel = state.scene === 6 ? 'Peter (You)' : 'John (You)';
-        const playerRobe = state.scene === 6 ? '#0e7490' : '#0369a1';
-        drawAvatar(state.player.x, state.player.y, playerRobe, playerLabel, { bob: moving });
       }
     }
 

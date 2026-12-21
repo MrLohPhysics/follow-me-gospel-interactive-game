@@ -57,7 +57,7 @@
         Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–9</p>
+      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–10</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -130,6 +130,13 @@
             <div class="text-xs text-stone-600">Palm Sunday — Matthew 21:1–11</div>
           </div>
           <span id="badgeS9" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
+        <button data-scene="10" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 10: The Last Supper</div>
+            <div class="text-xs text-stone-600">Bread, Cup &amp; Betrayal — John 13 / Matt 26</div>
+          </div>
+          <span id="badgeS10" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
       </div>
 
@@ -346,7 +353,7 @@
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false },
       journal: [],
       score: 0,
     });
@@ -369,6 +376,7 @@
       s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 },
       s8: { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
       s9: { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 },
+      s10: { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false },
     };
 
     function showToast(msg) {
@@ -391,7 +399,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.progress = {
-            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false }, parsed.completed || {}),
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false }, parsed.completed || {}),
             journal: Array.isArray(parsed.journal) ? parsed.journal : [],
             score: Number(parsed.score) || 0,
           };
@@ -619,11 +627,35 @@
           journal: { id: 's9_q3', scene: 'Scene 9: The Triumphal Entry', ref: 'Matthew 21:9', note: '“Hosanna” means “Save us!”—the crowds praised Jesus as God’s promised King.' },
         },
       ],
+      10: [
+        {
+          question: 'What did Jesus break and share with his disciples to symbolize his body?',
+          options: ['Fish', 'Bread', 'Figs', 'Olives'],
+          correctIndex: 1,
+          explanation: 'Jesus took bread, gave thanks, broke it, and said, “This is my body given for you; do this in remembrance of me” (Luke 22:19).',
+          journal: { id: 's10_q1', scene: 'Scene 10: The Last Supper', ref: 'Luke 22:19', note: 'During the Last Supper, Jesus gave thanks and broke bread as a lasting sign of his love and sacrifice.' },
+        },
+        {
+          question: 'Which new command did Jesus give his disciples at the Last Supper?',
+          options: ['“Build a temple on this hill.”', '“Love one another. As I have loved you, so you must love one another.”', '“Return to fishing in Galilee.”', '“Never leave Jerusalem.”'],
+          correctIndex: 1,
+          explanation: 'Jesus taught that everyone would know his disciples by their love for one another (John 13:34–35).',
+          journal: { id: 's10_q2', scene: 'Scene 10: The Last Supper', ref: 'John 13:34', note: 'Jesus gave a new command: love one another with the same humble, serving love he showed us.' },
+        },
+        {
+          question: 'Which disciple slipped out into the night to betray Jesus?',
+          options: ['Peter', 'Andrew', 'Judas Iscariot', 'John'],
+          correctIndex: 2,
+          explanation: 'After receiving the piece of bread, Judas Iscariot went out immediately—and it was night (John 13:30).',
+          journal: { id: 's10_q3', scene: 'Scene 10: The Last Supper', ref: 'John 13:30', note: 'Even knowing Judas would betray him, Jesus remained calm, loving, and faithful to his mission.' },
+        },
+      ],
     };
 
     let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
     let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [], s9Disciples = [];
+    let s10Entities = [], s10Disciples = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -815,6 +847,29 @@
           { x: cx - 252 * sx, y: cy + 58, robe: dPalette9[9], headcloth: '#e7e0d0' },
         ];
       }
+      } else if (sceneNum === 10) {
+        state.s10 = { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false };
+        state.player.x = cx - 140 * sx;
+        state.player.y = cy + 95 * sy;
+        s10Entities = [
+          { id: 'jesus10', name: 'Jesus', x: cx, y: cy - 30 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'table10', name: 'Bread & Cup', x: cx, y: cy + 8 * sy, r: 26, type: 'prop' },
+          { id: 'peter10', name: 'Peter', x: cx - 105 * sx, y: cy - 22 * sy, r: 16, robe: '#0f766e' },
+          { id: 'judas10', name: 'Judas', x: cx + 115 * sx, y: cy - 18 * sy, r: 16, robe: '#52525b' },
+        ];
+        // Remaining 8 seated disciples around the Upper Room table
+        const dColors = ['#7c2d12', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412'];
+        s10Disciples = [
+          { x: cx - 65 * sx, y: cy - 26 * sy, robe: dColors[0], headcloth: '#e7e0d0' },
+          { x: cx - 35 * sx, y: cy - 28 * sy, robe: dColors[1], headcloth: '#d6c5ae' },
+          { x: cx + 38 * sx, y: cy - 28 * sy, robe: dColors[2], headcloth: '#fef3c7' },
+          { x: cx + 72 * sx, y: cy - 26 * sy, robe: dColors[3], headcloth: '#e7e0d0' },
+          { x: cx - 95 * sx, y: cy + 36 * sy, robe: dColors[4], headcloth: '#d6c5ae' },
+          { x: cx - 45 * sx, y: cy + 40 * sy, robe: dColors[5], headcloth: '#fef3c7' },
+          { x: cx + 45 * sx, y: cy + 40 * sy, robe: dColors[6], headcloth: '#e7e0d0' },
+          { x: cx + 95 * sx, y: cy + 36 * sy, robe: dColors[7], headcloth: '#d6c5ae' },
+        ];
+      }
     }
 
     function getCurrentEntities() {
@@ -827,6 +882,7 @@
       if (state.scene === 7) return s7Entities;
       if (state.scene === 8) return s8Entities;
       if (state.scene === 9) return s9Entities;
+      if (state.scene === 10) return s10Entities;
       return [];
     }
 
@@ -841,6 +897,7 @@
         7: 'The Transfiguration',
         8: 'Raising of Lazarus',
         9: 'The Triumphal Entry',
+        10: 'The Last Supper',
       };
       document.getElementById('hudSceneBadge').textContent = `Scene ${state.scene}`;
       document.getElementById('hudSceneTitle').textContent = titles[state.scene] || '';
@@ -888,10 +945,16 @@
         else if (!state.s9.riding) el.textContent = 'Speak to Jesus to begin the entry into Jerusalem.';
         else el.textContent = 'Hosanna! Jesus enters Jerusalem in peace!';
       }
-    }
+       } else if (state.scene === 10) {
+        if (!state.s10.talkedPeter && !state.s10.talkedJudas) el.textContent = 'Speak to Peter or Judas near the table in the Upper Room.';
+        else if (!state.s10.brokeBread) el.textContent = 'Interact with the Bread & Cup on the table.';
+        else if (!state.s10.betrayed) el.textContent = 'Speak to Jesus about what is about to happen.';
+        else if (state.s10.judasLeaving) el.textContent = 'Judas slips out into the night...';
+        else el.textContent = 'The Last Supper is complete.';
+      }
 
     function updateTitleBadges() {
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((n) => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
         if (!badge) return;
         if (state.progress.completed[n]) {
@@ -919,6 +982,7 @@
       state.s7 = { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 };
       state.s8 = { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
       state.s9 = { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 };
+      state.s10 = { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false };
 
       document.getElementById('titleScreen').classList.add('hidden');
       document.getElementById('sceneCompleteModal').classList.add('hidden');
@@ -948,6 +1012,9 @@
         openDialogue([{ speaker: 'Prologue: Raising of Lazarus', subtitle: 'John 11:1–17', avatarBg: '#6b21a8', text: 'In the village of Bethany, Mary and Martha were grieving deeply—their brother Lazarus had died and been in the tomb for four days. When Jesus arrived, he came carrying both deep compassion and resurrection power.' }], () => updateObjectiveText(), true);
       } else if (num === 9) {
         openDialogue([{ speaker: 'Prologue: The Triumphal Entry', subtitle: 'Matthew 21:1–9', avatarBg: '#15803d', text: 'As Jesus approached Jerusalem, crowds gathered along the dusty road from the Mount of Olives. Two disciples brought a young donkey—and the people prepared to welcome their King.' }], () => updateObjectiveText(), true);
+      }
+      } else if (num === 10) {
+        openDialogue([{ speaker: 'Prologue: The Last Supper', subtitle: 'John 13:1–5', avatarBg: '#92400e', text: 'On the night before his arrest, Jesus gathered his twelve disciples in a warm, candlelit Upper Room in Jerusalem to share the Passover meal together—knowing his hour had come.' }], () => updateObjectiveText(), true);
       }
     }
 
@@ -1009,6 +1076,7 @@
       else if (state.scene === 7) handleScene7Interaction(t);
       else if (state.scene === 8) handleScene8Interaction(t);
       else if (state.scene === 9) handleScene9Interaction(t);
+      else if (state.scene === 10) handleScene10Interaction(t);
     }
 
     function handleScene1Interaction(t) {
@@ -1208,6 +1276,41 @@
         }
       }
     }
+    function handleScene10Interaction(t) {
+      if (t.id === 'peter10') {
+        state.s10.talkedPeter = true;
+        updateObjectiveText();
+        openDialogue([{ speaker: 'Peter', subtitle: 'John 13:6–9', avatarBg: '#0f766e', text: '“It feels quiet and heavy in this room tonight... Did you see how humbly Jesus washed our feet?”' }]);
+      } else if (t.id === 'judas10') {
+        state.s10.talkedJudas = true;
+        updateObjectiveText();
+        openDialogue([{ speaker: 'Judas', subtitle: 'John 13:21–27', avatarBg: '#52525b', text: 'Judas keeps his eyes down by the shadows of the table, gripping his coin purse quietly.' }]);
+      } else if (t.id === 'table10') {
+        if (!state.s10.brokeBread) {
+          state.s10.brokeBread = true;
+          updateObjectiveText();
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'Luke 22:19–20', avatarBg: '#d97706', text: '“This is my body given for you; do this in remembrance of me. This cup is the new covenant in my blood, which is poured out for you.”' },
+            { speaker: 'Narrator', subtitle: 'John 13:34', avatarBg: '#78716c', text: 'Jesus also gave them a new command: “Love one another. As I have loved you, so you must love one another.”' },
+          ]);
+        } else {
+          openDialogue([{ speaker: 'Bread & Cup', subtitle: 'Luke 22:19', avatarBg: '#92400e', text: 'The broken bread and cup rest gently in the candlelight. Speak with Jesus now.' }]);
+        }
+      } else if (t.id === 'jesus10') {
+        if (!state.s10.brokeBread) {
+          openDialogue([{ speaker: 'Jesus', subtitle: 'Luke 22:19', avatarBg: '#d97706', text: '“Speak with Peter or Judas, then share the bread and cup at the table.”' }]);
+        } else if (!state.s10.betrayed) {
+          state.s10.betrayed = true;
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'John 13:21', avatarBg: '#d97706', text: '“Very truly I tell you, one of you is going to betray me.”' },
+            { speaker: 'Narrator', subtitle: 'John 13:26–30', avatarBg: '#52525b', text: 'The room fell hushed. After Jesus dipped a piece of bread and handed it to Judas Iscariot, Judas stood up quietly and slipped out into the night.' },
+          ], () => {
+            state.s10.judasLeaving = true;
+            updateObjectiveText();
+          });
+        }
+      }
+    }
 
     let activeQuiz = [];
     let quizIdx = 0;
@@ -1283,7 +1386,7 @@
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
       document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 9) {
+      if (state.scene < 10) {
         nextBtn.classList.remove('hidden');
         nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
       } else {
@@ -1337,7 +1440,7 @@
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
         state.progress = {
-          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false }, parsed.completed || {}),
+          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false }, parsed.completed || {}),
           journal: Array.isArray(parsed.journal) ? parsed.journal : [],
           score: Number(parsed.score) || 0,
         };
@@ -1372,7 +1475,7 @@
       updateTitleBadges();
     });
     document.getElementById('btnNextScene').addEventListener('click', () => {
-      if (state.scene < 9) startScene(state.scene + 1);
+      if (state.scene < 10) startScene(state.scene + 1);
     });
     document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
     document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
@@ -1509,6 +1612,18 @@
           openDialogue([{ speaker: 'Narrator', subtitle: 'Matthew 21:9–11', avatarBg: '#15803d', text: 'As Jesus rode down the palm-covered road into Jerusalem, the whole city was stirred and asked, “Who is this?” The crowds answered, “This is Jesus, the prophet from Nazareth in Galilee!”' }], () => startQuiz(9));
         }
       }
+       if (state.scene === 10 && state.s10.judasLeaving) {
+        const judas = s10Entities.find((e) => e.id === 'judas10');
+        if (judas) {
+          judas.x += 110 * dt;
+          if (judas.x > state.width + 24) {
+            state.s10.judasLeaving = false;
+            state.s10.judasGone = true;
+            updateObjectiveText();
+            openDialogue([{ speaker: 'Narrator', subtitle: 'John 13:30–31', avatarBg: '#92400e', text: 'The wooden door closed softly behind Judas—and it was night. Knowing everything that lay ahead, Jesus stayed calm and comforted his disciples.' }], () => startQuiz(10));
+          }
+        }
+      }
 
       if (!state.modalOpen && !state.s8.pushingStone && !state.s8.johnWalkingBack) {
         let mx = 0, my = 0;
@@ -1558,6 +1673,7 @@
           else if (state.scene === 7) topBound = cy - 42;
           else if (state.scene === 8) topBound = cy - 18;
           else if (state.scene === 9) topBound = cy - 10;
+          else if (state.scene === 10) topBound = cy - 42;
           const bottomBound = state.height < 430 ? 34 : 52;
           state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
           state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
@@ -1568,6 +1684,7 @@
         for (const ent of getCurrentEntities()) {
           // Scene 8: Do not let hidden Lazarus steal interaction focus from Tomb Stone
           if (state.scene === 8 && ent.lazarus) continue;
+          if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
           if (state.scene === 6 && ent.id === 'jesus' && !state.s6.canWalkWater) {
             if (state.player.x < state.s6.boatRight - 22) continue;
             best = ent;
@@ -1930,6 +2047,34 @@
           ctx.restore();
         }
       }
+      } else if (state.scene === 10) {
+        // Warm, candlelit Upper Room interior
+        ctx.fillStyle = '#292524'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#44403c'; ctx.fillRect(0, 0, w, cy * 0.62);
+        // Wooden floor planks
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(0, cy * 0.58, w, h - cy * 0.58);
+        ctx.strokeStyle = 'rgba(28, 25, 23, 0.35)'; ctx.lineWidth = 1.5;
+        for (let y = cy * 0.62; y < h; y += 26) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        // Night window showing deep blue sky & stars
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
+        ctx.fillRect(cx - 56, 22, 112, 62); ctx.strokeRect(cx - 56, 22, 112, 62);
+        // Exit door on the right (where Judas slips out)
+        ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 3;
+        ctx.fillRect(w - 78, cy * 0.25, 58, cy * 0.52); ctx.strokeRect(w - 78, cy * 0.25, 58, cy * 0.52);
+        // Soft warm lamplight glow
+        const lamp = ctx.createRadialGradient(cx, cy + 4, 24, cx, cy + 4, Math.min(w, h) * 0.52);
+        lamp.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+        lamp.addColorStop(1, 'rgba(28, 25, 23, 0)');
+        ctx.fillStyle = lamp; ctx.fillRect(0, 0, w, h);
+        // Long wooden supper table
+        const tw = Math.min(w - 80, 290);
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 12, tw, 36, 8); ctx.fill(); ctx.stroke();
+        // Other 8 seated disciples
+        for (const d of s10Disciples) drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
+      }
 
       // Draw Player (John)
       drawAvatar(state.player.x, state.player.y, '#0369a1', 'John', { bob: state.keys.up || state.keys.down || state.keys.left || state.keys.right });
@@ -1937,6 +2082,7 @@
       // Draw current scene entities
       for (const ent of getCurrentEntities()) {
         if (state.scene === 8 && ent.lazarus && !state.s8.lazarusRaised) continue;
+        if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
 
         const isMarker =
           (state.scene === 1 && ent.id === 'jesus') ||
@@ -1947,7 +2093,8 @@
           (state.scene === 6 && ent.id === 'jesus' && !state.s6.reachedJesus) ||
           (state.scene === 7 && ent.id === 'jesus' && !state.s7.transfigured) ||
           (state.scene === 8 && ((ent.id === 'martha' && !state.s8.talkedSisters) || (ent.id === 'jesus' && state.s8.talkedSisters && !state.s8.commandedStone) || (ent.id === 'tomb' && state.s8.commandedStone && !state.s8.stoneRolled))) ||
-          (state.scene === 9 && ((ent.id === 'peter9' && !state.s9.talkedDisciples) || (ent.id === 'palm' && state.s9.talkedDisciples && !state.s9.palmLaid) || (ent.id === 'jesus' && state.s9.palmLaid && !state.s9.riding)));
+          (state.scene === 9 && ((ent.id === 'peter9' && !state.s9.talkedDisciples) || (ent.id === 'palm' && state.s9.talkedDisciples && !state.s9.palmLaid) || (ent.id === 'jesus' && state.s9.palmLaid && !state.s9.riding))) ||
+          (state.scene === 10 && (((ent.id === 'peter10' || ent.id === 'judas10') && !state.s10.talkedPeter && !state.s10.talkedJudas) || (ent.id === 'table10' && (state.s10.talkedPeter || state.s10.talkedJudas) && !state.s10.brokeBread) || (ent.id === 'jesus10' && state.s10.brokeBread && !state.s10.betrayed)));
 
         if (ent.type === 'prop') {
           if (ent.id === 'palm') {
@@ -1974,6 +2121,16 @@
             const ox = state.s8.stoneRolled ? 48 : state.s8.pushingStone ? state.s8.pushAnim * 48 : 0;
             ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(ent.x + ox, ent.y + 10, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+           } else if (ent.id === 'table10') {
+            ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🍞  🍷', ent.x, ent.y + 4);
+            if (isMarker) {
+              const my = ent.y - 22 + Math.sin(state.time * 5) * 3;
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+              ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
+            }
           }
         } else if (state.scene === 9 && ent.id === 'jesus') {
           drawDonkey(ent.x, ent.y + 10, state.s9.riding);

@@ -359,7 +359,7 @@
       s5: { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 },
       s6: { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 },
       s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 },
-      s8: { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
+      s8: { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
     };
 
     function showToast(msg) {
@@ -727,7 +727,7 @@
           { id: 'elijah', name: 'Elijah', x: cx + 68 * sx, y: cy - 32 * sy, r: 17, robe: '#fde68a', headcloth: '#fef08a', prophet: true },
         ];
       } else if (sceneNum === 8) {
-        state.s8 = { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
+        state.s8 = { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
         state.player.x = cx - 155 * sx;
         state.player.y = cy + 90 * sy;
         s8Entities = [
@@ -797,8 +797,11 @@
         else el.textContent = 'Moses and Elijah appeared with Jesus in radiant light!';
       } else if (state.scene === 8) {
         if (!state.s8.talkedSisters) el.textContent = 'Speak to Martha or Mary near the tomb in Bethany.';
-        else if (!state.s8.stoneRolled) el.textContent = 'Speak to Jesus to roll away the stone from the tomb.';
-        else if (!state.s8.lazarusRaised) el.textContent = 'Approach Jesus as he calls Lazarus out of the tomb!';
+        else if (!state.s8.commandedStone) el.textContent = 'Speak to Jesus near the tomb.';
+        else if (state.s8.pushingStone) el.textContent = 'Pushing the heavy stone away...';
+        else if (state.s8.johnWalkingBack) el.textContent = 'John returns to stand beside Mary...';
+        else if (!state.s8.stoneRolled) el.textContent = 'Walk to the Tomb Stone and interact to roll it away!';
+        else if (!state.s8.lazarusRaised) el.textContent = 'Listen as Jesus calls Lazarus out of the tomb!';
         else el.textContent = 'Lazarus has walked out alive!';
       }
     }
@@ -830,7 +833,7 @@
       state.s5 = { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 };
       state.s6 = { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 };
       state.s7 = { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 };
-      state.s8 = { talkedSisters: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
+      state.s8 = { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
 
       document.getElementById('titleScreen').classList.add('hidden');
       document.getElementById('sceneCompleteModal').classList.add('hidden');
@@ -1067,19 +1070,27 @@
         updateObjectiveText();
         openDialogue([{ speaker: 'Mary', subtitle: 'John 11:32–35', avatarBg: '#1d4ed8', text: 'Mary weeps at Jesus’ feet—and Jesus, deeply moved, weeps with her.' }]);
       } else if (t.id === 'tomb') {
-        openDialogue([{ speaker: 'Tomb Stone', subtitle: 'John 11:39', avatarBg: '#57534e', text: state.s8.stoneRolled ? 'The heavy stone has been rolled aside!' : 'A heavy limestone seal blocks the cave entrance. Speak with Jesus first.' }]);
+        if (state.s8.stoneRolled) {
+          openDialogue([{ speaker: 'Tomb Stone', subtitle: 'John 11:39', avatarBg: '#57534e', text: 'The heavy stone has been rolled aside!' }]);
+        } else if (!state.s8.commandedStone) {
+          openDialogue([{ speaker: 'Tomb Stone', subtitle: 'John 11:39', avatarBg: '#57534e', text: 'A heavy limestone seal blocks the cave entrance. Speak with Jesus first.' }]);
+        } else if (!state.s8.pushingStone && !state.s8.johnWalkingBack) {
+          state.s8.pushingStone = true;
+          state.s8.pushAnim = 0;
+          updateObjectiveText();
+        }
       } else if (t.id === 'jesus') {
-        if (!state.s8.talkedSisters) openDialogue([{ speaker: 'Jesus', subtitle: 'John 11:25', avatarBg: '#d97706', text: '“Speak with Martha and Mary—I am the resurrection and the life.”' }]);
-        else if (!state.s8.stoneRolled) {
+        if (!state.s8.talkedSisters) {
+          openDialogue([{ speaker: 'Jesus', subtitle: 'John 11:25', avatarBg: '#d97706', text: '“Speak with Martha and Mary—I am the resurrection and the life.”' }]);
+        } else if (!state.s8.commandedStone) {
           openDialogue([
             { speaker: 'Jesus', subtitle: 'John 11:39', avatarBg: '#d97706', text: '“Take away the stone.”' },
-            { speaker: 'Narrator', subtitle: 'John 11:41–43', avatarBg: '#78716c', text: 'Jesus looked up, thanked the Father, and called out in a loud voice: “Lazarus, come out!”' },
           ], () => {
-            state.s8.stoneRolled = true;
-            state.s8.lazarusRaised = true;
-            state.s8.lazarusWalk = 0;
+            state.s8.commandedStone = true;
             updateObjectiveText();
           });
+        } else if (!state.s8.stoneRolled) {
+          openDialogue([{ speaker: 'Jesus', subtitle: 'John 11:39', avatarBg: '#d97706', text: '“Go ahead and roll the stone away from the tomb.”' }]);
         }
       }
     }
@@ -1319,38 +1330,53 @@
           const dx = tx - woman.x, dy = ty - woman.y;
           const d = Math.hypot(dx, dy);
           if (d < 4) {
-            woman.x = tx; woman.y = ty;
-            state.s3.womanWalking = false; state.s3.womanAtJesus = true;
+            woman.x = tx;
+            woman.y = ty;
+            state.s3.womanWalking = false;
+            state.s3.womanAtJesus = true;
             updateObjectiveText();
           } else {
-            woman.x += (dx / d) * 110 * dt; woman.y += (dy / d) * 110 * dt;
+            woman.x += (dx / d) * 110 * dt;
+            woman.y += (dy / d) * 110 * dt;
           }
         }
       }
 
-      if (state.scene === 5 && state.s5.distributing) {
-        let allDone = true;
-        for (const f of state.s5.flyers) {
-          if (f.t < 1) {
-            f.t += dt * 1.15;
-            if (f.t >= 1) { f.t = 1; s5Groups[f.groupIdx].fed = true; }
-            else allDone = false;
-          }
+      if (state.scene === 8 && state.s8.pushingStone) {
+        state.s8.pushAnim = Math.min(1, state.s8.pushAnim + dt * 0.65);
+        const tomb = s8Entities.find((e) => e.id === 'tomb');
+        if (tomb) {
+          state.player.x = tomb.x - 18 + state.s8.pushAnim * 44;
+          state.player.y = tomb.y + 8;
         }
-        if (allDone) { state.s5.distributing = false; state.s5.distributed = true; state.s5.finishTimer = 1.1; updateObjectiveText(); }
-      } else if (state.scene === 5 && state.s5.quizPending && state.s5.distributed) {
-        state.s5.finishTimer -= dt;
-        if (state.s5.finishTimer <= 0) { state.s5.quizPending = false; startQuiz(5); }
-      }
-
-      if (state.scene === 7 && state.s7.transfigured && !state.s7.dialogueStarted) {
-        state.s7.prophetAnim = Math.min(1, state.s7.prophetAnim + dt * 0.55);
-        if (state.s7.prophetAnim >= 1) {
-          state.s7.dialogueStarted = true;
-          openDialogue([
-            { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then, Moses and Elijah appeared in glory, talking with him!' },
-            { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
-          ], () => startQuiz(7));
+        if (state.s8.pushAnim >= 1) {
+          state.s8.pushingStone = false;
+          state.s8.stoneRolled = true;
+          state.s8.johnWalkingBack = true;
+          updateObjectiveText();
+        }
+      } else if (state.scene === 8 && state.s8.johnWalkingBack) {
+        const mary = s8Entities.find((e) => e.id === 'mary8');
+        if (mary) {
+          const tx = mary.x + 28, ty = mary.y + 4;
+          const dx = tx - state.player.x, dy = ty - state.player.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 5) {
+            state.player.x = tx;
+            state.player.y = ty;
+            state.s8.johnWalkingBack = false;
+            updateObjectiveText();
+            openDialogue([
+              { speaker: 'Narrator', subtitle: 'John 11:41–43', avatarBg: '#78716c', text: 'So they took away the stone. Then Jesus looked up and thanked the Father, and called out in a loud voice: “Lazarus, come out!”' },
+            ], () => {
+              state.s8.lazarusRaised = true;
+              state.s8.lazarusWalk = 0;
+              updateObjectiveText();
+            });
+          } else {
+            state.player.x += (dx / d) * 145 * dt;
+            state.player.y += (dy / d) * 145 * dt;
+          }
         }
       }
 
@@ -1361,7 +1387,7 @@
         }
       }
 
-      if (!state.modalOpen) {
+      if (!state.modalOpen && !state.s8.pushingStone && !state.s8.johnWalkingBack) {
         let mx = 0, my = 0;
         if (state.keys.left) mx -= 1;
         if (state.keys.right) mx += 1;
@@ -1416,6 +1442,8 @@
         let best = null;
         let bestD = state.scene === 6 ? 190 : 72;
         for (const ent of getCurrentEntities()) {
+          // Scene 8: Do not let hidden Lazarus steal interaction focus from Tomb Stone
+          if (state.scene === 8 && ent.lazarus) continue;
           if (state.scene === 6 && ent.id === 'jesus' && !state.s6.canWalkWater) {
             if (state.player.x < state.s6.boatRight - 22) continue;
             best = ent;
@@ -1755,12 +1783,18 @@
               ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍞🐟', ent.x, ent.y + 2);
             }
           } else if (ent.id === 'tomb') {
-            const offset = state.s8.stoneRolled ? 44 : 0;
+            const offset = state.s8.stoneRolled ? 44 : state.s8.pushingStone ? state.s8.pushAnim * 44 : 0;
             ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(ent.x + offset, ent.y + 8, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (state.scene === 8 && state.s8.commandedStone && !state.s8.stoneRolled && !state.s8.pushingStone) {
+              const my = ent.y - 26 + Math.sin(state.time * 5) * 3;
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+              ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
+            }
           }
           ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,25,23,0.72)';
-          ctx.fillText(ent.name, ent.x, ent.y + 34);
+          ctx.fillText(ent.name, ent.x, ent.id === 'tomb' ? ent.y + 46 : ent.y + 34);
         } else {
           const isMarker =
             (state.scene === 1 && ent.id === 'jesus') ||
@@ -1775,13 +1809,13 @@
             (state.scene === 6 && !state.s6.reachedJesus && ent.id === 'jesus') ||
             (state.scene === 7 && !state.s7.transfigured && ent.id === 'jesus') ||
             (state.scene === 8 && !state.s8.talkedSisters && ent.id === 'martha') ||
-            (state.scene === 8 && state.s8.talkedSisters && !state.s8.stoneRolled && ent.id === 'jesus');
+            (state.scene === 8 && state.s8.talkedSisters && !state.s8.commandedStone && ent.id === 'jesus');
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker });
         }
       }
 
       if (state.inGame) {
-        const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right;
+        const moving = state.keys.up || state.keys.down || state.keys.left || state.keys.right || state.s8.pushingStone || state.s8.johnWalkingBack;
         const playerLabel = state.scene === 6 ? 'Peter (You)' : 'John (You)';
         const playerRobe = state.scene === 6 ? '#0e7490' : '#0369a1';
         drawAvatar(state.player.x, state.player.y, playerRobe, playerLabel, { bob: moving });

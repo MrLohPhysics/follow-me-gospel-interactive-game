@@ -131,6 +131,7 @@
           </div>
           <span id="badgeS9" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
+
         <button data-scene="10" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
           <div>
             <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 10: The Last Supper</div>
@@ -813,7 +814,6 @@
         ];
         const crowdPalette9 = ['#9a3412', '#6d28d9', '#3f6212', '#1e3a8a', '#7c2d12', '#475569', '#78350f', '#0f766e'];
         s9Crowd = [
-          // Top side of the dusty road (from near Jesus right up to the Jerusalem gate)
           { x: cx - 55 * sx, y: cy - 18, robe: crowdPalette9[0], headcloth: '#fef3c7', phase: 0.2 },
           { x: cx - 18 * sx, y: cy - 22, robe: crowdPalette9[1], headcloth: '#e7e0d0', phase: 0.7 },
           { x: cx + 18 * sx, y: cy - 16, robe: crowdPalette9[2], headcloth: '#fde68a', phase: 1.1 },
@@ -821,7 +821,6 @@
           { x: cx + 86 * sx, y: cy - 17, robe: crowdPalette9[4], headcloth: '#fef3c7', phase: 2.0 },
           { x: cx + 154 * sx, y: cy - 16, robe: crowdPalette9[6], headcloth: '#fde68a', phase: 2.9 },
           { x: cx + 186 * sx, y: cy - 20, robe: crowdPalette9[5], headcloth: '#e7e0d0', phase: 2.5 },
-          // Bottom side of the dusty road (from near Jesus right up to the Jerusalem gate)
           { x: cx + 48 * sx, y: cy + 68, robe: crowdPalette9[7], headcloth: '#fef3c7', phase: 0.4 },
           { x: cx + 82 * sx, y: cy + 72, robe: crowdPalette9[0], headcloth: '#e7e0d0', phase: 0.9 },
           { x: cx + 116 * sx, y: cy + 66, robe: crowdPalette9[1], headcloth: '#fde68a', phase: 1.4 },
@@ -829,24 +828,19 @@
           { x: cx + 184 * sx, y: cy + 66, robe: crowdPalette9[3], headcloth: '#fef3c7', phase: 2.3 },
           { x: cx + 216 * sx, y: cy + 70, robe: crowdPalette9[4], headcloth: '#e7e0d0', phase: 2.7 },
         ];
-        // The other 10 disciples behind Jesus (total of 12 including John & Peter)
         const dPalette9 = ['#7c2d12', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412', '#52525b', '#0e7490'];
         s9Disciples = [
-          // Top edge behind Jesus
           { x: cx - 150 * sx, y: cy - 16, robe: dPalette9[0], headcloth: '#e7e0d0' },
           { x: cx - 182 * sx, y: cy - 14, robe: dPalette9[1], headcloth: '#d6c5ae' },
           { x: cx - 214 * sx, y: cy - 18, robe: dPalette9[2], headcloth: '#fef3c7' },
-          // On the road behind Jesus
           { x: cx - 158 * sx, y: cy + 12, robe: dPalette9[3], headcloth: '#e7e0d0' },
           { x: cx - 190 * sx, y: cy + 24, robe: dPalette9[4], headcloth: '#d6c5ae' },
           { x: cx - 222 * sx, y: cy + 14, robe: dPalette9[5], headcloth: '#fef3c7' },
           { x: cx - 246 * sx, y: cy + 28, robe: dPalette9[6], headcloth: '#e7e0d0' },
-          // Bottom edge behind Jesus
           { x: cx - 192 * sx, y: cy + 62, robe: dPalette9[7], headcloth: '#d6c5ae' },
           { x: cx - 224 * sx, y: cy + 66, robe: dPalette9[8], headcloth: '#fef3c7' },
           { x: cx - 252 * sx, y: cy + 58, robe: dPalette9[9], headcloth: '#e7e0d0' },
         ];
-      }
       } else if (sceneNum === 10) {
         state.s10 = { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false };
         state.player.x = cx - 140 * sx;
@@ -857,7 +851,6 @@
           { id: 'peter10', name: 'Peter', x: cx - 105 * sx, y: cy - 22 * sy, r: 16, robe: '#0f766e' },
           { id: 'judas10', name: 'Judas', x: cx + 115 * sx, y: cy - 18 * sy, r: 16, robe: '#52525b' },
         ];
-        // Remaining 8 seated disciples around the Upper Room table
         const dColors = ['#7c2d12', '#57534e', '#475569', '#6d28d9', '#3f6212', '#78350f', '#1e3a8a', '#9a3412'];
         s10Disciples = [
           { x: cx - 65 * sx, y: cy - 26 * sy, robe: dColors[0], headcloth: '#e7e0d0' },
@@ -944,14 +937,14 @@
         else if (!state.s9.palmLaid) el.textContent = 'Interact with the Palm Branches to lay them on the road.';
         else if (!state.s9.riding) el.textContent = 'Speak to Jesus to begin the entry into Jerusalem.';
         else el.textContent = 'Hosanna! Jesus enters Jerusalem in peace!';
-      }
-       } else if (state.scene === 10) {
+      } else if (state.scene === 10) {
         if (!state.s10.talkedPeter && !state.s10.talkedJudas) el.textContent = 'Speak to Peter or Judas near the table in the Upper Room.';
         else if (!state.s10.brokeBread) el.textContent = 'Interact with the Bread & Cup on the table.';
         else if (!state.s10.betrayed) el.textContent = 'Speak to Jesus about what is about to happen.';
         else if (state.s10.judasLeaving) el.textContent = 'Judas slips out into the night...';
         else el.textContent = 'The Last Supper is complete.';
       }
+    }
 
     function updateTitleBadges() {
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((n) => {
@@ -1012,7 +1005,6 @@
         openDialogue([{ speaker: 'Prologue: Raising of Lazarus', subtitle: 'John 11:1–17', avatarBg: '#6b21a8', text: 'In the village of Bethany, Mary and Martha were grieving deeply—their brother Lazarus had died and been in the tomb for four days. When Jesus arrived, he came carrying both deep compassion and resurrection power.' }], () => updateObjectiveText(), true);
       } else if (num === 9) {
         openDialogue([{ speaker: 'Prologue: The Triumphal Entry', subtitle: 'Matthew 21:1–9', avatarBg: '#15803d', text: 'As Jesus approached Jerusalem, crowds gathered along the dusty road from the Mount of Olives. Two disciples brought a young donkey—and the people prepared to welcome their King.' }], () => updateObjectiveText(), true);
-      }
       } else if (num === 10) {
         openDialogue([{ speaker: 'Prologue: The Last Supper', subtitle: 'John 13:1–5', avatarBg: '#92400e', text: 'On the night before his arrest, Jesus gathered his twelve disciples in a warm, candlelit Upper Room in Jerusalem to share the Passover meal together—knowing his hour had come.' }], () => updateObjectiveText(), true);
       }
@@ -1276,6 +1268,7 @@
         }
       }
     }
+
     function handleScene10Interaction(t) {
       if (t.id === 'peter10') {
         state.s10.talkedPeter = true;
@@ -1612,7 +1605,8 @@
           openDialogue([{ speaker: 'Narrator', subtitle: 'Matthew 21:9–11', avatarBg: '#15803d', text: 'As Jesus rode down the palm-covered road into Jerusalem, the whole city was stirred and asked, “Who is this?” The crowds answered, “This is Jesus, the prophet from Nazareth in Galilee!”' }], () => startQuiz(9));
         }
       }
-       if (state.scene === 10 && state.s10.judasLeaving) {
+
+      if (state.scene === 10 && state.s10.judasLeaving) {
         const judas = s10Entities.find((e) => e.id === 'judas10');
         if (judas) {
           judas.x += 110 * dt;
@@ -1727,10 +1721,8 @@
       const legSwing = trotting ? Math.sin(state.time * 10) * 5 : 0;
       ctx.save();
       ctx.translate(x, y - bob);
-      // Ground shadow
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath(); ctx.ellipse(0, 18 + bob, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
-      // Legs
       ctx.strokeStyle = '#57534e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-11, 6); ctx.lineTo(-11 - legSwing, 17);
@@ -1738,23 +1730,17 @@
       ctx.moveTo(8, 6); ctx.lineTo(8 + legSwing, 17);
       ctx.moveTo(13, 6); ctx.lineTo(13 - legSwing, 17);
       ctx.stroke();
-      // Tail
       ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(-18, -2); ctx.quadraticCurveTo(-26, 2, -25, 10); ctx.stroke();
-      // Body
       ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Saddle blanket (cloaks laid on the colt)
       ctx.fillStyle = '#b45309'; ctx.fillRect(-9, -9, 16, 11);
       ctx.fillStyle = '#fef3c7'; ctx.fillRect(-9, -2, 16, 2.5);
-      // Neck & Head
       ctx.fillStyle = '#78716c';
       ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(22, -16); ctx.lineTo(28, -11); ctx.lineTo(19, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(26, -13, 7, 5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Long ears
       ctx.beginPath(); ctx.ellipse(21, -22, 2.4, 6.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(24.5, -22, 2.4, 6.5, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Eye
       ctx.fillStyle = '#1c1917';
       ctx.beginPath(); ctx.arc(26.5, -14.5, 1.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -2020,9 +2006,7 @@
         sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#fef3c7');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.62);
         ctx.fillStyle = '#d6c5ae'; ctx.fillRect(0, cy * 0.55, w, h - cy * 0.55);
-        // Dusty road (drawn first so the Jerusalem gate entrance sits in front)
         ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, cy + 2, w, 44);
-        // Jerusalem stone gate on the right
         ctx.fillStyle = '#c2a888'; ctx.fillRect(w - 110, cy * 0.32, 110, cy * 0.68);
         ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(w - 58, cy + 12, 26, Math.PI, 0); ctx.lineTo(w - 32, cy + 48); ctx.lineTo(w - 84, cy + 48); ctx.closePath(); ctx.fill();
         if (state.s9.palmLaid) {
@@ -2031,11 +2015,9 @@
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
-        // Draw the other 10 disciples behind Jesus (total 12 with John & Peter)
         for (const d of s9Disciples) {
           drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
         }
-        // Draw larger Jerusalem crowd waving palm leaves
         for (const c of s9Crowd) {
           drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
           const wave = Math.sin(state.time * 5 + c.phase) * 0.32;
@@ -2046,33 +2028,25 @@
           ctx.fillText('🌿', 0, -4);
           ctx.restore();
         }
-      }
       } else if (state.scene === 10) {
-        // Warm, candlelit Upper Room interior
         ctx.fillStyle = '#292524'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#44403c'; ctx.fillRect(0, 0, w, cy * 0.62);
-        // Wooden floor planks
         ctx.fillStyle = '#5c4033'; ctx.fillRect(0, cy * 0.58, w, h - cy * 0.58);
         ctx.strokeStyle = 'rgba(28, 25, 23, 0.35)'; ctx.lineWidth = 1.5;
         for (let y = cy * 0.62; y < h; y += 26) {
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
-        // Night window showing deep blue sky & stars
         ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
         ctx.fillRect(cx - 56, 22, 112, 62); ctx.strokeRect(cx - 56, 22, 112, 62);
-        // Exit door on the right (where Judas slips out)
         ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 3;
         ctx.fillRect(w - 78, cy * 0.25, 58, cy * 0.52); ctx.strokeRect(w - 78, cy * 0.25, 58, cy * 0.52);
-        // Soft warm lamplight glow
         const lamp = ctx.createRadialGradient(cx, cy + 4, 24, cx, cy + 4, Math.min(w, h) * 0.52);
         lamp.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
         lamp.addColorStop(1, 'rgba(28, 25, 23, 0)');
         ctx.fillStyle = lamp; ctx.fillRect(0, 0, w, h);
-        // Long wooden supper table
         const tw = Math.min(w - 80, 290);
         ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 12, tw, 36, 8); ctx.fill(); ctx.stroke();
-        // Other 8 seated disciples
         for (const d of s10Disciples) drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
       }
 
@@ -2121,8 +2095,7 @@
             const ox = state.s8.stoneRolled ? 48 : state.s8.pushingStone ? state.s8.pushAnim * 48 : 0;
             ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(ent.x + ox, ent.y + 10, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          }
-           } else if (ent.id === 'table10') {
+          } else if (ent.id === 'table10') {
             ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('🍞  🍷', ent.x, ent.y + 4);
             if (isMarker) {
@@ -2160,7 +2133,7 @@
     }
 
     window.addEventListener('resize', resize);
-    window.onload = () => {
+    window.onload = function () {
       loadProgress();
       updateTitleBadges();
       updateHudBadges();

@@ -689,8 +689,8 @@
         state.player.y = cy + 80 * sy;
         s3Entities = [
           { id: 'jesus', name: 'Jesus', x: cx + 45 * sx, y: cy - 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'peter', name: 'Peter', x: cx + 100 * sx, y: cy - 35 * sy, r: 16, robe: '#0f766e' },
-          { id: 'jairus', name: 'Jairus', x: cx + 108 * sx, y: cy + 25 * sy, r: 16, robe: '#7c2d12' },
+          { id: 'peter', name: 'Peter', x: cx + 100 * sx, y: cy - 35 * sy, r: 16, robe: '#0f766e', headcloth: '#e7e0d0' },
+          { id: 'jairus', name: 'Jairus', x: cx + 108 * sx, y: cy + 25 * sy, r: 16, robe: '#7c2d12', headcloth: '#d6c5ae' },
           { id: 'woman', name: 'Suffering Woman', x: cx - 110 * sx, y: cy + 68 * sy, r: 15, robe: '#9a3412', headcloth: '#e7e0d0' },
         ];
         const crowdCoords = [
@@ -808,7 +808,7 @@
         state.player.y = cy + 85 * sy;
         s9Entities = [
           { id: 'jesus', name: 'Jesus', x: cx - 110 * sx, y: cy + 12 * sy, r: 18, robe: '#f5f5f4', halo: true },
-          { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e' },
+          { id: 'peter9', name: 'Peter', x: cx - 55 * sx, y: cy + 65 * sy, r: 16, robe: '#0f766e', headcloth: '#e7e0d0' },
           { id: 'palm', name: 'Palm Branches', x: cx + 10 * sx, y: cy + 62 * sy, r: 22, type: 'prop' },
           { id: 'crowd9', name: 'Jerusalem Crowd', x: cx + 125 * sx, y: cy - 18, r: 18, robe: '#9a3412', headcloth: '#fef3c7' },
         ];
@@ -1530,7 +1530,18 @@
       if (!state.inGame) return;
 
       if (state.s3.healPulse > 0) state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
-      if (state.scene === 7 && state.s7.transfigured && state.s7.glow < 1) state.s7.glow = Math.min(1, state.s7.glow + dt * 1.4);
+
+      if (state.scene === 7 && state.s7.transfigured) {
+        if (state.s7.glow < 1) state.s7.glow = Math.min(1, state.s7.glow + dt * 1.4);
+        if (state.s7.prophetAnim < 1) state.s7.prophetAnim = Math.min(1, state.s7.prophetAnim + dt * 0.9);
+        if (state.s7.glow >= 1 && !state.s7.dialogueStarted) {
+          state.s7.dialogueStarted = true;
+          openDialogue([
+            { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then there appeared before them Moses and Elijah, talking with Jesus!' },
+            { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
+          ], () => startQuiz(7));
+        }
+      }
 
       if (state.scene === 3 && state.s3.womanWalking) {
         const woman = s3Entities.find((e) => e.id === 'woman');
@@ -1592,6 +1603,17 @@
 
       if (state.scene === 8 && state.s8.lazarusRaised && state.s8.lazarusWalk < 1) {
         state.s8.lazarusWalk = Math.min(1, state.s8.lazarusWalk + dt * 0.45);
+        const lazarus = s8Entities.find((e) => e.id === 'lazarus');
+        const jesus = s8Entities.find((e) => e.id === 'jesus');
+        if (lazarus && jesus) {
+          const sx = Math.min(1, state.width / 560), sy = Math.min(1, state.height / 440);
+          const startX = state.width / 2 + 110 * sx;
+          const startY = state.height / 2 - 28 * sy;
+          const targetX = jesus.x + 48;
+          const targetY = jesus.y - 6;
+          lazarus.x = startX + (targetX - startX) * state.s8.lazarusWalk;
+          lazarus.y = startY + (targetY - startY) * state.s8.lazarusWalk;
+        }
         if (state.s8.lazarusWalk >= 1) {
           openDialogue([{ speaker: 'Narrator', subtitle: 'John 11:44', avatarBg: '#6b21a8', text: 'The dead man came out, his hands and feet wrapped with strips of linen! Jesus said to them, “Take off the grave clothes and let him go.”' }], () => startQuiz(8));
         }
@@ -1658,6 +1680,7 @@
             ], () => startQuiz(6));
           }
         } else {
+          const cx = state.width / 2;
           const cy = state.height / 2;
           let topBound = state.height < 430 ? 58 : 76;
           if (state.scene === 1) topBound = cy + 6;
@@ -1671,11 +1694,33 @@
           const bottomBound = state.height < 430 ? 34 : 52;
           state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
           state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
+
+          // Scene 10: Block John from walking onto the supper table
+          if (state.scene === 10) {
+            const tw = Math.min(state.width - 80, 290);
+            const tLeft = cx - tw / 2 - 14;
+            const tRight = cx + tw / 2 + 14;
+            const tTop = cy - 22;
+            const tBottom = cy + 38;
+            if (state.player.x > tLeft && state.player.x < tRight && state.player.y > tTop && state.player.y < tBottom) {
+              const dLeft = state.player.x - tLeft;
+              const dRight = tRight - state.player.x;
+              const dTop = state.player.y - tTop;
+              const dBottom = tBottom - state.player.y;
+              const minD = Math.min(dLeft, dRight, dTop, dBottom);
+              if (minD === dBottom) state.player.y = tBottom;
+              else if (minD === dTop) state.player.y = tTop;
+              else if (minD === dLeft) state.player.x = tLeft;
+              else state.player.x = tRight;
+            }
+          }
         }
 
         let best = null;
         let bestD = state.scene === 6 ? 190 : 72;
         for (const ent of getCurrentEntities()) {
+          // Scene 7: Do not interact with Moses or Elijah before transfiguration
+          if (state.scene === 7 && ent.prophet && !state.s7.transfigured) continue;
           // Scene 8: Do not let hidden Lazarus steal interaction focus from Tomb Stone
           if (state.scene === 8 && ent.lazarus) continue;
           if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
@@ -1777,12 +1822,20 @@
       ctx.fillRect(-10, 2, 20, 3.5);
       if (opts.headcloth) {
         ctx.fillStyle = opts.headcloth;
-        ctx.beginPath(); ctx.arc(0, -13, 10.5, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(10, -4); ctx.lineTo(-10, -4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(41, 37, 36, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, -13, 10.5, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(10, -4); ctx.lineTo(-10, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
       ctx.fillStyle = '#f1c27d'; ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.arc(0, -12, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = opts.headcloth ? opts.headcloth : '#3b2f2f';
+      ctx.fillStyle = '#3b2f2f';
       ctx.beginPath(); ctx.arc(0, -14, 8, Math.PI * 1.08, Math.PI * 1.92); ctx.fill();
+      if (opts.headcloth) {
+        ctx.fillStyle = opts.headcloth;
+        ctx.strokeStyle = 'rgba(41, 37, 36, 0.45)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(0, -15.2, 8.3, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = '#1c1917';
       ctx.beginPath(); ctx.arc(-2.6, -11.8, 1.15, 0, Math.PI * 2); ctx.arc(2.6, -11.8, 1.15, 0, Math.PI * 2); ctx.fill();
       if (opts.marker) {
@@ -2055,6 +2108,7 @@
 
       // Draw current scene entities
       for (const ent of getCurrentEntities()) {
+        if (state.scene === 7 && ent.prophet && !state.s7.transfigured) continue;
         if (state.scene === 8 && ent.lazarus && !state.s8.lazarusRaised) continue;
         if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
 
@@ -2090,11 +2144,21 @@
             }
           } else if (ent.id === 'basket') {
             ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(state.s5.distributed ? '🧺' : state.s5.talkedBoy ? '🍞' : '🧺', ent.x, ent.y + 8);
+            ctx.fillText('🧺', ent.x, ent.y + 8);
+            if (state.s5.talkedBoy || state.s5.distributed) {
+              ctx.font = '14px sans-serif';
+              ctx.fillText('🍞🐟', ent.x, ent.y - 4);
+            }
           } else if (ent.id === 'tomb') {
             const ox = state.s8.stoneRolled ? 48 : state.s8.pushingStone ? state.s8.pushAnim * 48 : 0;
             ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(ent.x + ox, ent.y + 10, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (isMarker) {
+              const my = ent.y - 24 + Math.sin(state.time * 5) * 3;
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x + ox, my, 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+              ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x + ox, my + 4);
+            }
           } else if (ent.id === 'table10') {
             ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('🍞  🍷', ent.x, ent.y + 4);

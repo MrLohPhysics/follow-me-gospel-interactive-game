@@ -2219,6 +2219,15 @@
         } else if (state.scene === 9 && ent.id === 'jesus') {
           drawDonkey(ent.x, ent.y + 10, state.s9.riding);
           drawAvatar(ent.x, ent.y - 10, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker, bob: state.s9.riding });
+        } else if (state.scene === 7 && ent.prophet) {
+          // Smoothly descend Moses and Elijah from the sky during the transfiguration
+          const ease = 1 - Math.pow(1 - Math.min(1, state.s7.prophetAnim), 3);
+          const dropY = ent.y - (1 - ease) * (ent.y + 60);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.15, ease);
+          drawAvatar(ent.x, dropY, ent.robe, ent.name, { halo: true, headcloth: ent.headcloth, marker: isMarker });
+          ctx.restore();
+        }
         } else {
           drawAvatar(ent.x, ent.y, ent.robe, ent.name, { halo: ent.halo, headcloth: ent.headcloth, marker: isMarker });
           if (state.scene === 9 && ent.id === 'crowd9') {

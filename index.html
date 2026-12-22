@@ -374,7 +374,7 @@
       s3: { introDone: false, talkedWoman: false, womanWalking: false, womanAtJesus: false, healed: false, healPulse: 0 },
       s5: { talkedBoy: false, distributing: false, distributed: false, flyers: [], quizPending: false, finishTimer: 0 },
       s6: { canWalkWater: false, reachedJesus: false, boatLeft: 0, boatRight: 0, boatTop: 0, boatBottom: 0, jesusX: 0, jesusY: 0 },
-      s7: { transfigured: false, prophetAnim: 0, dialogueStarted: false, glow: 0 },
+      s7: { transfigured: false, prophetAnim: 0, dialogueDelay: 0, dialogueStarted: false, glow: 0 },
       s8: { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
       s9: { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 },
       s10: { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false },
@@ -1203,6 +1203,7 @@
       else if (t.id === 'jesus' && !state.s7.transfigured) {
         state.s7.transfigured = true;
         state.s7.prophetAnim = 0;
+        state.s7.dialogueDelay = 0;
         state.s7.dialogueStarted = false;
         updateObjectiveText();
       }
@@ -1531,15 +1532,18 @@
 
       if (state.s3.healPulse > 0) state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
 
-      if (state.scene === 7 && state.s7.transfigured) {
+       if (state.scene === 7 && state.s7.transfigured) {
         if (state.s7.glow < 1) state.s7.glow = Math.min(1, state.s7.glow + dt * 1.4);
         if (state.s7.prophetAnim < 1) state.s7.prophetAnim = Math.min(1, state.s7.prophetAnim + dt * 0.9);
-        if (state.s7.glow >= 1 && !state.s7.dialogueStarted) {
-          state.s7.dialogueStarted = true;
-          openDialogue([
-            { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then there appeared before them Moses and Elijah, talking with Jesus!' },
-            { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
-          ], () => startQuiz(7));
+        if (state.s7.glow >= 1 && state.s7.prophetAnim >= 1 && !state.s7.dialogueStarted) {
+          state.s7.dialogueDelay += dt;
+          if (state.s7.dialogueDelay >= 1.6) {
+            state.s7.dialogueStarted = true;
+            openDialogue([
+              { speaker: 'Narrator', subtitle: 'Matthew 17:2–3', avatarBg: '#d97706', text: 'There Jesus was transfigured before them. His face shone like the sun, and his clothes became as white as the light. Just then there appeared before them Moses and Elijah, talking with Jesus!' },
+              { speaker: 'Voice from the Cloud', subtitle: 'Matthew 17:5', avatarBg: '#0284c7', text: '“This is my Son, whom I love; with him I am well pleased. Listen to him!”' },
+            ], () => startQuiz(7));
+          }
         }
       }
 
@@ -2068,6 +2072,23 @@
           const grad = ctx.createRadialGradient(cx, cy - 22, 10, cx, cy - 22, 190);
           grad.addColorStop(0, `rgba(255, 255, 255, ${0.88 * g})`); grad.addColorStop(0.45, `rgba(253, 224, 71, ${0.42 * g})`); grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
           ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy - 22, 190, 0, Math.PI * 2); ctx.fill();
+
+          // Heavenly beams of light shining down from the sky onto Moses and Elijah
+          for (const ent of s7Entities) {
+            if (!ent.prophet) continue;
+            const beamGrad = ctx.createLinearGradient(ent.x, 0, ent.x, ent.y + 24);
+            beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.52 * g})`);
+            beamGrad.addColorStop(0.55, `rgba(254, 240, 138, ${0.32 * g})`);
+            beamGrad.addColorStop(1, `rgba(254, 240, 138, ${0.06 * g})`);
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(ent.x - 16, 0);
+            ctx.lineTo(ent.x + 16, 0);
+            ctx.lineTo(ent.x + 34, ent.y + 24);
+            ctx.lineTo(ent.x - 34, ent.y + 24);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
       } else if (state.scene === 8) {
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.65);

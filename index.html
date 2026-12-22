@@ -1562,6 +1562,32 @@
           }
         }
       }
+      if (state.scene === 5 && state.s5.distributing) {
+        let allDone = true;
+        for (const f of state.s5.flyers) {
+          if (f.t < 1) {
+            f.t = Math.min(1, f.t + dt * 0.9);
+            allDone = false;
+            if (f.t >= 1 && s5Groups[f.groupIdx]) {
+              s5Groups[f.groupIdx].fed = true;
+            }
+          }
+        }
+        if (allDone) {
+          state.s5.distributing = false;
+          state.s5.distributed = true;
+          state.s5.finishTimer = 1.0;
+          updateObjectiveText();
+        }
+      } else if (state.scene === 5 && state.s5.quizPending && state.s5.distributed) {
+        state.s5.finishTimer -= dt;
+        if (state.s5.finishTimer <= 0) {
+          state.s5.quizPending = false;
+          openDialogue([
+            { speaker: 'Narrator', subtitle: 'John 6:12–13', avatarBg: '#d97706', text: 'Everyone ate as much as they wanted! Afterward, the disciples gathered twelve basketfuls of leftovers from the five barley loaves.' },
+          ], () => startQuiz(5));
+        }
+      }
 
       if (state.scene === 8 && state.s8.pushingStone) {
         state.s8.pushAnim = Math.min(1, state.s8.pushAnim + dt * 0.65);

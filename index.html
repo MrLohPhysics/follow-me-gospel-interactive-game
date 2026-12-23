@@ -368,6 +368,7 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
+    const DEV_MODE = true; // Set to true to unlock all scenes & preview the epilogue anytime
 
     const defaultProgress = () => ({
       completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false, 11: false, 12: false },
@@ -1049,13 +1050,28 @@
       }
     }
 
+    function isSceneUnlocked(n) {
+      if (DEV_MODE || n === 1) return true;
+      return Boolean(state.progress.completed[n - 1]);
+    }
+
     function updateTitleBadges() {
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
+        const btn = document.querySelector(`.scene-select-btn[data-scene="${n}"]`);
         if (!badge) return;
+        const unlocked = isSceneUnlocked(n);
+        if (btn) {
+          btn.disabled = !unlocked;
+          btn.classList.toggle('opacity-55', !unlocked);
+          btn.classList.toggle('cursor-not-allowed', !unlocked);
+        }
         if (state.progress.completed[n]) {
           badge.textContent = '✓ Done';
           badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white';
+        } else if (!unlocked) {
+          badge.textContent = '🔒 Locked';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-stone-500 text-stone-100';
         } else {
           badge.textContent = 'Play';
           badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50';
@@ -1559,15 +1575,42 @@
       state.progress.completed[state.scene] = true;
       saveProgress();
       updateTitleBadges();
+
+      if (state.scene === 12) {
+        openDialogue([
+          {
+            speaker: 'Epilogue: Seated in Glory',
+            subtitle: 'Mark 16:19 · Hebrews 10:12',
+            avatarBg: '#d97706',
+            text: 'Congratulations on completing all twelve scenes of Follow Me! After revealing himself to his disciples, Jesus ascended to Heaven and is now seated at the right hand of God the Father.',
+          },
+          {
+            speaker: 'Epilogue: His Return',
+            subtitle: 'John 14:3 · Revelation 21:1',
+            avatarBg: '#0284c7',
+            text: 'Jesus promised that he will return again to rescue all believers from this sin-ridden world and create a New Earth, where there will be no more pain, sorrow, or tears.',
+          },
+          {
+            speaker: 'Epilogue: Waiting in Love',
+            subtitle: 'Matthew 22:37–39 · 28:19–20',
+            avatarBg: '#15803d',
+            text: 'As believers, we wait patiently for his Second Coming—remembering to love our God with all our hearts and to love one another while sharing the good news with the world.',
+          },
+        ], () => {
+          document.getElementById('completeTitle').textContent = 'Journey Complete! 🎉';
+          document.getElementById('completeSubtitle').textContent = 'You have finished all 12 scenes of the Gospel journey. Feel free to revisit John’s Journal anytime!';
+          document.getElementById('btnNextScene').classList.add('hidden');
+          document.getElementById('sceneCompleteModal').classList.remove('hidden');
+        }, true);
+        return;
+      }
+
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
+      document.getElementById('completeSubtitle').textContent = 'You earned new memory notes in John’s Journal.';
       document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 12) {
-        nextBtn.classList.remove('hidden');
-        nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
-      } else {
-        nextBtn.classList.add('hidden');
-      }
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
     }
 
     function openJournal() {
@@ -1633,7 +1676,14 @@
     });
 
     document.querySelectorAll('.scene-select-btn').forEach((btn) => {
-      btn.addEventListener('click', () => startScene(Number(btn.dataset.scene)));
+      btn.addEventListener('click', () => {
+        const n = Number(btn.dataset.scene);
+        if (!isSceneUnlocked(n)) {
+          showToast(`Complete Scene ${n - 1} first to unlock Scene ${n}!`);
+          return;
+        }
+        startScene(n);
+      });
     });
     document.getElementById('hudMenuBtn').addEventListener('click', () => {
       state.inGame = false; state.modalOpen = false;

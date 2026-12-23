@@ -1764,6 +1764,26 @@
 
       if (state.s3.healPulse > 0) state.s3.healPulse = Math.max(0, state.s3.healPulse - dt * 0.65);
 
+      if (state.scene === 3 && state.s3.womanWalking) {
+        const woman = s3Entities.find((e) => e.id === 'woman');
+        const jesus = s3Entities.find((e) => e.id === 'jesus');
+        if (woman && jesus) {
+          const tx = jesus.x - 36, ty = jesus.y + 12;
+          const dx = tx - woman.x, dy = ty - woman.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 4) {
+            woman.x = tx;
+            woman.y = ty;
+            state.s3.womanWalking = false;
+            state.s3.womanAtJesus = true;
+            updateObjectiveText();
+          } else {
+            woman.x += (dx / d) * 110 * dt;
+            woman.y += (dy / d) * 110 * dt;
+          }
+        }
+      }
+
       if (state.scene === 5 && state.s5.distributing) {
         let allDone = true;
         for (const f of state.s5.flyers) {

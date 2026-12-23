@@ -2373,6 +2373,22 @@
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
+        // Other disciples standing behind Jesus
+        for (const d of s9Disciples) {
+          drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
+        }
+        // Cheering Jerusalem crowd lining both sides of the grey road with waving palm branches
+        for (const c of s9Crowd) {
+          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
+          const wave = Math.sin(state.time * 4.8 + c.phase * 3) * 0.3;
+          ctx.save();
+          ctx.translate(c.x + 11, c.y - 4);
+          ctx.rotate(wave - 0.25);
+          ctx.font = '15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🌿', 0, -4);
+          ctx.restore();
+        }
       } else if (state.scene === 10) {
         // Warm, candlelit Upper Room interior
         ctx.fillStyle = '#292524'; ctx.fillRect(0, 0, w, h);

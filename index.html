@@ -139,6 +139,15 @@
           </div>
           <span id="badgeS10" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
+
+        <button data-scene="11" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 11: The Crucifixion</div>
+            <div class="text-xs text-stone-600">Love at the Cross — John 19:16–30</div>
+          </div>
+          <span id="badgeS11" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
+
         <button data-scene="12" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
           <div>
             <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 12: The Resurrection</div>
@@ -385,6 +394,7 @@
       s8: { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
       s9: { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 },
       s10: { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false },
+      s11: { talkedMary: false, talkedCenturion: false, witnessedCross: false },
       s12: { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 },
     };
 
@@ -659,6 +669,29 @@
           journal: { id: 's10_q3', scene: 'Scene 10: The Last Supper', ref: 'John 13:30', note: 'Even knowing Judas would betray him, Jesus remained calm, loving, and faithful to his mission.' },
         },
       ],
+      11: [
+        {
+          question: 'Who did Jesus entrust to John’s care while on the cross?',
+          options: ['His mother, Mary', 'Pontius Pilate', 'Zebedee', 'The Master of the Banquet'],
+          correctIndex: 0,
+          explanation: 'Seeing his mother and John standing nearby, Jesus said, “Woman, here is your son,” and to John, “Here is your mother” (John 19:26–27).',
+          journal: { id: 's11_q1', scene: 'Scene 11: The Crucifixion', ref: 'John 19:26–27', note: 'Even in deep suffering, Jesus cared tenderly for his mother and entrusted her to John.' },
+        },
+        {
+          question: 'What were Jesus’ final words in John’s Gospel before he died?',
+          options: ['“Return to Galilee.”', '“It is finished.”', '“Build a shelter here.”', '“Bring me bread.”'],
+          correctIndex: 1,
+          explanation: 'Jesus declared, “It is finished,” completing his mission of love and redemption (John 19:30).',
+          journal: { id: 's11_q2', scene: 'Scene 11: The Crucifixion', ref: 'John 19:30', note: '“It is finished” meant Jesus’ saving work on the cross was completely fulfilled.' },
+        },
+        {
+          question: 'What did the Roman centurion say after seeing how Jesus died?',
+          options: ['“He was only a fisherman.”', '“Surely this man was the Son of God!”', '“Nothing happened here.”', '“Close the gates.”'],
+          correctIndex: 1,
+          explanation: 'Standing right in front of the cross, the centurion testified, “Surely this man was the Son of God!” (Mark 15:39).',
+          journal: { id: 's11_q3', scene: 'Scene 11: The Crucifixion', ref: 'Mark 15:39', note: 'Even a Roman officer recognized the truth about Jesus at the foot of the cross.' },
+        },
+      ],
       12: [
         {
           question: 'What did Mary Magdalene and the disciples discover when they arrived at the tomb on Sunday morning?',
@@ -688,6 +721,7 @@
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
     let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [], s9Disciples = [];
     let s10Entities = [], s10Disciples = [];
+    let s11Entities = [];
     let s12Entities = [];
 
     function initSceneEntities(sceneNum) {
@@ -894,6 +928,15 @@
           { x: cx + 45 * sx, y: cy + 40 * sy, robe: dColors[6], headcloth: '#e7e0d0' },
           { x: cx + 95 * sx, y: cy + 36 * sy, robe: dColors[7], headcloth: '#d6c5ae' },
         ];
+      } else if (sceneNum === 11) {
+        state.s11 = { talkedMary: false, talkedCenturion: false, witnessedCross: false };
+        state.player.x = cx - 140 * sx;
+        state.player.y = cy + 90 * sy;
+        s11Entities = [
+          { id: 'cross11', name: 'The Cross', x: cx, y: cy - 12 * sy, r: 30, type: 'prop' },
+          { id: 'mary11', name: 'Mary (Mother of Jesus)', x: cx - 78 * sx, y: cy + 52 * sy, r: 16, robe: '#1d4ed8', headcloth: '#dbeafe' },
+          { id: 'centurion11', name: 'Roman Centurion', x: cx + 92 * sx, y: cy + 48 * sy, r: 16, robe: '#991b1b', headcloth: '#d6d3d1' },
+        ];
       } else if (sceneNum === 12) {
         state.s12 = { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 };
         state.player.x = cx - 150 * sx;
@@ -923,6 +966,7 @@
       if (state.scene === 8) return s8Entities;
       if (state.scene === 9) return s9Entities;
       if (state.scene === 10) return s10Entities;
+      if (state.scene === 11) return s11Entities;
       if (state.scene === 12) return s12Entities;
       return [];
     }
@@ -993,6 +1037,10 @@
         else if (!state.s10.betrayed) el.textContent = 'Speak to Jesus about what is about to happen.';
         else if (state.s10.judasLeaving) el.textContent = 'Judas slips out into the night...';
         else el.textContent = 'The Last Supper is complete.';
+      } else if (state.scene === 11) {
+        if (!state.s11.talkedMary) el.textContent = 'Speak to Mary, the mother of Jesus, near the cross.';
+        else if (!state.s11.witnessedCross) el.textContent = 'Approach The Cross and listen to Jesus’ final words.';
+        else el.textContent = 'The Crucifixion story is complete.';
       } else if (state.scene === 12) {
         if (!state.s12.checkedTomb) el.textContent = 'Walk to the Empty Tomb and look inside.';
         else if (!state.s12.talkedMary) el.textContent = 'Speak to Mary Magdalene in the garden.';
@@ -1031,6 +1079,7 @@
       state.s8 = { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
       state.s9 = { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 };
       state.s10 = { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false };
+      state.s11 = { talkedMary: false, talkedCenturion: false, witnessedCross: false };
       state.s12 = { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 };
 
       document.getElementById('titleScreen').classList.add('hidden');
@@ -1063,6 +1112,8 @@
         openDialogue([{ speaker: 'Prologue: The Triumphal Entry', subtitle: 'Matthew 21:1–9', avatarBg: '#15803d', text: 'As Jesus approached Jerusalem, crowds gathered along the dusty road from the Mount of Olives. Two disciples brought a young donkey—and the people prepared to welcome their King.' }], () => updateObjectiveText(), true);
       } else if (num === 10) {
         openDialogue([{ speaker: 'Prologue: The Last Supper', subtitle: 'John 13:1–5', avatarBg: '#92400e', text: 'On the night before his arrest, Jesus gathered his twelve disciples in a warm, candlelit Upper Room in Jerusalem to share the Passover meal together—knowing his hour had come.' }], () => updateObjectiveText(), true);
+      } else if (num === 11) {
+        openDialogue([{ speaker: 'Prologue: The Crucifixion', subtitle: 'John 19:16–18', avatarBg: '#44403c', text: 'Outside the walls of Jerusalem on a hill called Golgotha, darkness covered the afternoon sky. Most of the disciples had fled in fear, yet John stayed close beside Mary, the mother of Jesus.' }], () => updateObjectiveText(), true);
       } else if (num === 12) {
         openDialogue([{ speaker: 'Prologue: The Resurrection', subtitle: 'John 20:1–4', avatarBg: '#d97706', text: 'Early on the first day of the week, while dawn was breaking over the garden, Mary Magdalene ran to tell Peter and John: “They have taken the Lord out of the tomb!” Peter and John hurried to see for themselves.' }], () => updateObjectiveText(), true);
       }
@@ -1127,6 +1178,7 @@
       else if (state.scene === 8) handleScene8Interaction(t);
       else if (state.scene === 9) handleScene9Interaction(t);
       else if (state.scene === 10) handleScene10Interaction(t);
+      else if (state.scene === 11) handleScene11Interaction(t);
       else if (state.scene === 12) handleScene12Interaction(t);
     }
 
@@ -1361,6 +1413,34 @@
             state.s10.judasLeaving = true;
             updateObjectiveText();
           });
+        }
+      }
+    }
+
+    function handleScene11Interaction(t) {
+      if (t.id === 'mary11') {
+        state.s11.talkedMary = true;
+        updateObjectiveText();
+        openDialogue([
+          { speaker: 'Mary', subtitle: 'John 19:25', avatarBg: '#1d4ed8', text: '“Thank you for staying here with me, John. My heart is breaking, yet I will not leave my son.”' },
+        ]);
+      } else if (t.id === 'centurion11') {
+        state.s11.talkedCenturion = true;
+        updateObjectiveText();
+        openDialogue([
+          { speaker: 'Roman Centurion', subtitle: 'Mark 15:39', avatarBg: '#991b1b', text: '“I have watched many men face the cross... but never anyone like him. Surely this man was the Son of God!”' },
+        ]);
+      } else if (t.id === 'cross11') {
+        if (!state.s11.talkedMary) {
+          openDialogue([{ speaker: 'Narrator', subtitle: 'John 19:25–26', avatarBg: '#57534e', text: 'Speak with Mary, the mother of Jesus, first before approaching the cross.' }]);
+        } else if (!state.s11.witnessedCross) {
+          state.s11.witnessedCross = true;
+          updateObjectiveText();
+          openDialogue([
+            { speaker: 'Jesus', subtitle: 'John 19:26–27', avatarBg: '#d97706', text: 'Looking down with deep compassion at Mary and John, Jesus said: “Woman, here is your son,” and to John, “Here is your mother.”' },
+            { speaker: 'Jesus', subtitle: 'Luke 23:34', avatarBg: '#d97706', text: 'Even in agony, Jesus prayed: “Father, forgive them, for they do not know what they are doing.”' },
+            { speaker: 'Jesus', subtitle: 'John 19:30', avatarBg: '#d97706', text: 'Then Jesus declared, “It is finished.” With that, he bowed his head and gave up his spirit.' },
+          ], () => startQuiz(11));
         }
       }
     }
@@ -1802,6 +1882,7 @@
           else if (state.scene === 8) topBound = cy - 18;
           else if (state.scene === 9) topBound = cy - 10;
           else if (state.scene === 10) topBound = cy - 42;
+          else if (state.scene === 11) topBound = cy - 18;
           else if (state.scene === 12) topBound = cy - 42;
           const bottomBound = state.height < 430 ? 34 : 52;
           state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
@@ -2198,20 +2279,8 @@
           }
         }
         drawOliveTree(62, cy - 18, 0.85);
-        for (const d of s9Disciples) {
-          drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
-        }
-        for (const c of s9Crowd) {
-          drawAvatar(c.x, c.y, c.robe, null, { headcloth: c.headcloth });
-          const wave = Math.sin(state.time * 5 + c.phase) * 0.32;
-          ctx.save();
-          ctx.translate(c.x + 11, c.y - 4);
-          ctx.rotate(wave - 0.25);
-          ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('🌿', 0, -4);
-          ctx.restore();
-        }
       } else if (state.scene === 10) {
+        // Warm, candlelit Upper Room interior
         ctx.fillStyle = '#292524'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#44403c'; ctx.fillRect(0, 0, w, cy * 0.62);
         ctx.fillStyle = '#5c4033'; ctx.fillRect(0, cy * 0.58, w, h - cy * 0.58);
@@ -2231,6 +2300,39 @@
         ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 12, tw, 36, 8); ctx.fill(); ctx.stroke();
         for (const d of s10Disciples) drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
+      } else if (state.scene === 11) {
+        // Darkened afternoon sky over Golgotha
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.85);
+        sky.addColorStop(0, '#1c1917');
+        sky.addColorStop(0.6, '#44403c');
+        sky.addColorStop(1, '#78350f');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.85);
+        // Subtle warm glow behind the horizon
+        const hGlow = ctx.createRadialGradient(cx, cy * 0.62, 16, cx, cy * 0.62, 180);
+        hGlow.addColorStop(0, 'rgba(251, 191, 36, 0.25)');
+        hGlow.addColorStop(1, 'rgba(28, 25, 23, 0)');
+        ctx.fillStyle = hGlow; ctx.beginPath(); ctx.arc(cx, cy * 0.62, 180, 0, Math.PI * 2); ctx.fill();
+        // Rocky hill of Golgotha
+        ctx.fillStyle = '#57534e';
+        ctx.beginPath(); ctx.moveTo(0, cy * 0.72); ctx.quadraticCurveTo(cx, cy * 0.36, w, cy * 0.72); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#44403c';
+        ctx.beginPath(); ctx.moveTo(0, cy * 0.88); ctx.quadraticCurveTo(cx, cy * 0.68, w, cy * 0.88); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        // Side crosses in silhouette for biblical context
+        for (const ox of [-115, 115]) {
+          ctx.fillStyle = '#292524';
+          ctx.fillRect(cx + ox - 4, cy - 110, 8, 92);
+          ctx.fillRect(cx + ox - 24, cy - 92, 48, 7);
+        }
+        // Center wooden cross (drawn in background so John & others walk cleanly in front)
+        const crossX = cx, crossY = cy - 12 * Math.min(1, h / 440);
+        ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2;
+        ctx.fillRect(crossX - 7, crossY - 122, 14, 130); ctx.strokeRect(crossX - 7, crossY - 122, 14, 130);
+        ctx.fillRect(crossX - 44, crossY - 96, 88, 12); ctx.strokeRect(crossX - 44, crossY - 96, 88, 12);
+        // Subtle halo glow at the top of the cross
+        const cGlow = ctx.createRadialGradient(crossX, crossY - 82, 6, crossX, crossY - 82, 64);
+        cGlow.addColorStop(0, 'rgba(254, 243, 199, 0.35)');
+        cGlow.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        ctx.fillStyle = cGlow; ctx.beginPath(); ctx.arc(crossX, crossY - 82, 64, 0, Math.PI * 2); ctx.fill();
       } else if (state.scene === 12) {
         // Golden Easter sunrise sky
         const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.72);
@@ -2303,6 +2405,7 @@
           (state.scene === 8 && ((ent.id === 'martha' && !state.s8.talkedSisters) || (ent.id === 'jesus' && state.s8.talkedSisters && !state.s8.commandedStone) || (ent.id === 'tomb' && state.s8.commandedStone && !state.s8.stoneRolled))) ||
           (state.scene === 9 && ((ent.id === 'peter9' && !state.s9.talkedDisciples) || (ent.id === 'palm' && state.s9.talkedDisciples && !state.s9.palmLaid) || (ent.id === 'jesus' && state.s9.palmLaid && !state.s9.riding))) ||
           (state.scene === 10 && (((ent.id === 'peter10' || ent.id === 'judas10') && !state.s10.talkedPeter && !state.s10.talkedJudas) || (ent.id === 'table10' && (state.s10.talkedPeter || state.s10.talkedJudas) && !state.s10.brokeBread) || (ent.id === 'jesus10' && state.s10.brokeBread && !state.s10.betrayed))) ||
+          (state.scene === 11 && ((ent.id === 'mary11' && !state.s11.talkedMary) || (ent.id === 'cross11' && state.s11.talkedMary && !state.s11.witnessedCross))) ||
           (state.scene === 12 && ((ent.id === 'emptyTomb' && !state.s12.checkedTomb) || (ent.id === 'mary12' && state.s12.checkedTomb && !state.s12.talkedMary) || (ent.id === 'jesus12' && state.s12.talkedMary && !state.s12.jesusRevealed)));
 
         if (ent.type === 'prop') {
@@ -2345,6 +2448,13 @@
             ctx.fillText('🍞  🍷', ent.x, ent.y + 4);
             if (isMarker) {
               const my = ent.y - 22 + Math.sin(state.time * 5) * 3;
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+              ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
+            }
+          } else if (ent.id === 'cross11') {
+            if (isMarker) {
+              const my = ent.y - 134 + Math.sin(state.time * 5) * 3;
               ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
               ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);

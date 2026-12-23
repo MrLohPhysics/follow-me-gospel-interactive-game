@@ -57,7 +57,7 @@
         Interactive Gospel Story
       </div>
       <h1 class="font-title text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">Follow Me</h1>
-      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–10</p>
+      <p class="text-sm text-stone-700 mt-1 mb-4">A 2D Gospel Journey — Scenes 1–12</p>
 
       <div class="grid gap-2.5 text-left mb-5">
         <button data-scene="1" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
@@ -138,6 +138,13 @@
             <div class="text-xs text-stone-600">Bread, Cup &amp; Betrayal — John 13 / Matt 26</div>
           </div>
           <span id="badgeS10" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
+        </button>
+        <button data-scene="12" class="scene-select-btn w-full p-3.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/90 border-2 border-amber-700/40 flex items-center justify-between transition">
+          <div>
+            <div class="font-bold text-stone-900 text-sm sm:text-base">Scene 12: The Resurrection</div>
+            <div class="text-xs text-stone-600">He Is Risen! — John 20:1–18</div>
+          </div>
+          <span id="badgeS12" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-700 text-amber-50">Play</span>
         </button>
       </div>
 
@@ -354,7 +361,7 @@
     const SAVE_KEY = 'follow_me_gospel_journey_v1';
 
     const defaultProgress = () => ({
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false, 11: false, 12: false },
       journal: [],
       score: 0,
     });
@@ -378,6 +385,7 @@
       s8: { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 },
       s9: { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 },
       s10: { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false },
+      s12: { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 },
     };
 
     function showToast(msg) {
@@ -400,7 +408,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.progress = {
-            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false }, parsed.completed || {}),
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false, 11: false, 12: false }, parsed.completed || {}),
             journal: Array.isArray(parsed.journal) ? parsed.journal : [],
             score: Number(parsed.score) || 0,
           };
@@ -651,12 +659,36 @@
           journal: { id: 's10_q3', scene: 'Scene 10: The Last Supper', ref: 'John 13:30', note: 'Even knowing Judas would betray him, Jesus remained calm, loving, and faithful to his mission.' },
         },
       ],
+      12: [
+        {
+          question: 'What did Mary Magdalene and the disciples discover when they arrived at the tomb on Sunday morning?',
+          options: ['The stone was sealed tighter', 'The stone had been rolled away and the tomb was empty', 'The Roman guards were sleeping inside', 'A new wall had been built'],
+          correctIndex: 1,
+          explanation: 'Early on the first day of the week, Mary saw that the stone had been removed and the tomb was empty (John 20:1–2).',
+          journal: { id: 's12_q1', scene: 'Scene 12: The Resurrection', ref: 'John 20:1–2', note: 'On Easter morning, the stone was rolled away—the tomb could not hold Jesus.' },
+        },
+        {
+          question: 'What were left neatly inside the empty tomb?',
+          options: ['Fishing nets', 'The strips of linen and the burial cloth', 'Six stone jars', 'Silver coins'],
+          correctIndex: 1,
+          explanation: 'Peter and John saw the strips of linen lying there, with the head cloth folded by itself (John 20:6–7).',
+          journal: { id: 's12_q2', scene: 'Scene 12: The Resurrection', ref: 'John 20:6–8', note: 'John looked inside the empty tomb, saw the folded burial cloths, and believed.' },
+        },
+        {
+          question: 'Who did Mary Magdalene first think the risen Jesus was in the garden?',
+          options: ['A Roman soldier', 'The gardener', 'Simon Peter', 'A fisherman'],
+          correctIndex: 1,
+          explanation: 'Thinking he was the gardener, Mary only recognized Jesus when he gently spoke her name: “Mary” (John 20:15–16).',
+          journal: { id: 's12_q3', scene: 'Scene 12: The Resurrection', ref: 'John 20:15–18', note: 'Jesus called Mary by name, turning her grief into joy: “I have seen the Lord!”' },
+        },
+      ],
     };
 
     let s1Entities = [], s2Entities = [], s3Entities = [], s3Crowd = [];
     let s4Entities = [], s4Crowd = [], s5Entities = [], s5Crowd = [], s5Groups = [];
     let s6Entities = [], s6Disciples = [], s7Entities = [], s8Entities = [], s9Entities = [], s9Crowd = [], s9Disciples = [];
     let s10Entities = [], s10Disciples = [];
+    let s12Entities = [];
 
     function initSceneEntities(sceneNum) {
       const cx = state.width / 2;
@@ -862,6 +894,21 @@
           { x: cx + 45 * sx, y: cy + 40 * sy, robe: dColors[6], headcloth: '#e7e0d0' },
           { x: cx + 95 * sx, y: cy + 36 * sy, robe: dColors[7], headcloth: '#d6c5ae' },
         ];
+      } else if (sceneNum === 12) {
+        state.s12 = { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 };
+        state.player.x = cx - 150 * sx;
+        state.player.y = cy + 85 * sy;
+        s12Entities = [
+          { id: 'emptyTomb', name: 'Empty Tomb', x: cx + 105 * sx, y: cy - 30 * sy, r: 30, type: 'prop' },
+          { id: 'peter12', name: 'Peter', x: cx + 28 * sx, y: cy + 8 * sy, r: 16, robe: '#0f766e' },
+          { id: 'mary12', name: 'Mary Magdalene', x: cx - 78 * sx, y: cy + 50 * sy, r: 16, robe: '#6b21a8', headcloth: '#f3e8ff' },
+          { id: 'jesus12', name: 'Risen Jesus', x: cx - 32 * sx, y: cy + 44 * sy, r: 18, robe: '#f5f5f4', halo: true },
+          { id: 'angel1', name: 'Angel', x: cx + 76 * sx, y: cy - 16 * sy, r: 15, robe: '#ffffff', headcloth: '#fef9c3', halo: true },
+          { id: 'angel2', name: 'Angel', x: cx + 134 * sx, y: cy - 16 * sy, r: 15, robe: '#ffffff', headcloth: '#fef9c3', halo: true },
+          { id: 'maryJames', name: 'Mary (James)', x: cx - 155 * sx, y: cy - 10 * sy, r: 15, robe: '#1e40af', headcloth: '#dbeafe' },
+          { id: 'salome', name: 'Salome', x: cx - 125 * sx, y: cy - 30 * sy, r: 15, robe: '#0f766e', headcloth: '#ccfbf1' },
+          { id: 'joanna', name: 'Joanna', x: cx - 185 * sx, y: cy + 12 * sy, r: 15, robe: '#9a3412', headcloth: '#ffedd5' },
+        ];
       }
     }
 
@@ -876,6 +923,7 @@
       if (state.scene === 8) return s8Entities;
       if (state.scene === 9) return s9Entities;
       if (state.scene === 10) return s10Entities;
+      if (state.scene === 12) return s12Entities;
       return [];
     }
 
@@ -891,6 +939,8 @@
         8: 'Raising of Lazarus',
         9: 'The Triumphal Entry',
         10: 'The Last Supper',
+        11: 'The Crucifixion',
+        12: 'The Resurrection',
       };
       document.getElementById('hudSceneBadge').textContent = `Scene ${state.scene}`;
       document.getElementById('hudSceneTitle').textContent = titles[state.scene] || '';
@@ -943,11 +993,16 @@
         else if (!state.s10.betrayed) el.textContent = 'Speak to Jesus about what is about to happen.';
         else if (state.s10.judasLeaving) el.textContent = 'Judas slips out into the night...';
         else el.textContent = 'The Last Supper is complete.';
+      } else if (state.scene === 12) {
+        if (!state.s12.checkedTomb) el.textContent = 'Walk to the Empty Tomb and look inside.';
+        else if (!state.s12.talkedMary) el.textContent = 'Speak to Mary Magdalene in the garden.';
+        else if (!state.s12.jesusRevealed) el.textContent = 'Approach the Risen Jesus in the morning light!';
+        else el.textContent = 'He is risen! The Gospel journey is complete.';
       }
     }
 
     function updateTitleBadges() {
-      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((n) => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach((n) => {
         const badge = document.getElementById(`badgeS${n}`);
         if (!badge) return;
         if (state.progress.completed[n]) {
@@ -976,6 +1031,7 @@
       state.s8 = { talkedSisters: false, commandedStone: false, pushingStone: false, pushAnim: 0, johnWalkingBack: false, stoneRolled: false, lazarusRaised: false, lazarusWalk: 0 };
       state.s9 = { talkedDisciples: false, palmLaid: false, riding: false, rideAnim: 0 };
       state.s10 = { talkedPeter: false, talkedJudas: false, brokeBread: false, betrayed: false, judasLeaving: false, judasGone: false };
+      state.s12 = { checkedTomb: false, talkedMary: false, jesusRevealed: false, sunriseGlow: 0 };
 
       document.getElementById('titleScreen').classList.add('hidden');
       document.getElementById('sceneCompleteModal').classList.add('hidden');
@@ -1007,6 +1063,8 @@
         openDialogue([{ speaker: 'Prologue: The Triumphal Entry', subtitle: 'Matthew 21:1–9', avatarBg: '#15803d', text: 'As Jesus approached Jerusalem, crowds gathered along the dusty road from the Mount of Olives. Two disciples brought a young donkey—and the people prepared to welcome their King.' }], () => updateObjectiveText(), true);
       } else if (num === 10) {
         openDialogue([{ speaker: 'Prologue: The Last Supper', subtitle: 'John 13:1–5', avatarBg: '#92400e', text: 'On the night before his arrest, Jesus gathered his twelve disciples in a warm, candlelit Upper Room in Jerusalem to share the Passover meal together—knowing his hour had come.' }], () => updateObjectiveText(), true);
+      } else if (num === 12) {
+        openDialogue([{ speaker: 'Prologue: The Resurrection', subtitle: 'John 20:1–4', avatarBg: '#d97706', text: 'Early on the first day of the week, while dawn was breaking over the garden, Mary Magdalene ran to tell Peter and John: “They have taken the Lord out of the tomb!” Peter and John hurried to see for themselves.' }], () => updateObjectiveText(), true);
       }
     }
 
@@ -1069,6 +1127,7 @@
       else if (state.scene === 8) handleScene8Interaction(t);
       else if (state.scene === 9) handleScene9Interaction(t);
       else if (state.scene === 10) handleScene10Interaction(t);
+      else if (state.scene === 12) handleScene12Interaction(t);
     }
 
     function handleScene1Interaction(t) {
@@ -1306,6 +1365,43 @@
       }
     }
 
+    function handleScene12Interaction(t) {
+      if (t.id === 'peter12') {
+        openDialogue([{ speaker: 'Peter', subtitle: 'John 20:6–7', avatarBg: '#0f766e', text: '“Look inside, John! The strips of linen are lying there neatly, and the burial cloth is folded by itself.”' }]);
+      } else if (t.id === 'emptyTomb') {
+        state.s12.checkedTomb = true;
+        updateObjectiveText();
+        openDialogue([{ speaker: 'Empty Tomb', subtitle: 'John 20:8', avatarBg: '#d97706', text: 'The stone has been rolled completely aside. John stepped inside, saw the folded burial cloths, and believed.' }]);
+      } else if (t.id === 'mary12') {
+        if (!state.s12.checkedTomb) {
+          openDialogue([{ speaker: 'Mary Magdalene', subtitle: 'John 20:2', avatarBg: '#6b21a8', text: '“John, go look inside the tomb! The stone is rolled away!”' }]);
+        } else {
+          state.s12.talkedMary = true;
+          updateObjectiveText();
+          openDialogue([{ speaker: 'Mary Magdalene', subtitle: 'John 20:11–14', avatarBg: '#6b21a8', text: 'Mary stood weeping outside the tomb. As she turned around in the golden sunrise, she saw someone standing there in the garden.' }]);
+        }
+      } else if (t.id === 'angel1' || t.id === 'angel2') {
+        openDialogue([{ speaker: 'Angel', subtitle: 'Luke 24:5–6', avatarBg: '#f59e0b', text: '“Why do you look for the living among the dead? He is not here; he has risen!”' }]);
+      } else if (t.id === 'maryJames') {
+        openDialogue([{ speaker: 'Mary (mother of James)', subtitle: 'Mark 16:1–4', avatarBg: '#1e40af', text: '“We came with spices to anoint Jesus, and the huge stone was already rolled away!”' }]);
+      } else if (t.id === 'salome') {
+        openDialogue([{ speaker: 'Salome', subtitle: 'Mark 16:5–6', avatarBg: '#0f766e', text: '“Don’t be alarmed! The angels told us that Jesus of Nazareth has risen!”' }]);
+      } else if (t.id === 'joanna') {
+        openDialogue([{ speaker: 'Joanna', subtitle: 'Luke 24:9–10', avatarBg: '#9a3412', text: '“Let’s go tell the rest of the apostles everything we have seen!”' }]);
+      } else if (t.id === 'jesus12') {
+        if (!state.s12.talkedMary) {
+          openDialogue([{ speaker: 'Narrator', subtitle: 'John 20:14', avatarBg: '#78716c', text: 'Check the Empty Tomb and speak with Mary Magdalene first.' }]);
+        } else if (!state.s12.jesusRevealed) {
+          state.s12.jesusRevealed = true;
+          updateObjectiveText();
+          openDialogue([
+            { speaker: 'Risen Jesus', subtitle: 'John 20:16', avatarBg: '#d97706', text: '“Mary.” — Recognizing his voice at once, Mary turned toward him and cried out, “Rabboni!” (which means Teacher).' },
+            { speaker: 'Risen Jesus', subtitle: 'John 20:17–19', avatarBg: '#d97706', text: '“Go instead to my brothers and tell them... Peace be with you!” Jesus had conquered death and was alive forever!' },
+          ], () => startQuiz(12));
+        }
+      }
+    }
+
     let activeQuiz = [];
     let quizIdx = 0;
 
@@ -1380,7 +1476,7 @@
       document.getElementById('completeTitle').textContent = `Scene ${state.scene} Complete!`;
       document.getElementById('sceneCompleteModal').classList.remove('hidden');
       const nextBtn = document.getElementById('btnNextScene');
-      if (state.scene < 10) {
+      if (state.scene < 12) {
         nextBtn.classList.remove('hidden');
         nextBtn.textContent = `Continue to Scene ${state.scene + 1} →`;
       } else {
@@ -1434,7 +1530,7 @@
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
         state.progress = {
-          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false }, parsed.completed || {}),
+          completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false, 11: false, 12: false }, parsed.completed || {}),
           journal: Array.isArray(parsed.journal) ? parsed.journal : [],
           score: Number(parsed.score) || 0,
         };
@@ -1469,7 +1565,7 @@
       updateTitleBadges();
     });
     document.getElementById('btnNextScene').addEventListener('click', () => {
-      if (state.scene < 10) startScene(state.scene + 1);
+      if (state.scene < 12) startScene(state.scene + 1);
     });
     document.getElementById('titleJournalBtn').addEventListener('click', openJournal);
     document.getElementById('hudJournalBtn').addEventListener('click', openJournal);
@@ -1557,6 +1653,10 @@
             { speaker: 'Narrator', subtitle: 'John 6:12–13', avatarBg: '#d97706', text: 'Everyone ate as much as they wanted! Afterward, the disciples gathered twelve basketfuls of leftovers from the five barley loaves.' },
           ], () => startQuiz(5));
         }
+      }
+
+      if (state.scene === 12 && state.s12.jesusRevealed && state.s12.sunriseGlow < 1) {
+        state.s12.sunriseGlow = Math.min(1, state.s12.sunriseGlow + dt * 1.2);
       }
 
       if (state.scene === 7 && state.s7.transfigured) {
@@ -1702,6 +1802,7 @@
           else if (state.scene === 8) topBound = cy - 18;
           else if (state.scene === 9) topBound = cy - 10;
           else if (state.scene === 10) topBound = cy - 42;
+          else if (state.scene === 12) topBound = cy - 42;
           const bottomBound = state.height < 430 ? 34 : 52;
           state.player.x = Math.max(26, Math.min(state.width - 26, state.player.x));
           state.player.y = Math.max(topBound, Math.min(state.height - bottomBound, state.player.y));
@@ -1735,6 +1836,7 @@
           // Scene 8: Do not let hidden Lazarus steal interaction focus from Tomb Stone
           if (state.scene === 8 && ent.lazarus) continue;
           if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
+          if (state.scene === 12 && ent.id === 'jesus12' && !state.s12.talkedMary) continue;
           if (state.scene === 6 && ent.id === 'jesus' && !state.s6.canWalkWater) {
             if (state.player.x < state.s6.boatRight - 22) continue;
             best = ent;
@@ -2129,6 +2231,55 @@
         ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 12, tw, 36, 8); ctx.fill(); ctx.stroke();
         for (const d of s10Disciples) drawAvatar(d.x, d.y, d.robe, null, { headcloth: d.headcloth });
+      } else if (state.scene === 12) {
+        // Golden Easter sunrise sky
+        const sky = ctx.createLinearGradient(0, 0, 0, cy * 0.72);
+        sky.addColorStop(0, '#f59e0b');
+        sky.addColorStop(0.55, '#fde68a');
+        sky.addColorStop(1, '#fffbeb');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, cy * 0.72);
+        // Glowing rising sun
+        const sunGrad = ctx.createRadialGradient(cx, cy * 0.52, 12, cx, cy * 0.52, 140);
+        sunGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        sunGrad.addColorStop(0.4, 'rgba(253, 224, 71, 0.55)');
+        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(cx, cy * 0.52, 140, 0, Math.PI * 2); ctx.fill();
+        // Lush garden ground
+        ctx.fillStyle = '#84cc16'; ctx.fillRect(0, cy * 0.58, w, h - cy * 0.58);
+        ctx.fillStyle = '#65a30d';
+        ctx.beginPath(); ctx.moveTo(0, cy * 0.58); ctx.quadraticCurveTo(cx, cy * 0.44, w, cy * 0.58); ctx.lineTo(w, cy * 0.76); ctx.lineTo(0, cy * 0.76); ctx.closePath(); ctx.fill();
+        // Garden stone path
+        ctx.fillStyle = '#d6c5ae';
+        ctx.beginPath(); ctx.ellipse(cx, cy + 52, Math.min(w * 0.42, 230), 42, 0, 0, Math.PI * 2); ctx.fill();
+        // Olive trees framing the garden
+        drawOliveTree(62, cy - 10, 0.9);
+        drawOliveTree(w - 64, cy + 36, 0.9);
+        // Empty tomb is part of the background, so it never paints over John or the other characters.
+        const sx = Math.min(1, w / 560), sy = Math.min(1, h / 440);
+        const tombX = cx + 105 * sx;
+        const tombY = cy - 30 * sy;
+        ctx.fillStyle = '#78716c';
+        ctx.beginPath(); ctx.arc(tombX, tombY + 6, 44, Math.PI, 0); ctx.lineTo(tombX + 44, tombY + 24); ctx.lineTo(tombX - 44, tombY + 24); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath(); ctx.arc(tombX, tombY + 8, 22, Math.PI, 0); ctx.lineTo(tombX + 22, tombY + 24); ctx.lineTo(tombX - 22, tombY + 24); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f5f5f4';
+        ctx.fillRect(tombX - 9, tombY + 15, 18, 6);
+        ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#57534e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(tombX + 48, tombY + 12, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Radiant halo follows Jesus' actual position at every screen size.
+        if (state.s12.jesusRevealed && state.s12.sunriseGlow > 0) {
+          const jesus12 = s12Entities.find((e) => e.id === 'jesus12');
+          if (jesus12) {
+            const g = state.s12.sunriseGlow;
+            const jGlow = ctx.createRadialGradient(jesus12.x, jesus12.y - 14, 6, jesus12.x, jesus12.y - 14, 95);
+            jGlow.addColorStop(0, `rgba(255, 255, 255, ${0.95 * g})`);
+            jGlow.addColorStop(0.45, `rgba(253, 224, 71, ${0.55 * g})`);
+            jGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = jGlow;
+            ctx.beginPath(); ctx.arc(jesus12.x, jesus12.y - 14, 95, 0, Math.PI * 2); ctx.fill();
+          }
+        }
       }
 
       // Draw Player (John)
@@ -2139,6 +2290,7 @@
         if (state.scene === 7 && ent.prophet && !state.s7.transfigured) continue;
         if (state.scene === 8 && ent.lazarus && !state.s8.lazarusRaised) continue;
         if (state.scene === 10 && ent.id === 'judas10' && state.s10.judasGone) continue;
+        if (state.scene === 12 && ent.id === 'jesus12' && !state.s12.talkedMary) continue;
 
         const isMarker =
           (state.scene === 1 && ent.id === 'jesus') ||
@@ -2150,7 +2302,8 @@
           (state.scene === 7 && ent.id === 'jesus' && !state.s7.transfigured) ||
           (state.scene === 8 && ((ent.id === 'martha' && !state.s8.talkedSisters) || (ent.id === 'jesus' && state.s8.talkedSisters && !state.s8.commandedStone) || (ent.id === 'tomb' && state.s8.commandedStone && !state.s8.stoneRolled))) ||
           (state.scene === 9 && ((ent.id === 'peter9' && !state.s9.talkedDisciples) || (ent.id === 'palm' && state.s9.talkedDisciples && !state.s9.palmLaid) || (ent.id === 'jesus' && state.s9.palmLaid && !state.s9.riding))) ||
-          (state.scene === 10 && (((ent.id === 'peter10' || ent.id === 'judas10') && !state.s10.talkedPeter && !state.s10.talkedJudas) || (ent.id === 'table10' && (state.s10.talkedPeter || state.s10.talkedJudas) && !state.s10.brokeBread) || (ent.id === 'jesus10' && state.s10.brokeBread && !state.s10.betrayed)));
+          (state.scene === 10 && (((ent.id === 'peter10' || ent.id === 'judas10') && !state.s10.talkedPeter && !state.s10.talkedJudas) || (ent.id === 'table10' && (state.s10.talkedPeter || state.s10.talkedJudas) && !state.s10.brokeBread) || (ent.id === 'jesus10' && state.s10.brokeBread && !state.s10.betrayed))) ||
+          (state.scene === 12 && ((ent.id === 'emptyTomb' && !state.s12.checkedTomb) || (ent.id === 'mary12' && state.s12.checkedTomb && !state.s12.talkedMary) || (ent.id === 'jesus12' && state.s12.talkedMary && !state.s12.jesusRevealed)));
 
         if (ent.type === 'prop') {
           if (ent.id === 'palm') {
@@ -2192,6 +2345,14 @@
             ctx.fillText('🍞  🍷', ent.x, ent.y + 4);
             if (isMarker) {
               const my = ent.y - 22 + Math.sin(state.time * 5) * 3;
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+              ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
+            }
+          } else if (ent.id === 'emptyTomb') {
+            // Keep the interaction marker in the entity layer, above the background tomb.
+            if (isMarker) {
+              const my = ent.y - 34 + Math.sin(state.time * 5) * 3;
               ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ent.x, my, 8.5, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
               ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ent.x, my + 4);
